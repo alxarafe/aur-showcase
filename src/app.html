@@ -2,7 +2,7 @@
     [navigation]="navigation()" (navigationSelected)="navigate($event.itemId)" />
 <ng-template #heading>
     <div class="app-heading">
-        <div><p class="eyebrow">AUR / VISUAL WORKSPACE</p><h1>Clientes</h1><p class="subtitle">Un formulario real. Cinco formas de verlo.</p></div>
+        <div><p class="eyebrow">AUR / VISUAL WORKSPACE</p><h1>Clientes</h1><p class="subtitle">Un formulario real. Seis formas de verlo.</p></div>
         <label class="theme-picker">Tema visual
             <select aria-label="Tema visual" [value]="theme.current().id" (change)="changeTheme($any($event.target).value)">
                 @for (item of themes; track item.id) { <option [value]="item.id">{{ item.label }}</option> }

@@ -1,0 +1,34 @@
+import { Component, input } from '@angular/core';
+import {
+    ThemeArtifact,
+    type FormPresentationContext,
+    type ThemeDefinition,
+} from '@alxarafe/ui-runtime';
+
+@Component({
+    selector: 'aur-showcase-custom-panel',
+    template: `<div class="aur-showcase-panel"><ng-content /></div>`,
+})
+export class ShowcaseCustomPanel {}
+
+@Component({
+    selector: 'aur-showcase-custom-form',
+    template: `<div class="aur-showcase-form-frame" [attr.data-form-id]="context().id">
+        <p class="aur-showcase-form-kicker" aria-hidden="true">Showcase Custom · {{ context().label }}</p>
+        <ng-content />
+    </div>`,
+})
+export class ShowcaseCustomFormPresentation {
+    readonly context = input.required<FormPresentationContext>();
+}
+
+export const SHOWCASE_CUSTOM_THEME: ThemeDefinition = Object.freeze({
+    id: 'showcase-custom',
+    cssClass: 'theme-showcase-custom',
+    overrides: Object.freeze({
+        [ThemeArtifact.Panel]: ShowcaseCustomPanel,
+    }),
+    components: Object.freeze({
+        form: ShowcaseCustomFormPresentation,
+    }),
+});

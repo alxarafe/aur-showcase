@@ -12,7 +12,7 @@ renderer does not imply a visually different lossless checkbox. Shell/panel/CSS
 and documented theme fallback still work.
 
 Reproduce: open Clientes, edit Nombre, inspect its presence controls, then switch
-the five themes. Edit Fecha de alta to inspect the text/native date assistance.
+the six themes. Edit Fecha de alta to inspect the text/native date assistance.
 
 Impact: a customer-facing form cannot yet request a simplified, localized editor
 presentation solely through these contracts. This showcase intentionally retains

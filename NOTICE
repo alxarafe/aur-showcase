@@ -3,11 +3,12 @@ Copyright 2026 AUR Showcase contributors.
 Licensed under the Apache License, Version 2.0; see LICENSE.
 
 This independent example uses Angular UI Runtime (AUR) and its five theme
-packages through their public APF interfaces. Build/test configuration and the
-initial Angular lockfile were adapted from the Apache-2.0 AUR QA tooling.
-Application code, contact policy and example data are specific to this showcase.
+packages through their public APF interfaces. A sixth theme, Showcase Custom, is
+defined locally in this repository. Build/test configuration and the initial
+Angular lockfile were adapted from the Apache-2.0 AUR QA tooling. Application
+code, local theme, contact policy and example data are specific to this showcase.
 
-The original notices for AUR and the five theme packages are preserved in
+The original notices for AUR and the five APF theme packages are preserved in
 docs/licenses/aur-notices.txt. Their historical ERBAS provenance is attribution,
 not a runtime, build or source-checkout dependency on that application.
 
