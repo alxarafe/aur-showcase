@@ -1,0 +1,134 @@
+import { test, expect } from '@playwright/test';
+const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
+const theme = (page) => page.getByRole('combobox', { name: 'Tema visual', exact: true });
+const form = (page) => page.locator('aur-form');
+const field = (page) => form(page).locator('aur-form-field[data-aur-field="active"]');
+const name = (page) => form(page).getByRole('textbox', { name: 'Nombre', exact: true });
+const active = async (page) => JSON.parse(await page.getByTestId('document').textContent()).properties.active.input;
+const events = (page) => page.getByTestId('events').textContent();
+const action = (page, label) => page.getByRole('navigation', { name: 'Application sections' }).getByRole('button', { name: label, exact: true });
+const faults = new WeakMap();
+test.beforeEach(async ({ page }) => {
+    const errors = []; faults.set(page, errors);
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.goto('/');
+    await expect(name(page)).toHaveValue('Taller del Norte');
+});
+test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
+
+test('sidebar, horizontal command bar and contextual navigation keep both actions and the retained form', async ({ page }, info) => {
+    await name(page).fill('Borrador de navegación');
+    const node = await name(page).elementHandle();
+    for (const id of themes) {
+        await theme(page).selectOption(id);
+        if (id === 'default') {
+            await expect(page.locator('aur-default-shell')).toBeVisible();
+            if (info.project.name === 'desktop') {
+                const nav = await action(page, 'Clientes').boundingBox();
+                const content = await form(page).boundingBox();
+                expect(nav.x).toBeLessThan(content.x);
+            }
+        }
+        if (id === 'cyberpunk') {
+            await expect(page.locator('[data-shell-layout="command-bar"]')).toBeVisible();
+            const first = await action(page, 'Clientes').boundingBox();
+            const second = await action(page, 'Diagnóstico de revisión').boundingBox();
+            expect(Math.abs(first.y - second.y)).toBeLessThan(3);
+            expect(second.x).toBeGreaterThan(first.x);
+        }
+        if (id === 'showcase-custom') {
+            const summary = page.getByText('Secciones de la ficha', { exact: true });
+            await summary.focus(); await page.keyboard.press('Enter');
+            await expect(action(page, 'Clientes')).not.toBeVisible();
+            await page.keyboard.press('Enter');
+            await expect(action(page, 'Clientes')).toBeVisible();
+        }
+        await action(page, 'Diagnóstico de revisión').click();
+        await expect(page.getByTestId('state')).toHaveText('dirty');
+        await action(page, 'Clientes').click();
+        await expect(name(page)).toHaveValue('Borrador de navegación');
+        expect(await name(page).evaluate((el, old) => el === old, node)).toBe(true);
+    }
+});
+test('checkbox, switch and segmented radios edit the real document, preserve focus and never emit on theme rendering', async ({ page }) => {
+    await field(page).getByRole('checkbox', { name: 'Activo', exact: true }).focus();
+    await page.keyboard.press('Space');
+    await expect.poll(() => active(page)).toEqual({ kind: 'value', value: false });
+    await expect(page.getByTestId('dirty')).toHaveText('Cambios pendientes');
+    for (const id of themes) {
+        const before = await events(page);
+        // A theme change while the field owns focus exercises AUR's logical focus restoration.
+        await theme(page).evaluate((select, value) => {
+            select.value = value; select.dispatchEvent(new Event('change', { bubbles: true }));
+        }, id);
+        const control = id === 'cyberpunk' ? field(page).getByRole('switch', { name: 'Activo', exact: true })
+            : id === 'showcase-custom' ? field(page).getByRole('radio', { name: 'No', exact: true })
+            : field(page).getByRole('checkbox', { name: 'Activo', exact: true });
+        await expect(control).toBeFocused();
+        await expect.poll(() => active(page)).toEqual({ kind: 'value', value: false });
+        // Only a theme event is appended, never a field-edit event during rendering.
+        expect((await events(page)).match(/field-edit/g)?.length).toBe(before.match(/field-edit/g)?.length);
+        if (id === 'showcase-custom') {
+            await expect(field(page).getByRole('radiogroup', { name: 'Activo', exact: true })).toBeVisible();
+            await page.keyboard.press('ArrowLeft');
+            await expect.poll(() => active(page)).toEqual({ kind: 'value', value: true });
+            await expect(page.getByTestId('dirty')).toHaveText('Sin cambios pendientes');
+            await page.keyboard.press('ArrowRight');
+        } else {
+            await page.keyboard.press('Space');
+            await expect.poll(() => active(page)).toEqual({ kind: 'value', value: true });
+            await expect(page.getByTestId('dirty')).toHaveText('Sin cambios pendientes');
+            await page.keyboard.press('Space');
+        }
+        await expect.poll(() => active(page)).toEqual({ kind: 'value', value: false });
+    }
+});
+test('lossless null, absent and raw states survive six themes and recover through the public AUR adapter', async ({ page }) => {
+    test.setTimeout(60000);
+    for (const operation of ['Set null Activo', 'Unset Activo', 'Set empty text Activo']) {
+        await field(page).getByRole('button', { name: operation, exact: true }).click();
+        const expected = operation.startsWith('Unset') ? { kind: 'absent' }
+            : { kind: 'value', value: operation.startsWith('Set null') ? null : '' };
+        for (const id of themes) {
+            await theme(page).selectOption(id);
+            await expect.poll(() => active(page)).toEqual(expected);
+            await expect(field(page).getByLabel('Activo exact value', { exact: true })).toBeVisible();
+            await expect(field(page).locator('showcase-active-checkbox,showcase-active-switch,showcase-active-segmented')).toHaveCount(0);
+        }
+        await field(page).getByLabel('Activo exact value', { exact: true }).selectOption('1');
+        await expect.poll(() => active(page)).toEqual({ kind: 'value', value: true });
+    }
+    await field(page).getByRole('textbox', { name: 'Activo draft', exact: true }).fill('not-a-boolean');
+    for (const id of themes) {
+        await theme(page).selectOption(id);
+        await expect.poll(() => active(page)).toEqual({ kind: 'raw', text: 'not-a-boolean' });
+        await expect(field(page)).toContainText('BOOLEAN requires a boolean value slot.');
+    }
+    await field(page).getByLabel('Activo exact value', { exact: true }).selectOption('0');
+    await expect.poll(() => active(page)).toEqual({ kind: 'value', value: false });
+});
+test('drafts, validation, tabs and disabled synthetic events survive presentation changes and save', async ({ page }) => {
+    test.setTimeout(60000);
+    await name(page).fill('');
+    for (const id of ['default', 'cyberpunk', 'showcase-custom']) {
+        await theme(page).selectOption(id);
+        await form(page).getByRole('tab', { name: 'Contacto', exact: true }).click();
+        await theme(page).selectOption(id === 'default' ? 'alternative' : 'default');
+        await theme(page).selectOption(id);
+        await expect(form(page).getByRole('tab', { name: 'Contacto', exact: true })).toHaveAttribute('aria-selected', 'true');
+        await page.getByRole('region', { name: 'Revisión de datos', exact: true }).getByRole('button', { name: /Nombre/ }).click();
+        await expect(name(page)).toBeFocused();
+        await expect(name(page)).toHaveValue('');
+        await name(page).fill('Corregido ' + id);
+        const before = await active(page);
+        await page.getByRole('button', { name: 'Guardar (simulado)', exact: true }).click();
+        const controls = field(page).locator('input');
+        await expect(controls.first()).toBeDisabled();
+        await controls.first().dispatchEvent('change');
+        await expect.poll(() => active(page)).toEqual(before);
+        await expect(page.getByTestId('save-message')).toContainText('Simulación aceptada');
+        await expect(page.getByTestId('dirty')).toHaveText('Sin cambios pendientes');
+        await name(page).fill('');
+    }
+});

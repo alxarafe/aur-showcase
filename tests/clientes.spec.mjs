@@ -64,7 +64,7 @@ test('visible validation and public error navigation survive all six themes with
         if (id === 'showcase-custom') {
             await expect(page.locator('aur-showcase-custom-panel').first()).toBeVisible();
             await expect(page.locator('aur-showcase-custom-form')).toBeVisible();
-            await expect(page.locator('aur-default-shell')).toBeVisible();
+            await expect(page.locator('showcase-context-shell')).toBeVisible();
         } else {
             await expect(page.locator('aur-showcase-custom-panel')).toHaveCount(0);
             await expect(page.locator('aur-showcase-custom-form')).toHaveCount(0);

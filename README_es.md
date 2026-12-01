@@ -121,8 +121,9 @@ ni republica ningún paquete de AUR.
   sustituciones que se describen abajo. El panel y la presentación de formulario
   locales son componentes Angular standalone, tal como exigen los contratos
   públicos.
-- **Registro.** `src/main.ts` pasa `SHOWCASE_CUSTOM_THEME` a
-  `provideThemeRuntime([...])` después de los cinco temas AUR instalados. Las
+- **Registro.** `src/themes/presentations.ts` compone los seis temas públicos;
+  `src/main.ts` los registra junto con la definición del control opcional de Activo
+  mediante `provideThemeRuntime`. Las
   entradas de `src/app.ts` solo aportan etiquetas al selector; la activación se
   delega en `ThemeService.activate(id)`.
 - **Sustitución de componentes.** `overrides` usa el puerto público
@@ -131,10 +132,11 @@ ni republica ningún paquete de AUR.
   `FormPresentation`. `ThemePanelOutlet` y el marco de formulario resuelven estos
   componentes con `ThemeResolver`; los campos, la validación y la sesión siguen
   en `src/app.ts` y `src/clientes/`.
-- **Fallback.** El tema personalizado solo sustituye el panel y la presentación
-  del formulario. El shell, la navegación y todos los renderizadores de campo
-  faltan deliberadamente en sus mapas, por lo que `ThemeResolver` usa el tema
-  Default completo como respaldo. No se copia Default ni se importa fuente AUR.
+- **Composición y fallback.** La definición base aporta el panel y el marco de
+  formulario. La composición local añade un shell contextual, su navegación y
+  Activo segmentado. Los demás artefactos conservan el respaldo Default.
+  Cyberpunk utiliza una barra de navegación horizontal y un interruptor; Default
+  conserva su shell de referencia y un checkbox. No se importa fuente AUR.
 - **Estilos.** `src/themes/showcase-custom.css` se importa desde
   `src/styles.css`. AUR aplica la `cssClass` declarada a los hosts del shell y del
   formulario; el CSS local limita su paleta, panel, marco, pestañas, campos, foco
@@ -202,3 +204,27 @@ privados/temporales, metadatos de imágenes, licencia y aislamiento de dependenc
 El [informe de preparación](docs/publication-readiness.md) documenta la procedencia,
 las validaciones desde una copia limpia y las limitaciones. Esta tarea prepara
 solo un commit local; ningún script crea remotos, hace push ni publica.
+
+## Diversidad real de presentación
+
+Revisa Default, Cyberpunk y Showcase Custom: muestran navegación lateral de
+referencia, una barra horizontal y un menú contextual desplegable, respectivamente.
+En Activo aparecen checkbox, interruptor y selector segmentado Sí/No. Los tres
+cambian el booleano real de la **misma sesión de edición**, no una copia visual.
+Se conservan los seis temas, las rutas de valores, el layout, las reglas de
+validación, los borradores, las pestañas y el guardado simulado.
+
+Un override de FieldBoolean no modifica por sí solo esta edición documental.
+Se ha verificado la ruta FormFieldOutlet → DocumentInput y se ha utilizado el
+puerto público alternativo ya existente: una única declaración `kind: 'control'`
+para Activo, con dominio `[false, true]`, pasa por DocumentControl. El cambio de
+tema solo resuelve su presentación. Para null, absent o raw, AUR muestra su
+fallback lossless y conserva el valor y los errores; nunca se convierten en false.
+Los controles de borrador y presencia de AUR siguen visibles.
+
+No ha sido necesario modificar AUR, sus versiones ni paquetes. El teclado usa
+Space en checkbox/interruptor y flechas en el grupo de radios. Se mantienen los
+bloqueos, el foco lógico y la navegación a errores. La limitación del reemplazo
+directo de FieldBoolean sigue documentada, sin atribuirle capacidades que no tiene.
+El [informe técnico](docs/presentation-diversity.md) detalla contratos, pruebas y
+límites; la [galería](docs/screenshots/README.md) contiene capturas reales desktop/mobile.

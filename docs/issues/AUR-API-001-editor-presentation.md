@@ -21,3 +21,17 @@ A separate AUR task should consider a public presentation/localization policy,
 including accessibility and lossless raw/null/absent semantics, without adding
 another state owner. Do not interpret a cosmetic theme change as full renderer
 coverage or a completed production UI review.
+
+## Public opt-in used by AUR-SHOWCASE-DIVERSITY-001
+
+Inspection confirmed the artifact/documentInput limitation above. For Activo,
+the existing public optional-control contract provides an alternative route:
+a single kind: control field is handled by DocumentControl, which resolves
+ThemeDefinition.controls and forwards real lossless field-edit intentions.
+The showcase now uses that route for checkbox/switch/segmented boolean views.
+Its domain admits false/true only; null, absent and raw states remain in the
+original AUR fallback. No AUR modification is required for this bounded use case.
+
+This does not make FieldBoolean overrides effective for arbitrary artifact fields
+with documentInput, remove the native draft/presence controls or solve localization.
+See [presentation diversity](../presentation-diversity.md) for the exact scope.
