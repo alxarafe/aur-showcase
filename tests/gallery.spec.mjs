@@ -15,7 +15,7 @@ test('publication gallery uses only fixed fictional fixtures across six installe
         if (id === 'showcase-custom') {
             await expect(page.locator('aur-showcase-custom-panel').first()).toBeVisible();
             await expect(page.locator('aur-showcase-custom-form')).toBeVisible();
-            await expect(page.locator('aur-default-shell')).toBeVisible();
+            await expect(page.locator('showcase-context-shell')).toBeVisible();
             await expect(page.locator('aur-default-navigation')).toBeVisible();
         } else {
             await expect(page.locator('aur-showcase-custom-panel')).toHaveCount(0);

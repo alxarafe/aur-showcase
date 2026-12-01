@@ -10,51 +10,6 @@ aur-theme-shell.theme-showcase-custom {
     color-scheme: light;
 }
 
-aur-theme-shell.theme-showcase-custom .aur-default-shell {
-    --theme-background: #f6f0e4;
-    --theme-surface: #fffaf0;
-    --theme-text: #23332b;
-    --theme-muted: #566158;
-    --theme-border: #c9bda7;
-    --theme-accent: #245c4a;
-    --theme-on-accent: #ffffff;
-    --theme-link: #1d5a46;
-    --theme-code: #ede4d3;
-    --theme-focus: #a44a1f;
-    color-scheme: light;
-    font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
-    background: transparent;
-}
-
-aur-theme-shell.theme-showcase-custom .aur-default-heading {
-    margin: 1rem 1rem 0;
-    border: 1px solid var(--theme-border);
-    border-radius: 1.25rem 1.25rem 0 0;
-    background: linear-gradient(120deg, #fffaf0 0%, #f3eadb 100%);
-}
-
-aur-theme-shell.theme-showcase-custom .aur-default-navigation {
-    margin: 0 0 0 1rem;
-    border: 1px solid var(--theme-border);
-    border-top: 0;
-    background: #fbf5e9;
-}
-
-aur-theme-shell.theme-showcase-custom .aur-default-content {
-    margin: 0 1rem 1rem 0;
-    border: 1px solid var(--theme-border);
-    border-top: 0;
-    border-radius: 0 0 1.25rem 0;
-    background: rgba(255, 250, 240, 0.78);
-}
-
-aur-theme-shell.theme-showcase-custom .aur-default-footer {
-    margin: 0 1rem 1rem;
-    border: 1px dashed var(--theme-border);
-    border-radius: 1rem;
-    background: rgba(255, 250, 240, 0.6);
-}
-
 aur-theme-shell.theme-showcase-custom h1,
 aur-theme-shell.theme-showcase-custom h2,
 aur-theme-shell.theme-showcase-custom h3 {
@@ -197,25 +152,6 @@ aur-form.theme-showcase-custom [aria-invalid='true'] {
 }
 
 @media (max-width: 680px) {
-    aur-theme-shell.theme-showcase-custom .aur-default-heading {
-        margin: 0.5rem 0.5rem 0;
-    }
-
-    aur-theme-shell.theme-showcase-custom .aur-default-navigation {
-        margin: 0 0.5rem;
-        border-top: 1px solid var(--theme-border);
-        border-radius: 0;
-    }
-
-    aur-theme-shell.theme-showcase-custom .aur-default-content {
-        margin: 0 0.5rem 0.5rem;
-        border-radius: 0 0 1rem 1rem;
-    }
-
-    aur-theme-shell.theme-showcase-custom .aur-default-footer {
-        margin: 0 0.5rem 0.5rem;
-    }
-
     .aur-showcase-panel {
         margin: 1rem 0;
         padding: 0.85rem;

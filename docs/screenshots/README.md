@@ -1,7 +1,7 @@
 # Six-theme review gallery
 
-These screenshots show the unchanged Clientes application with fixed fictional
-fixtures. Five themes come from the six APF packages pinned in
+These screenshots show diverse presentations of the same Clientes screen using
+fixed fictional fixtures. Five themes come from the six APF packages pinned in
 package-inventory.json; the sixth, Showcase Custom, is defined locally in
 `src/themes/`. Desktop viewport: 1440 × 1000; mobile: 390 × 844. Images capture
 the full page, so their height exceeds the viewport. No real customer, desktop,
@@ -44,9 +44,18 @@ these are documentation captures, not approved upstream visual baselines.
 
 ## Showcase Custom
 
-The local theme replaces the content panel and form presentation through public
-AUR ports while shell, navigation and field renderers fall back to Default.
+The local theme replaces the content panel, form frame, shell and navigation
+through public AUR ports. Activo uses a segmented optional control; other field
+artifacts retain Default fallback.
 
 ![Showcase Custom desktop](desktop-showcase-custom.png)
 
 ![Showcase Custom mobile](mobile-showcase-custom.png)
+
+## Presentation comparison
+
+Default retains the reference shell and checkbox. Cyberpunk uses a horizontal
+command bar and real switch. Showcase Custom uses contextual navigation and native
+segmented radios. Every view is bound through the same public AUR document adapter;
+null/absent/raw states retain its lossless fallback. The screenshots are real UI
+captures of the same initial document, not detached renderer mockups.

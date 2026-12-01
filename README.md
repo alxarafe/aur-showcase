@@ -134,8 +134,9 @@ patch or republish an AUR package.
   `id: 'showcase-custom'`, `cssClass: 'theme-showcase-custom'` and the component
   replacements described below. The local panel and form presentation are
   standalone Angular components, as required by the public contracts.
-- **Registration.** `src/main.ts` passes `SHOWCASE_CUSTOM_THEME` to
-  `provideThemeRuntime([...])` after the five installed AUR themes. The selector
+- **Registration.** `src/themes/presentations.ts` composes the six public theme
+  definitions. `src/main.ts` passes them and the single Activo optional-control
+  definition to `provideThemeRuntime`. The selector
   entries in `src/app.ts` are presentation labels only; activation is delegated
   to the public `ThemeService.activate(id)`.
 - **Component replacement.** `overrides` uses the public `ThemeArtifact.Panel`
@@ -144,10 +145,11 @@ patch or republish an AUR package.
   `ThemePanelOutlet` and the runtime form frame resolve these components through
   `ThemeResolver`; application fields, validation and session ownership stay in
   `src/app.ts` and `src/clientes/`.
-- **Fallback.** The custom theme deliberately overrides only the panel and form
-  presentation. Shell, navigation and every field renderer are absent from its
-  maps, so `ThemeResolver` falls back to the complete Default theme for those
-  artifacts. No local copy of Default is needed and no AUR source is imported.
+- **Composition and fallback.** The base custom definition supplies the panel
+  and form frame. The local composition additionally supplies a contextual shell,
+  navigation wrapper and segmented Activo control. Other field artifacts retain
+  Default fallback. Cyberpunk uses a different local command-bar shell and a
+  switch; Default keeps its reference shell/checkbox. No AUR source is imported.
 - **Styles.** `src/themes/showcase-custom.css` is imported by `src/styles.css`.
   AUR applies the declared `cssClass` to the shell and form hosts; the local CSS
   scopes its palette, panel, form frame, tabs, fields, focus ring and responsive
@@ -259,3 +261,19 @@ under `docs/screenshots/`. Screenshots are documentation, not visual acceptance.
 private paths, generated files and image text/EXIF metadata. It also checks license
 metadata and dependency isolation. Run it alongside `./bin/check` before a future
 publication. No script creates a remote, pushes, publishes packages or deploys.
+
+## Presentation diversity
+
+Default, Cyberpunk and Showcase Custom demonstrate a reference sidebar, horizontal
+command bar and contextual navigation respectively. Activo is a checkbox, switch
+or segmented native radio group; all edit the **same real boolean document slot**.
+The same field catalogue, paths, layout, validation and DocumentSession apply to
+all six themes. No imported APF package, version or lockfile is changed.
+
+A bare FieldBoolean override does not control documentInput editing. This showcase
+uses the existing public optional-control/DocumentControl bridge, with one shared
+`kind: 'control'` declaration for Activo and domain `[false, true]`. Null, absent
+and raw slots retain AUR's existing lossless fallback without coercion. Its native
+draft/presence controls remain visible. There is no parallel editing state and no
+runtime modification. See [the implementation/evidence note](docs/presentation-diversity.md)
+and the [updated desktop/mobile gallery](docs/screenshots/README.md).
