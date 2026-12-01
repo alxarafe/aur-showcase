@@ -1,0 +1,109 @@
+=== @alxarafe/ui-runtime@0.3.0-alpha.3 ===
+
+Angular UI Runtime
+Licensed under the Apache License, Version 2.0; see LICENSE.
+
+The theme definitions, theme registry/service/resolver/providers and field renderer
+contracts were extracted from alxarafe/erbas-client (Apache-2.0):
+https://github.com/alxarafe/erbas-client/tree/cb7ca1682cdb8c6b253cf038e9daaf1898e02107
+
+Original paths:
+- app/src/app/core-fe/theme/theme-definition.ts
+- app/src/app/core-fe/theme/theme-runtime.ts
+- app/src/app/core-fe/field-types/renderer-context.ts
+
+Changes for AUR-002A: removed application-specific ThemeId entries, adapted local
+import suffixes for ESM tests, generalized a consumer-specific comment and added
+provenance headers. Runtime behavior is otherwise preserved.
+
+Theme tests are adapted from theme/theme-runtime.spec.ts at the same source
+revision, using empty test components instead of application themes and widgets.
+Exact-value contract checks draw on field-types/field-renderer-outlet.spec.ts;
+DOM/widget behavior remains in the source application and is not extracted.
+
+
+=== @alxarafe/ui-theme-alternative@0.1.0-alpha.3 ===
+
+Alxarafe independent alternative theme
+Licensed under Apache-2.0; see LICENSE.
+
+Adapted from alxarafe/erbas-client at 8d1573c315e03a6edbc92bd7b3d41d851bd54ab9,
+app/src/app/core-fe/themes/alternative/ and the catalogue in themes/themes.ts.
+PROVENANCE.json records the exact original file hashes.
+
+Changes: public runtime ports and neutral projection replace consumer classes,
+services and slot registries; selectors/styles are scoped to the active theme.
+Alternative implements its own BOOLEAN port without a default implementation
+base class. Cyberpunk's rail is in flow and native controls use a dark color
+scheme. Vintage has no components. High Contrast styles only its own panel and
+active default composition. No reference checkout or QA branch is a build input.
+
+
+=== @alxarafe/ui-theme-cyberpunk@0.1.0-alpha.3 ===
+
+Alxarafe independent cyberpunk theme
+Licensed under Apache-2.0; see LICENSE.
+
+Adapted from alxarafe/erbas-client at 8d1573c315e03a6edbc92bd7b3d41d851bd54ab9,
+app/src/app/core-fe/themes/cyberpunk/ and the catalogue in themes/themes.ts.
+PROVENANCE.json records the exact original file hashes.
+
+Changes: public runtime ports and neutral projection replace consumer classes,
+services and slot registries; selectors/styles are scoped to the active theme.
+Alternative implements its own BOOLEAN port without a default implementation
+base class. Cyberpunk's rail is in flow and native controls use a dark color
+scheme. Vintage has no components. High Contrast styles only its own panel and
+active default composition. No reference checkout or QA branch is a build input.
+
+
+=== @alxarafe/ui-theme-default@0.1.0-alpha.3 ===
+
+Alxarafe independent default theme
+Licensed under Apache-2.0; see LICENSE.
+
+Adapted from alxarafe/erbas-client, Apache-2.0, revision
+8d1573c315e03a6edbc92bd7b3d41d851bd54ab9:
+app/src/app/core-fe/themes/default/{field-renderers.ts,*.html,theme.css,structure.ts}
+and the default artifact mapping in core-fe/themes/themes.ts.
+PROVENANCE.json records exact original source hashes.
+
+Changes: public structural ports and neutral navigation intent replace ERBAS base
+classes, router bindings and extension services; renamed selectors; scoped generic
+CSS excludes login/resource/business rules; named regions use owned projection;
+fixed floating controls become in-flow; ENUM selection separates empty string/null;
+TIME uses exact text for precision unsupported by native time inputs. No source
+checkout or historical unmerged QA branch is required to build this package.
+
+
+=== @alxarafe/ui-theme-high-contrast@0.1.0-alpha.3 ===
+
+Alxarafe independent high-contrast theme
+Licensed under Apache-2.0; see LICENSE.
+
+Adapted from alxarafe/erbas-client at 8d1573c315e03a6edbc92bd7b3d41d851bd54ab9,
+app/src/app/core-fe/themes/high-contrast/ and the catalogue in themes/themes.ts.
+PROVENANCE.json records the exact original file hashes.
+
+Changes: public runtime ports and neutral projection replace consumer classes,
+services and slot registries; selectors/styles are scoped to the active theme.
+Alternative implements its own BOOLEAN port without a default implementation
+base class. Cyberpunk's rail is in flow and native controls use a dark color
+scheme. Vintage has no components. High Contrast styles only its own panel and
+active default composition. No reference checkout or QA branch is a build input.
+
+
+=== @alxarafe/ui-theme-vintage@0.1.0-alpha.3 ===
+
+Alxarafe independent vintage theme
+Licensed under Apache-2.0; see LICENSE.
+
+Adapted from alxarafe/erbas-client at 8d1573c315e03a6edbc92bd7b3d41d851bd54ab9,
+app/src/app/core-fe/themes/vintage/ and the catalogue in themes/themes.ts.
+PROVENANCE.json records the exact original file hashes.
+
+Changes: public runtime ports and neutral projection replace consumer classes,
+services and slot registries; selectors/styles are scoped to the active theme.
+Alternative implements its own BOOLEAN port without a default implementation
+base class. Cyberpunk's rail is in flow and native controls use a dark color
+scheme. Vintage has no components. High Contrast styles only its own panel and
+active default composition. No reference checkout or QA branch is a build input.

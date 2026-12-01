@@ -4,3 +4,20 @@ dist/
 artifacts/
 vendor/*.tgz
 *.log
+
+# Local secrets, editor state and disposable files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+.DS_Store
+.idea/
+.vscode/
+.cache/
+coverage/
+tmp/

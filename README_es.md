@@ -1,16 +1,16 @@
 # AUR Showcase — revisión visual
 
-Consumidor Angular 22 independiente, privado y local. Usa seis paquetes APF
+Aplicación de ejemplo Angular 22 independiente, local y bajo Apache-2.0. Usa seis paquetes APF
 instalados desde `.tgz`, nunca fuentes de AUR. No es una aplicación empresarial
 ni un nuevo motor de formularios. AUR no se modifica al ejecutar este proyecto.
 
 ## Puesta en marcha
 
-Necesitas Bash y Docker Engine en ejecución. No necesitas Node.js, npm, Angular
+Necesitas un entorno Linux/WSL2 con Bash, Git, herramientas GNU y Docker Engine con contenedores Linux. No necesitas Node.js, npm, Angular
 CLI ni Chromium en el host. La primera ejecución descarga imágenes y dependencias.
 
 ```bash
-cd ~/Desarrollo/Alxarafe/aur-showcase
+cd aur-showcase
 ./bin/fetch-packages
 ./bin/check
 ./bin/dev
@@ -20,11 +20,29 @@ Abre **http://localhost:4200** y termina con Ctrl+C. Puedes usar
 `AUR_SHOWCASE_PORT=4300 ./bin/dev`. Los cambios de `src/` se recargan mientras se
 ejecuta el servidor; reinícialo después de cambiar dependencias o configuración.
 
-Si faltan paquetes, genéralos desde el checkout de AUR con
-`../angular-ui-runtime/bin/pack`. El showcase solo lee los archivos de
-`../angular-ui-runtime/artifacts/`; no ejecuta builds ni modifica ese repositorio.
-`AUR_ARTIFACTS_DIR=/ruta/absoluta` permite otra ubicación. Los paquetes presentes
-en `vendor/` permiten trabajar sin el checkout original.
+Un clon limpio no contiene los `.tgz`. Desde el directorio que contiene el
+checkout `aur-showcase`, prepara AUR como proyecto hermano:
+
+```bash
+git clone https://github.com/alxarafe/angular-ui-runtime.git angular-ui-runtime
+git -C angular-ui-runtime checkout --detach 60bfb69d109c6a75b7cb26c57ece3f6312235b3d
+(cd angular-ui-runtime && ./bin/pack)
+cd aur-showcase
+./bin/fetch-packages
+./bin/check
+./bin/dev
+```
+
+El commit exacto de AUR es `60bfb69d109c6a75b7cb26c57ece3f6312235b3d`. Debe estar limpio:
+los cinco temas incorporan el commit, la huella del árbol y su estado en sus
+metadatos de conformidad. El showcase verifica esa procedencia y los hashes.
+No se necesita Node.js/npm en el host, fuentes de otras aplicaciones ni claves
+GitHub para clonar el repositorio público AUR. No uses main sin fijar, un ZIP sin
+metadatos Git ni un árbol con cambios pendientes.
+
+El showcase solo lee `../angular-ui-runtime/artifacts/`; nunca ejecuta builds ni
+modifica ese checkout. `AUR_ARTIFACTS_DIR=/ruta/a/archivos` permite otra ubicación.
+Los paquetes presentes y verificados en `vendor/` permiten trabajar sin AUR.
 
 Las versiones y SHA-256 importados están en `package-inventory.json`. El lockfile
 registra los archivos realmente instalados. Una discrepancia de hash detiene el
@@ -128,3 +146,21 @@ Estas limitaciones se registran como incidencias independientes en `docs/issues/
 La limitación del patrón de correo se integra ahora mediante dos restricciones
 específicas del consumidor, sin duplicar el motor AUR ni crear tipos nuevos. No hay
 servidor, persistencia, URP, ARP, ERBAS, diseñador visual ni protocolo de pantallas.
+
+## Licencia y preparación de publicación
+
+El código y la documentación se ofrecen bajo [Apache-2.0](LICENSE), con
+[NOTICE](NOTICE) y [atribuciones](THIRD_PARTY_NOTICES.md). `private: true` impide
+publicar la aplicación en npm, pero permite compartir el código en GitHub.
+No se incluyen archivos APF, dependencias instaladas ni resultados temporales en Git.
+
+La [galería de los cinco temas](docs/screenshots/README.md) contiene capturas
+representativas de escritorio/móvil con datos ficticios del ejemplo. `./bin/check`
+las regenera en `artifacts/gallery/`; deben revisarse antes de actualizar la galería
+versionada. No muestran archivos del equipo, consola ni eventos personales.
+
+`./bin/audit` comprueba patrones de credenciales, rutas de usuario, archivos
+privados/temporales, metadatos de imágenes, licencia y aislamiento de dependencias.
+El [informe de preparación](docs/publication-readiness.md) documenta la procedencia,
+las validaciones desde una copia limpia y las limitaciones. Esta tarea prepara
+solo un commit local; ningún script crea remotos, hace push ni publica.

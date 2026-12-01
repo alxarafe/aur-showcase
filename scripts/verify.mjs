@@ -26,6 +26,10 @@ for (const pkg of inventory.packages) {
     const local = createRequire(join(path, 'package.json'));
     assert.equal(local.resolve('@angular/core'), require.resolve('@angular/core'));
     if (pkg.runtimePeer) {
+        const conformance = json(`${path}/conformance.json`);
+        assert.equal(conformance.sourceCommit, inventory.aurSource.commit);
+        assert.equal(conformance.sourceStatus, '');
+        assert.equal(conformance.sourceTreeSha256, inventory.aurSource.sourceTreeSha256);
         assert.equal(local.resolve('@alxarafe/ui-runtime'), require.resolve('@alxarafe/ui-runtime'));
         assert(local.resolve(pkg.name + '/theme.css').startsWith(path + '/'));
     }
@@ -47,5 +51,5 @@ function scan(dir) {
 scan('src');
 const angular = json('node_modules/@angular/core/package.json').version;
 assert(angular.startsWith('22.'));
-writeFileSync('/artifacts/installed-packages.json', JSON.stringify({ angular, packages: evidence, privateSourceImports: false }, null, 2) + '\n');
+writeFileSync('/artifacts/installed-packages.json', JSON.stringify({ aurSource: inventory.aurSource, angular, packages: evidence, privateSourceImports: false }, null, 2) + '\n');
 console.log(`APF INSTALL PASS: six real archives, SHA-256, public exports, one Angular ${angular}, no source imports or aliases.`);

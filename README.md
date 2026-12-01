@@ -1,17 +1,17 @@
 # AUR Showcase
 
-A private, independent Angular 22 consumer for human review of **installed Angular
+An independent Apache-2.0 Angular 22 example application for human review of **installed Angular
 UI Runtime APF packages**. The Clientes form uses AUR's existing form, layout,
 editing, validation, feedback and theme APIs. This is a review application, not a
 form engine, ERP, production customer database or screen-description protocol.
 
 ## Run locally
 
-Requirements: Bash, Docker Engine and Git. Node.js, npm, Angular CLI and Chromium
+Requirements: a Linux/WSL2 shell with Bash, Git, GNU core utilities and Docker Engine (Linux containers). Node.js, npm, Angular CLI and Chromium
 run exclusively in disposable Docker containers. The first run needs network
 access for pinned images and locked dependencies.
 
-From `~/Desarrollo/Alxarafe/aur-showcase`:
+From the showcase checkout:
 
 ```bash
 ./bin/fetch-packages
@@ -37,11 +37,27 @@ under ignored `vendor/`; archive bytes are not committed or redistributed here.
 `../angular-ui-runtime/artifacts/` and verifies SHA-256 before use. Already present
 matching vendor files work even when the AUR checkout is unavailable.
 
-If archives are missing, build them in the AUR checkout with:
+A clean clone contains no `vendor/` archives. Clone AUR alongside the showcase,
+check out the **exact clean source commit**, and generate the APF files with its
+pinned Docker tooling:
 
 ```bash
-../angular-ui-runtime/bin/pack
+# Run from the directory containing the aur-showcase checkout.
+git clone https://github.com/alxarafe/angular-ui-runtime.git angular-ui-runtime
+git -C angular-ui-runtime checkout --detach 60bfb69d109c6a75b7cb26c57ece3f6312235b3d
+(cd angular-ui-runtime && ./bin/pack)
+cd aur-showcase
+./bin/fetch-packages
+./bin/check
+./bin/dev
 ```
+
+AUR source: [`60bfb69d109c6a75b7cb26c57ece3f6312235b3d`](https://github.com/alxarafe/angular-ui-runtime/commit/60bfb69d109c6a75b7cb26c57ece3f6312235b3d).
+Use a clean detached checkout, not a floating main branch, a source ZIP without
+Git metadata, or uncommitted changes. Theme conformance records include the
+commit, tree fingerprint and clean status, which this consumer verifies. No host
+Node.js/npm is needed. The only required source repositories are AUR and this
+showcase; GitHub credentials are not required to clone the public AUR source.
 
 The showcase never runs this command automatically and never writes to that
 checkout. `AUR_ARTIFACTS_DIR=/absolute/path/to/archives` overrides the lookup
@@ -58,7 +74,7 @@ AUR_RUNTIME_VERSION=0.3.0-alpha.3 AUR_THEME_VERSION=0.1.0-alpha.3 ./bin/import-p
 
 These are the versions currently available locally, **not 0.9.0**. This command
 selects exact filenames; stale archives in the artifacts directory cannot win by
-timestamp. It updates this application's file dependencies, inventory and lockfile
+timestamp. It updates this application's file dependencies, clean-source provenance, inventory and lockfile
 using Docker and strict peer resolution. It does not modify any AUR version or
 publish a package. Angular dependencies are pinned to 22.2.5; compiler/build tools
 to the corresponding existing 22.2.x toolchain. Other Angular versions are untested.
@@ -181,3 +197,29 @@ integration, without modifying AUR or its APF inventory.
 raw/value input projection, and inaccessible/stale focus fallback. Chromium covers
 invalid submission guards, automatic and individual error navigation, ordinary
 editing focus, correction followed by acceptance, all five themes and both viewports.
+
+## Demonstrated functionality
+
+- AUR shell/navigation and five independently installed visual themes.
+- Clientes fields and three tabs, exact date/decimal editing and stable keyed addresses.
+- AUR local validation plus the consumer contact syntax policy described above.
+- Simulated save/rejection, confirmed discard, dirty/clean state and error navigation.
+- A separate technical diagnostic screen; no HTTP, persistence or business backend.
+
+## License, gallery and publication preparation
+
+The source, documentation and gallery are provided under [Apache-2.0](LICENSE).
+`private: true` prevents npm publication; it does not prevent publishing this
+source repository on GitHub. See [NOTICE](NOTICE), [third-party attribution](THIRD_PARTY_NOTICES.md)
+and the [publication report](docs/publication-readiness.md).
+
+[Five-theme desktop/mobile gallery](docs/screenshots/README.md): all data is
+fictional, rendered from committed fixtures; no desktop, personal filesystem,
+console or diagnostic event log is captured. Run `./bin/check` to regenerate
+`artifacts/gallery/`, then review the images before replacing the curated PNGs
+under `docs/screenshots/`. Screenshots are documentation, not visual acceptance.
+
+`./bin/audit` scans tracked content and Git patches for common credential markers,
+private paths, generated files and image text/EXIF metadata. It also checks license
+metadata and dependency isolation. Run it alongside `./bin/check` before a future
+publication. No script creates a remote, pushes, publishes packages or deploys.

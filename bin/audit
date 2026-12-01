@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+mkdir -p "$root/artifacts"
+git -C "$root" ls-files -z > "$root/artifacts/audit-files"
+git -C "$root" --no-pager log --all --format= --patch --no-ext-diff > "$root/artifacts/audit-history"
+docker run --rm --init --user "$(id -u):$(id -g)" \
+  --mount "type=bind,src=$root,dst=/source,readonly" \
+  --mount "type=bind,src=$root/artifacts,dst=/artifacts" \
+  node:24.22.2-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 \
+  node /source/scripts/audit-publication.mjs

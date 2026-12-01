@@ -28,6 +28,7 @@ exec docker run --rm --init --user "$(id -u):$(id -g)" --env HOME=/tmp --env NG_
     mkdir -p /tmp/workspace
     cp /source/package.json /source/package-lock.json /source/angular.json /source/tsconfig.json /source/package-inventory.json /tmp/workspace/
     cp -R /source/scripts /source/vendor /tmp/workspace/
+    cp /source/LICENSE /source/NOTICE /source/THIRD_PARTY_NOTICES.md /tmp/workspace/
     if [ "$SHOWCASE_TASK" != dev ]; then cp -R /source/src /tmp/workspace/; fi
     cd /tmp/workspace
     npm ci --no-audit --no-fund
@@ -38,4 +39,7 @@ exec docker run --rm --init --user "$(id -u):$(id -g)" --env HOME=/tmp --env NG_
     npm run build
     rm -rf /artifacts/site
     cp -R dist/browser /artifacts/site
+    cp LICENSE NOTICE THIRD_PARTY_NOTICES.md /artifacts/site/
+    cp /source/docs/licenses/aur-notices.txt /artifacts/site/AUR-NOTICES.txt
+    if [ -f dist/3rdpartylicenses.txt ]; then cp dist/3rdpartylicenses.txt /artifacts/site/; fi
   '
