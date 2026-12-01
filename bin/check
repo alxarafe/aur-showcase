@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+"$root/bin/fetch-packages"
+"$root/bin/container" check
+docker run --rm --init --platform linux/amd64 --shm-size=1g --user "$(id -u):$(id -g)" \
+  --env HOME=/tmp --env PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+  --mount "type=bind,src=$root,dst=/source,readonly" \
+  --mount "type=bind,src=$root/artifacts,dst=/artifacts" \
+  mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0 \
+  sh -eu -c '
+    mkdir /tmp/browser
+    cp -R /source/tests/. /tmp/browser/
+    cd /tmp/browser
+    npm ci --no-audit --no-fund
+    ./node_modules/.bin/playwright test
+  '

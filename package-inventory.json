@@ -1,0 +1,52 @@
+{
+  "packages": [
+    {
+      "name": "@alxarafe/ui-runtime",
+      "version": "0.3.0-alpha.3",
+      "archive": "alxarafe-ui-runtime-0.3.0-alpha.3.tgz",
+      "sha256": "310d9d39e7372785200ef42b5038cccdbe0a1b7f9bbda4987e179cc9d439e058",
+      "angularPeer": "^22.0.0",
+      "runtimePeer": null
+    },
+    {
+      "name": "@alxarafe/ui-theme-default",
+      "version": "0.1.0-alpha.3",
+      "archive": "alxarafe-ui-theme-default-0.1.0-alpha.3.tgz",
+      "sha256": "1c5e16096e57a4f2a091d73328b13f9a3eb499a7b0cde3a808741f5ef2007dc6",
+      "angularPeer": "^22.0.0",
+      "runtimePeer": "0.3.0-alpha.3"
+    },
+    {
+      "name": "@alxarafe/ui-theme-alternative",
+      "version": "0.1.0-alpha.3",
+      "archive": "alxarafe-ui-theme-alternative-0.1.0-alpha.3.tgz",
+      "sha256": "bc4b335225d86b7f6bb2f70e3593d3c48c751018b8795d8e161c141b2ffd2fae",
+      "angularPeer": "^22.0.0",
+      "runtimePeer": "0.3.0-alpha.3"
+    },
+    {
+      "name": "@alxarafe/ui-theme-cyberpunk",
+      "version": "0.1.0-alpha.3",
+      "archive": "alxarafe-ui-theme-cyberpunk-0.1.0-alpha.3.tgz",
+      "sha256": "5e837198f37cfa68a9ab231d7747bb8b84bd50b8b1aadae92463d6b685431df2",
+      "angularPeer": "^22.0.0",
+      "runtimePeer": "0.3.0-alpha.3"
+    },
+    {
+      "name": "@alxarafe/ui-theme-vintage",
+      "version": "0.1.0-alpha.3",
+      "archive": "alxarafe-ui-theme-vintage-0.1.0-alpha.3.tgz",
+      "sha256": "57f92225e4c1c4ae715805b161f90a6ea6ad70353920425818ef48ce75f03d6f",
+      "angularPeer": "^22.0.0",
+      "runtimePeer": "0.3.0-alpha.3"
+    },
+    {
+      "name": "@alxarafe/ui-theme-high-contrast",
+      "version": "0.1.0-alpha.3",
+      "archive": "alxarafe-ui-theme-high-contrast-0.1.0-alpha.3.tgz",
+      "sha256": "d8dc17a453ee0ff87ece2b26f0f14cd7ee01b445e2095b2061ea406a4e17185c",
+      "angularPeer": "^22.0.0",
+      "runtimePeer": "0.3.0-alpha.3"
+    }
+  ]
+}

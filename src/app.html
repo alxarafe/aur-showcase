@@ -1,0 +1,53 @@
+<aur-theme-shell [heading]="heading" [content]="content" [footer]="footer"
+    [navigation]="navigation()" (navigationSelected)="navigate($event.itemId)" />
+<ng-template #heading>
+    <div class="app-heading">
+        <div><p class="eyebrow">AUR / VISUAL WORKSPACE</p><h1>Clientes</h1><p class="subtitle">Un formulario real. Cinco formas de verlo.</p></div>
+        <label class="theme-picker">Tema visual
+            <select aria-label="Tema visual" [value]="theme.current().id" (change)="changeTheme($any($event.target).value)">
+                @for (item of themes; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+            </select>
+        </label>
+    </div>
+</ng-template>
+<ng-template #content>
+    <div class="page-content">
+        <section class="workspace" [hidden]="screen() !== 'clientes'" aria-label="Edición del cliente">
+            <header class="workspace-title"><div><p class="eyebrow">CLIENTES / FICHA DE EJEMPLO</p><h2>Una ficha para explorar</h2></div>
+                <span class="state-pill" data-testid="dirty">{{ state().dirty ? 'Cambios pendientes' : 'Sin cambios pendientes' }}</span>
+            </header>
+            <p class="simulation-note">Entorno de revisión · Datos de ejemplo · Guardado exclusivamente simulado</p>
+            <aur-theme-panel>
+                <aur-form [definition]="definition" [layout]="layout" [contexts]="contexts()"
+                    [collectionContexts]="binding().collectionContexts" [viewState]="view()"
+                    (viewStateChange)="view.set($event)" (fieldEdit)="edit($event)"
+                    (collectionEdit)="cell($event)" (collectionChange)="structural($event)"
+                    (fieldTouched)="touch($event.path)" (collectionTouched)="touch($event.path)" />
+            </aur-theme-panel>
+            <div class="save-bar"><div class="save-buttons">
+                <button class="primary" type="button" (click)="save()" [disabled]="saving() || confirming()">{{ saving() ? 'Guardando…' : 'Guardar (simulado)' }}</button>
+                <button type="button" (click)="discard()" [disabled]="saving() || confirming() || !state().dirty">Descartar cambios</button>
+            </div><p role="status" data-testid="save-message">{{ message() }}</p></div>
+            <aur-feedback-summary [feedback]="binding().feedback" label="Revisión de datos" [labelPath]="labelPath" [reveal]="reveal" />
+        </section>
+        <aside class="diagnostics" [hidden]="screen() !== 'diagnostico'" aria-label="Diagnóstico de revisión">
+            <p class="eyebrow">SOLO PARA REVISIÓN TÉCNICA</p><h2>Diagnóstico de la sesión</h2>
+            <p>Este panel no forma parte de una interfaz de cliente final. No muestra datos de un servidor.</p>
+            <dl class="metrics">
+                <div><dt>Tema activo</dt><dd data-testid="active-theme">{{ theme.current().id }}</dd></div>
+                <div><dt>Edición</dt><dd data-testid="state">{{ state().dirty ? 'dirty' : 'clean' }}</dd></div>
+                <div><dt>Validación local</dt><dd data-testid="validation">{{ binding().validation.state }}</dd></div>
+                <div><dt>Guardado AUR</dt><dd>{{ session.save.kind }}</dd></div>
+            </dl>
+            <label>Respuesta del adaptador simulado <select aria-label="Respuesta simulada" [value]="adapterMode()" (change)="adapterMode.set($any($event.target).value)"><option value="accept">Aceptar en memoria</option><option value="reject">Rechazar con feedback</option></select></label>
+            <h3>Últimos eventos</h3><ol class="event-log" data-testid="events">
+                @for (event of events(); track $index) { <li><time>{{ event.time }}</time><strong>{{ event.kind }}</strong><span>{{ event.detail }}</span></li> } @empty { <li>Sin operaciones todavía.</li> }
+            </ol>
+            <details><summary>Documento actual y claves estables</summary><pre data-testid="document">{{ encode(state().current) }}</pre></details>
+            <details><summary>Validación y feedback</summary><pre>{{ encode(binding().validation) }}</pre></details>
+            <h3>Distribución APF instalada</h3><p>Versiones y SHA-256 fijados al importar; bin/check verifica la instalación real.</p>
+            <ul class="package-list">@for (pkg of inventory; track pkg.name) { <li><strong>{{ pkg.name }}</strong> · {{ pkg.version }}<code>{{ pkg.sha256 }}</code></li> }</ul>
+        </aside>
+    </div>
+</ng-template>
+<ng-template #footer><p class="app-footer">Angular UI Runtime · Consumidor independiente de revisión · Sin conexión a un servidor</p></ng-template>

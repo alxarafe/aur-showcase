@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+mode="${1:?mode required}"
+archives="${AUR_ARTIFACTS_DIR:-$(dirname "$root")/angular-ui-runtime/artifacts}"
+mounts=()
+if [[ -d "$archives" ]]; then mounts+=(--mount "type=bind,src=$archives,dst=/archives,readonly"); fi
+if [[ "$mode" == import || "$mode" == fetch ]]; then
+  exec docker run --rm --init --user "$(id -u):$(id -g)" --env HOME=/tmp \
+    --env "AUR_RUNTIME_VERSION=${AUR_RUNTIME_VERSION:-0.3.0-alpha.3}" \
+    --env "AUR_THEME_VERSION=${AUR_THEME_VERSION:-0.1.0-alpha.3}" \
+    --mount "type=bind,src=$root,dst=/project" "${mounts[@]}" \
+    node:24.22.2-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 \
+    sh -eu -c 'cd /project; node scripts/packages.mjs '"$mode"
+fi
+mkdir -p "$root/artifacts"
+ports=()
+if [[ "$mode" == dev ]]; then
+  echo "AUR Showcase: http://localhost:${AUR_SHOWCASE_PORT:-4200} (Ctrl+C to stop)"
+  ports+=(--tmpfs /tmp/workspace:rw,exec,mode=1777 --publish "127.0.0.1:${AUR_SHOWCASE_PORT:-4200}:4200" --mount "type=bind,src=$root/src,dst=/tmp/workspace/src,readonly")
+fi
+exec docker run --rm --init --user "$(id -u):$(id -g)" --env HOME=/tmp --env NG_CLI_ANALYTICS=false \
+  --env "SHOWCASE_TASK=$mode" "${ports[@]}" \
+  --mount "type=bind,src=$root,dst=/source,readonly" \
+  --mount "type=bind,src=$root/artifacts,dst=/artifacts" \
+  node:24.22.2-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 \
+  sh -eu -c '
+    mkdir -p /tmp/workspace
+    cp /source/package.json /source/package-lock.json /source/angular.json /source/tsconfig.json /source/package-inventory.json /tmp/workspace/
+    cp -R /source/scripts /source/vendor /tmp/workspace/
+    if [ "$SHOWCASE_TASK" != dev ]; then cp -R /source/src /tmp/workspace/; fi
+    cd /tmp/workspace
+    npm ci --no-audit --no-fund
+    node scripts/verify.mjs
+    if [ "$SHOWCASE_TASK" = dev ]; then exec npm run dev; fi
+    npm run build
+    rm -rf /artifacts/site
+    cp -R dist/browser /artifacts/site
+  '
