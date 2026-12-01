@@ -62,7 +62,7 @@ re-import, because npm otherwise can retain stale file-archive integrity.
   license/notices and upstream AUR notices. Those build outputs remain ignored.
 - No ARP/URP/ERBAS dependency, source alias, protocol implementation or backend
   was introduced. Historical ERBAS links in the original notices are attribution.
-- Ten curated PNGs show the five themes on desktop/mobile using fixed fictional
+- Twelve curated PNGs show the six themes on desktop/mobile using fixed fictional
   fixtures. They contain no desktop/console/diagnostic events or embedded text/EXIF
   metadata. The gallery documents actual public component behavior and limitations.
 
@@ -82,9 +82,9 @@ Clean-clone validation on 2026-12-01 completed as follows:
 | Default sibling-directory APF restoration and installed-source verification | Passed without a personal-path override |
 | `./bin/check` | Production build, 4 Node tests and 14 Chromium scenarios passed |
 | `AUR_SHOWCASE_PORT=4305 ./bin/dev` | Started; HTTP 200 and Angular root verified |
-| `./bin/audit` | 55 tracked files, 10 PNGs, no flagged credentials/private paths/temporary files |
+| `./bin/audit` | 59 tracked files, 12 PNGs, no flagged credentials/private paths/temporary files |
 | `git diff --check` and clean-clone working tree | Passed; only ignored outputs generated |
-| Production license/notice sidecars and ten gallery images | Present and reviewed |
+| Production license/notice sidecars and twelve gallery images | Present and reviewed |
 
 The preview container was stopped after verification. No Docker resources from
 other projects were removed. Generated logs and install evidence remain local.

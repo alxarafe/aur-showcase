@@ -86,7 +86,7 @@ and runs Chromium desktop/mobile tests. Outputs:
 
 - `artifacts/installed-packages.json`: actual installed APF evidence.
 - `artifacts/browser-results.json` and `artifacts/browser-report/index.html`.
-- `artifacts/desktop-*.png` and `artifacts/mobile-*.png`: five-theme review captures.
+- `artifacts/desktop-*.png` and `artifacts/mobile-*.png`: six-theme review captures.
 - `artifacts/site/`: the checked production application.
 
 All generated outputs and Docker npm caches are disposable. No host dependency
@@ -104,6 +104,8 @@ project's `artifacts/site/` build output.
 | `src/clientes/validation.ts` | Public `ObjectValidationPlan` and local scalar/collection validation rules |
 | `src/clientes/contact-validation.ts` | Consumer-owned email/phone syntax constraints projected into public AUR feedback |
 | `src/clientes/adapter.ts` | Asynchronous simulated acceptance/rejection; no transport or storage |
+| `src/themes/showcase-custom.ts` | Local `ThemeDefinition`, panel and form-presentation replacements for the sixth theme |
+| `src/themes/showcase-custom.css` | Scoped Showcase Custom variables, layout, controls, focus and responsive styles |
 | `src/app.ts` | Application lifetime, event forwarding, confirmation and diagnostics; no field-specific rendering |
 
 To add a scalar field, add its catalogue/presentation entry in `fields.ts`, its
@@ -121,6 +123,40 @@ helpers. Structural add/remove intents prepare application-owned stable keys.
 Legacy cell events are ignored to prevent duplicate edits. `FeedbackSummary`
 navigates through `FormComposition.revealPath`, including hidden tabs and keyed
 collection cells. Theme changes retain the same session and view state.
+
+## Showcase Custom theme
+
+The sixth theme is implemented entirely inside this repository. It does not add,
+patch or republish an AUR package.
+
+- **Definition.** `src/themes/showcase-custom.ts` exports
+  `SHOWCASE_CUSTOM_THEME`, a public `ThemeDefinition` with
+  `id: 'showcase-custom'`, `cssClass: 'theme-showcase-custom'` and the component
+  replacements described below. The local panel and form presentation are
+  standalone Angular components, as required by the public contracts.
+- **Registration.** `src/main.ts` passes `SHOWCASE_CUSTOM_THEME` to
+  `provideThemeRuntime([...])` after the five installed AUR themes. The selector
+  entries in `src/app.ts` are presentation labels only; activation is delegated
+  to the public `ThemeService.activate(id)`.
+- **Component replacement.** `overrides` uses the public `ThemeArtifact.Panel`
+  port for the content panel. `components.form` supplies
+  `ShowcaseCustomFormPresentation` through the public `FormPresentation` port.
+  `ThemePanelOutlet` and the runtime form frame resolve these components through
+  `ThemeResolver`; application fields, validation and session ownership stay in
+  `src/app.ts` and `src/clientes/`.
+- **Fallback.** The custom theme deliberately overrides only the panel and form
+  presentation. Shell, navigation and every field renderer are absent from its
+  maps, so `ThemeResolver` falls back to the complete Default theme for those
+  artifacts. No local copy of Default is needed and no AUR source is imported.
+- **Styles.** `src/themes/showcase-custom.css` is imported by `src/styles.css`.
+  AUR applies the declared `cssClass` to the shell and form hosts; the local CSS
+  scopes its palette, panel, form frame, tabs, fields, focus ring and responsive
+  rules to that class instead of styling `body` or unrelated controls. The custom
+  panel and form components keep the same projected content, labels, feedback and
+  keyboard behavior as the fallback theme.
+- **State.** Theme selection only changes the resolved presentation. The
+  `DocumentSession`, `FormViewState`, pending edits, errors and focused workflow
+  remain application-owned, so drafts and validation survive every switch.
 
 ## Simulation, review and limitations
 
@@ -196,11 +232,11 @@ integration, without modifying AUR or its APF inventory.
 `./bin/check` also runs Node tests in Docker for valid/invalid contact syntax,
 raw/value input projection, and inaccessible/stale focus fallback. Chromium covers
 invalid submission guards, automatic and individual error navigation, ordinary
-editing focus, correction followed by acceptance, all five themes and both viewports.
+editing focus, correction followed by acceptance, all six themes and both viewports.
 
 ## Demonstrated functionality
 
-- AUR shell/navigation and five independently installed visual themes.
+- AUR shell/navigation, five independently installed AUR themes and the local Showcase Custom theme.
 - Clientes fields and three tabs, exact date/decimal editing and stable keyed addresses.
 - AUR local validation plus the consumer contact syntax policy described above.
 - Simulated save/rejection, confirmed discard, dirty/clean state and error navigation.
@@ -213,7 +249,7 @@ The source, documentation and gallery are provided under [Apache-2.0](LICENSE).
 source repository on GitHub. See [NOTICE](NOTICE), [third-party attribution](THIRD_PARTY_NOTICES.md)
 and the [publication report](docs/publication-readiness.md).
 
-[Five-theme desktop/mobile gallery](docs/screenshots/README.md): all data is
+[Six-theme desktop/mobile gallery](docs/screenshots/README.md): all data is
 fictional, rendered from committed fixtures; no desktop, personal filesystem,
 console or diagnostic event log is captured. Run `./bin/check` to regenerate
 `artifacts/gallery/`, then review the images before replacing the curated PNGs

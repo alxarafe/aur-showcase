@@ -23,7 +23,7 @@ export class App {
     readonly themes = [
         { id: 'default', label: 'Default' }, { id: 'alternative', label: 'Alternative' },
         { id: 'cyberpunk', label: 'Cyberpunk' }, { id: 'vintage', label: 'Vintage' },
-        { id: 'high-contrast', label: 'High Contrast' },
+        { id: 'high-contrast', label: 'High Contrast' }, { id: 'showcase-custom', label: 'Showcase Custom' },
     ];
     readonly session = new DocumentSession(createDocumentState(initialDocument));
     private readonly tick = signal(0);

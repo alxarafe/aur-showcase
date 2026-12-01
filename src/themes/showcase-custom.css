@@ -1,0 +1,233 @@
+/* SPDX-License-Identifier: Apache-2.0
+   Showcase Custom theme: local to aur-showcase, deliberately no body/html rules. */
+aur-theme-shell.theme-showcase-custom {
+    display: block;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 12% 8%, rgba(181, 128, 82, 0.16), transparent 28rem),
+        radial-gradient(circle at 88% 0%, rgba(36, 92, 74, 0.14), transparent 30rem),
+        #f6f0e4;
+    color-scheme: light;
+}
+
+aur-theme-shell.theme-showcase-custom .aur-default-shell {
+    --theme-background: #f6f0e4;
+    --theme-surface: #fffaf0;
+    --theme-text: #23332b;
+    --theme-muted: #566158;
+    --theme-border: #c9bda7;
+    --theme-accent: #245c4a;
+    --theme-on-accent: #ffffff;
+    --theme-link: #1d5a46;
+    --theme-code: #ede4d3;
+    --theme-focus: #a44a1f;
+    color-scheme: light;
+    font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    background: transparent;
+}
+
+aur-theme-shell.theme-showcase-custom .aur-default-heading {
+    margin: 1rem 1rem 0;
+    border: 1px solid var(--theme-border);
+    border-radius: 1.25rem 1.25rem 0 0;
+    background: linear-gradient(120deg, #fffaf0 0%, #f3eadb 100%);
+}
+
+aur-theme-shell.theme-showcase-custom .aur-default-navigation {
+    margin: 0 0 0 1rem;
+    border: 1px solid var(--theme-border);
+    border-top: 0;
+    background: #fbf5e9;
+}
+
+aur-theme-shell.theme-showcase-custom .aur-default-content {
+    margin: 0 1rem 1rem 0;
+    border: 1px solid var(--theme-border);
+    border-top: 0;
+    border-radius: 0 0 1.25rem 0;
+    background: rgba(255, 250, 240, 0.78);
+}
+
+aur-theme-shell.theme-showcase-custom .aur-default-footer {
+    margin: 0 1rem 1rem;
+    border: 1px dashed var(--theme-border);
+    border-radius: 1rem;
+    background: rgba(255, 250, 240, 0.6);
+}
+
+aur-theme-shell.theme-showcase-custom h1,
+aur-theme-shell.theme-showcase-custom h2,
+aur-theme-shell.theme-showcase-custom h3 {
+    color: #1b3f32;
+    font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+}
+
+aur-theme-shell.theme-showcase-custom .eyebrow {
+    color: #8b4a28;
+    letter-spacing: 0.16em;
+}
+
+aur-theme-shell.theme-showcase-custom .theme-picker select,
+aur-theme-shell.theme-showcase-custom .diagnostics select,
+aur-theme-shell.theme-showcase-custom .state-pill {
+    border-color: #9d8f77;
+    background: #fffdf7;
+    color: #23332b;
+}
+
+aur-theme-shell.theme-showcase-custom .save-buttons button {
+    border-radius: 999px;
+    border-color: #245c4a;
+    background: #fffdf7;
+    font-weight: 650;
+}
+
+aur-theme-shell.theme-showcase-custom .save-buttons .primary {
+    border-color: #245c4a;
+    background: #245c4a;
+    color: #ffffff;
+}
+
+aur-theme-shell.theme-showcase-custom :focus-visible {
+    outline: 3px solid var(--theme-focus);
+    outline-offset: 3px;
+}
+
+.aur-showcase-panel {
+    position: relative;
+    margin: 1.5rem 0;
+    padding: clamp(0.85rem, 2.5vw, 1.5rem);
+    border: 1px solid #b6a88e;
+    border-radius: 1.5rem;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(247, 238, 220, 0.92)),
+        #fffaf0;
+    box-shadow: 0 1.25rem 2.5rem rgba(72, 54, 32, 0.12);
+    overflow-wrap: anywhere;
+}
+
+.aur-showcase-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0.45rem;
+    border: 1px solid rgba(139, 74, 40, 0.22);
+    border-radius: 1.1rem;
+    pointer-events: none;
+}
+
+.aur-showcase-panel > * {
+    position: relative;
+}
+
+.aur-showcase-form-frame {
+    min-width: 0;
+    padding: clamp(0.25rem, 1.5vw, 0.75rem);
+    border-left: 0.35rem solid #b58052;
+    border-radius: 0.35rem 1rem 1rem 0.35rem;
+    background: linear-gradient(90deg, rgba(181, 128, 82, 0.08), transparent 40%);
+}
+
+.aur-showcase-form-kicker {
+    margin: 0 0 1rem;
+    color: #8b4a28;
+    font-family: system-ui, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+aur-form.theme-showcase-custom {
+    color: var(--theme-text, #23332b);
+}
+
+aur-form.theme-showcase-custom [role='tablist'] {
+    gap: 0.4rem;
+    padding: 0.35rem;
+    border: 1px solid #c9bda7;
+    border-radius: 999px;
+    background: #f1e6d4;
+}
+
+aur-form.theme-showcase-custom [role='tab'] {
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: #34483e;
+}
+
+aur-form.theme-showcase-custom [role='tab'][aria-selected='true'] {
+    border-color: #245c4a;
+    border-bottom-width: 1px;
+    background: #245c4a;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+aur-form.theme-showcase-custom fieldset {
+    border: 1px solid #d3c6b0;
+    border-radius: 0.9rem;
+    padding: 0.75rem 1rem 1rem;
+    background: rgba(255, 253, 247, 0.7);
+}
+
+aur-form.theme-showcase-custom legend {
+    padding: 0 0.4rem;
+    color: #1b3f32;
+    font-weight: 700;
+}
+
+aur-form.theme-showcase-custom .aur-default-field input:not([type='checkbox']),
+aur-form.theme-showcase-custom .aur-default-field textarea,
+aur-form.theme-showcase-custom .aur-default-field select {
+    border-color: #b6a88e;
+    border-radius: 0.65rem;
+    background: #fffdf8;
+}
+
+aur-form.theme-showcase-custom .aur-default-field label {
+    color: #34483e;
+    letter-spacing: 0.01em;
+}
+
+aur-form.theme-showcase-custom [aria-invalid='true'] {
+    border-color: #a4262c;
+    box-shadow: 0 0 0 1px rgba(164, 38, 44, 0.25);
+}
+
+@media (max-width: 680px) {
+    aur-theme-shell.theme-showcase-custom .aur-default-heading {
+        margin: 0.5rem 0.5rem 0;
+    }
+
+    aur-theme-shell.theme-showcase-custom .aur-default-navigation {
+        margin: 0 0.5rem;
+        border-top: 1px solid var(--theme-border);
+        border-radius: 0;
+    }
+
+    aur-theme-shell.theme-showcase-custom .aur-default-content {
+        margin: 0 0.5rem 0.5rem;
+        border-radius: 0 0 1rem 1rem;
+    }
+
+    aur-theme-shell.theme-showcase-custom .aur-default-footer {
+        margin: 0 0.5rem 0.5rem;
+    }
+
+    .aur-showcase-panel {
+        margin: 1rem 0;
+        padding: 0.85rem;
+        border-radius: 1rem;
+    }
+
+    .aur-showcase-form-frame {
+        padding: 0.25rem;
+        border-left-width: 0.25rem;
+    }
+
+    aur-form.theme-showcase-custom [role='tablist'] {
+        border-radius: 1rem;
+    }
+}

@@ -51,16 +51,24 @@ test('installed APF form supports edits, tabs, stable address rows and simulated
     await page.reload();
     await expect(field(page, 'Nombre')).toHaveValue('Taller del Norte');
 });
-test('visible validation and public error navigation survive all five themes with draft and focus', async ({ page }, info) => {
+test('visible validation and public error navigation survive all six themes with draft and focus', async ({ page }, info) => {
     await field(page, 'Nombre').fill('');
     await field(page, 'Límite de crédito').fill('-1');
     await save(page).click();
     await expect(page.getByTestId('save-message')).toContainText('revise los errores');
     const summary = page.getByRole('region', { name: 'Revisión de datos', exact: true });
     await expect(summary.getByRole('button', { name: /Nombre/ }).first()).toBeVisible();
-    for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast']) {
+    for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom']) {
         await theme(page).selectOption(id);
         await expect(page.locator('aur-form')).toHaveClass('theme-' + id);
+        if (id === 'showcase-custom') {
+            await expect(page.locator('aur-showcase-custom-panel').first()).toBeVisible();
+            await expect(page.locator('aur-showcase-custom-form')).toBeVisible();
+            await expect(page.locator('aur-default-shell')).toBeVisible();
+        } else {
+            await expect(page.locator('aur-showcase-custom-panel')).toHaveCount(0);
+            await expect(page.locator('aur-showcase-custom-form')).toHaveCount(0);
+        }
         await expect(field(page, 'Nombre')).toHaveValue('');
         await expect(field(page, 'Límite de crédito')).toHaveValue('-1');
         await expect(page.getByTestId('dirty')).toHaveText('Cambios pendientes');
@@ -151,10 +159,14 @@ test('phone syntax accepts international examples and blocks obvious invalid val
         await expect(phone).toHaveValue(value);
     }
 });
-test('explicit invalid saves focus the first field in layout order across tabs and five themes', async ({ page }) => {
+test('explicit invalid saves focus the first field in layout order across tabs and six themes', async ({ page }) => {
     test.setTimeout(60000);
-    for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast']) {
+    for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom']) {
         await theme(page).selectOption(id);
+        if (id === 'showcase-custom') {
+            await expect(page.locator('aur-showcase-custom-panel').first()).toBeVisible();
+            await expect(page.locator('aur-showcase-custom-form')).toBeVisible();
+        }
         await tab(page, 'Contacto').click();
         await field(page, 'Correo electrónico').fill('pepe');
         await field(page, 'Teléfono').fill('12345');

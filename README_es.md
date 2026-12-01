@@ -34,8 +34,8 @@ cd aur-showcase
 ```
 
 El commit exacto de AUR es `60bfb69d109c6a75b7cb26c57ece3f6312235b3d`. Debe estar limpio:
-los cinco temas incorporan el commit, la huella del árbol y su estado en sus
-metadatos de conformidad. El showcase verifica esa procedencia y los hashes.
+los cinco paquetes de tema de AUR incorporan el commit, la huella del árbol y su
+estado en sus metadatos de conformidad. El showcase verifica esa procedencia y los hashes.
 No se necesita Node.js/npm en el host, fuentes de otras aplicaciones ni claves
 GitHub para clonar el repositorio público AUR. No uses main sin fijar, un ZIP sin
 metadatos Git ni un árbol con cambios pendientes.
@@ -63,9 +63,11 @@ no cambia sus versiones ni los publica.
    pestaña: AUR debe abrir Datos generales y enfocar el campo. Al pulsar Guardar
    con errores, se abre automáticamente la pestaña del primer error según el
    orden del layout y se enfoca su campo. La edición ordinaria no mueve el foco.
-4. Cambia entre **Default, Alternative, Cyberpunk, Vintage y High Contrast**.
-   Verifica que los borradores, errores, selección de pestaña y estado pendiente
-   se mantienen. Los temas parciales usan el fallback público a Default.
+4. Cambia entre **Default, Alternative, Cyberpunk, Vintage, High Contrast y
+   Showcase Custom**. Verifica que los borradores, errores, selección de pestaña
+   y estado pendiente se mantienen. Los temas parciales usan el fallback público
+   a Default; Showcase Custom sustituye el panel y la presentación del formulario
+   mediante los puertos públicos y conserva el resto en Default.
 5. Corrige los errores y pulsa **Guardar (simulado)**. Durante la espera, AUR
    bloquea la edición. La aceptación deja una base limpia **solo en memoria**.
 6. Edita otra vez y pulsa **Descartar cambios**. Cancela primero: el borrador debe
@@ -83,14 +85,14 @@ Revisa a 1440 × 1000 y a 390 × 844, y después en tu dispositivo habitual.
 Comprueba legibilidad, foco visible, teclado y Tab, selector de tema, pestañas,
 botones, mensajes largos y acceso al resumen. En el móvil, la tabla puede tener
 scroll horizontal interno; la página completa no debe desbordarse. Inspecciona
-las capturas de los cinco temas en `artifacts/desktop-*.png` y
+las capturas de los seis temas en `artifacts/desktop-*.png` y
 `artifacts/mobile-*.png` y el informe `artifacts/browser-report/index.html`.
 Son evidencias candidatas: no equivalen a aprobación visual o accesibilidad total.
 
 `./bin/check` construye Angular e instala realmente los APF, comprueba los seis
 hashes, la resolución de dependencias y la ausencia de imports privados/alias,
 y prueba en Chromium ambos tamaños: campos, pestañas, filas estables, validación,
-navegación a errores, simulación de guardado, descarte, cinco temas y consola.
+navegación a errores, simulación de guardado, descarte, seis temas y consola.
 
 ## Cambiar definiciones
 
@@ -107,6 +109,42 @@ Para un campo nuevo, añade su entrada en campos, valor inicial, regla y ruta de
 layout. Para una pestaña, añade una entrada de layout con rutas de campos ya
 definidos. El componente sigue enviando las intenciones a `DocumentSession` y
 proyectando `FormFieldContexts` mediante `bindDocumentEditor`.
+
+## Tema Showcase Custom
+
+El sexto tema se implementa íntegramente en este repositorio. No añade, modifica
+ni republica ningún paquete de AUR.
+
+- **Definición.** `src/themes/showcase-custom.ts` exporta
+  `SHOWCASE_CUSTOM_THEME`, una `ThemeDefinition` pública con
+  `id: 'showcase-custom'`, `cssClass: 'theme-showcase-custom'` y las
+  sustituciones que se describen abajo. El panel y la presentación de formulario
+  locales son componentes Angular standalone, tal como exigen los contratos
+  públicos.
+- **Registro.** `src/main.ts` pasa `SHOWCASE_CUSTOM_THEME` a
+  `provideThemeRuntime([...])` después de los cinco temas AUR instalados. Las
+  entradas de `src/app.ts` solo aportan etiquetas al selector; la activación se
+  delega en `ThemeService.activate(id)`.
+- **Sustitución de componentes.** `overrides` usa el puerto público
+  `ThemeArtifact.Panel` para el contenedor. `components.form` aporta
+  `ShowcaseCustomFormPresentation` mediante el puerto público
+  `FormPresentation`. `ThemePanelOutlet` y el marco de formulario resuelven estos
+  componentes con `ThemeResolver`; los campos, la validación y la sesión siguen
+  en `src/app.ts` y `src/clientes/`.
+- **Fallback.** El tema personalizado solo sustituye el panel y la presentación
+  del formulario. El shell, la navegación y todos los renderizadores de campo
+  faltan deliberadamente en sus mapas, por lo que `ThemeResolver` usa el tema
+  Default completo como respaldo. No se copia Default ni se importa fuente AUR.
+- **Estilos.** `src/themes/showcase-custom.css` se importa desde
+  `src/styles.css`. AUR aplica la `cssClass` declarada a los hosts del shell y del
+  formulario; el CSS local limita su paleta, panel, marco, pestañas, campos, foco
+  visible y reglas adaptables a esa clase, sin estilizar `body` ni controles
+  ajenos. El panel y el formulario conservan el contenido proyectado, las
+  etiquetas, el feedback y el comportamiento de teclado del tema de respaldo.
+- **Estado.** Cambiar de tema solo cambia la presentación resuelta. La
+  `DocumentSession`, el `FormViewState`, los borradores, los errores y el flujo de
+  foco siguen siendo de la aplicación, de modo que se conservan al cambiar de
+  tema.
 
 ## Límites que conviene observar
 
@@ -154,7 +192,7 @@ El código y la documentación se ofrecen bajo [Apache-2.0](LICENSE), con
 publicar la aplicación en npm, pero permite compartir el código en GitHub.
 No se incluyen archivos APF, dependencias instaladas ni resultados temporales en Git.
 
-La [galería de los cinco temas](docs/screenshots/README.md) contiene capturas
+La [galería de los seis temas](docs/screenshots/README.md) contiene capturas
 representativas de escritorio/móvil con datos ficticios del ejemplo. `./bin/check`
 las regenera en `artifacts/gallery/`; deben revisarse antes de actualizar la galería
 versionada. No muestran archivos del equipo, consola ni eventos personales.
