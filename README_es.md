@@ -42,7 +42,9 @@ no cambia sus versiones ni los publica.
    mantiene una clave estable, independiente de su posición y sus etiquetas.
 3. Deja Nombre vacío o introduce `-1` en Límite de crédito. Comprueba los mensajes
    junto al campo y en **Revisión de datos**. Pulsa el error de Nombre desde otra
-   pestaña: AUR debe abrir Datos generales y enfocar el campo.
+   pestaña: AUR debe abrir Datos generales y enfocar el campo. Al pulsar Guardar
+   con errores, se abre automáticamente la pestaña del primer error según el
+   orden del layout y se enfoca su campo. La edición ordinaria no mueve el foco.
 4. Cambia entre **Default, Alternative, Cyberpunk, Vintage y High Contrast**.
    Verifica que los borradores, errores, selección de pestaña y estado pendiente
    se mantienen. Los temas parciales usan el fallback público a Default.
@@ -79,7 +81,8 @@ No necesitas modificar la plantilla Angular para añadir un campo o una pestaña
 - `src/clientes/fields.ts`: campos, artefactos, etiquetas/ayuda y columnas.
 - `src/clientes/layout.ts`: pestañas, secciones, grupos y rutas.
 - `src/clientes/values.ts`: valores y filas iniciales.
-- `src/clientes/validation.ts`: reglas públicas de validación local.
+- `src/clientes/validation.ts`: plan público de validación AUR.
+- `src/clientes/contact-validation.ts`: sintaxis de correo y teléfono del consumidor.
 - `src/clientes/adapter.ts`: respuesta del adaptador simulado.
 
 Para un campo nuevo, añade su entrada en campos, valor inicial, regla y ruta de
@@ -92,10 +95,36 @@ proyectando `FormFieldContexts` mediante `bindDocumentEditor`.
 El editor público muestra estados `Value`/`Draft`, controles `Unset`/`Set null` y
 textos ingleses. No se ocultan ni se sustituyen. La edición lossless utiliza el
 puente nativo de AUR; no todas las diferencias de renderizadores escalares entre
-temas aparecen en ese puente. El correo solo comprueba longitud y caracteres
-permitidos: no valida completamente una dirección ni verifica su buzón. Las
-etiquetas de las filas derivan de sus claves en el binding actual.
+temas aparecen en ese puente. Las etiquetas de las filas derivan de sus claves
+en el binding actual.
+
+El correo acepta direcciones ASCII habituales, como `pepe@dominio.es`,
+`pepe.apellido@dominio.com` y `pepe+ventas@empresa.es`. Exige un dominio con punto
+con etiquetas válidas y una terminación alfabética de al menos dos caracteres.
+Rechaza `pepe`, `pepe@`, `pepe@dominio`, espacios, sufijos incorrectos y puntos
+locales consecutivos o en los extremos. No pretende cubrir toda la gramática RFC,
+correos Unicode ni verificar que el buzón exista.
+
+El teléfono es opcional: vacío es válido. Si se completa, admite entre 7 y 15
+dígitos ASCII, espacios simples entre grupos y un `+` inicial opcional. Acepta
+`910000000`, `910 000 000`, `+34 910 000 000` y `+351 912 345 678`. Rechaza letras,
+números demasiado cortos, signos arbitrarios, guiones, paréntesis, extensiones y
+espacios en los extremos o repetidos. No impone un plan nacional ni verifica la
+existencia del número. No se normalizan los valores introducidos.
+
+Estas dos reglas específicas se proyectan en `EditorFeedback`, los mensajes de
+campo y el estado combinado de validación. AUR conserva su motor, tipos, reglas
+básicas y `DocumentSession`. El diagnóstico permite inspeccionar por separado
+el resultado original de AUR y el feedback de contacto. Si falla alguna regla,
+no se llama al adaptador ni se acepta el documento.
+
+Guardar registra el intento y marca el envío con `updateFormInteraction`. Tras
+el renderizado Angular, usa `FeedbackSummary.focusFirstInvalid()` y
+`FormComposition.revealPath()`; si ningún campo admite foco, el resumen queda
+como destino accesible mediante `FeedbackSummary.focus()`. No usa temporizadores
+ni consultas al DOM, y descarta peticiones de foco obsoletas.
 
 Estas limitaciones se registran como incidencias independientes en `docs/issues/`.
-No se han resuelto con motores, validadores o renderizadores paralelos. No hay
+La limitación del patrón de correo se integra ahora mediante dos restricciones
+específicas del consumidor, sin duplicar el motor AUR ni crear tipos nuevos. No hay
 servidor, persistencia, URP, ARP, ERBAS, diseñador visual ni protocolo de pantallas.

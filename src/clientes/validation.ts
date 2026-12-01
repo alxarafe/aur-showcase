@@ -9,8 +9,7 @@ const rules = {
     credit: { type: 'DECIMAL', required: true, nullable: false, allowExponent: false,
         constraints: { minimum: { value: '0' }, scale: 2, precision: 12 } },
     email: { type: 'STRING', required: true, nullable: false,
-        constraints: { minimumLength: 3, maximumLength: 200,
-            pattern: { dialect: 'portable-ascii-v1', source: '^[A-Za-z0-9._+%@-]{3,200}$' } } },
+        constraints: { minimumLength: 3, maximumLength: 200 } },
     phone: { type: 'STRING', required: false, nullable: false, constraints: { maximumLength: 40 } },
     notes: { type: 'TEXT', required: false, nullable: false, constraints: { maximumLength: 500 } },
 } satisfies Record<string, ValidationFieldDefinition>;

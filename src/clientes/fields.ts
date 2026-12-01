@@ -7,8 +7,8 @@ export const fields = [
     { id: 'active', label: 'Activo', artifact: 'field.BOOLEAN', help: 'Estado editable de ejemplo.' },
     { id: 'joined', label: 'Fecha de alta', artifact: 'field.DATE', help: 'Fecha local, sin conversión de zona horaria.' },
     { id: 'credit', label: 'Límite de crédito', artifact: 'field.DECIMAL', help: 'Importe exacto, no negativo y con un máximo de dos decimales.' },
-    { id: 'email', label: 'Correo electrónico', artifact: 'field.STRING', help: 'Solo longitud y caracteres ASCII permitidos; no se valida la estructura completa ni el buzón.' },
-    { id: 'phone', label: 'Teléfono', artifact: 'field.STRING', help: 'Texto libre; se conserva el prefijo y los espacios.' },
+    { id: 'email', label: 'Correo electrónico', artifact: 'field.STRING', help: 'Dirección habitual con dominio con punto, por ejemplo pepe+ventas@empresa.es. No verifica la existencia del buzón.' },
+    { id: 'phone', label: 'Teléfono', artifact: 'field.STRING', help: 'Opcional: entre 7 y 15 dígitos, con espacios y un + inicial opcional. No verifica la existencia de la línea.' },
     { id: 'notes', label: 'Observaciones', artifact: 'field.TEXT', help: 'Notas de ejemplo. Hasta 500 caracteres.' },
 ] as const;
 export const definition: FormDefinition = {

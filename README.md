@@ -86,6 +86,7 @@ project's `artifacts/site/` build output.
 | `src/clientes/layout.ts` | Public `FormLayout`: tabs, sections, groups and explicit value paths |
 | `src/clientes/values.ts` | Initial immutable document tree, exact decimal strings and application-prepared stable address keys |
 | `src/clientes/validation.ts` | Public `ObjectValidationPlan` and local scalar/collection validation rules |
+| `src/clientes/contact-validation.ts` | Consumer-owned email/phone syntax constraints projected into public AUR feedback |
 | `src/clientes/adapter.ts` | Asynchronous simulated acceptance/rejection; no transport or storage |
 | `src/app.ts` | Application lifetime, event forwarding, confirmation and diagnostics; no field-specific rendering |
 
@@ -107,8 +108,25 @@ collection cells. Theme changes retain the same session and view state.
 
 ## Simulation, review and limitations
 
-Guardar calls `DocumentSession.submit`, waits for the simulated adapter, then
-resolves the captured attempt with the full accepted document. Acceptance creates
+Guardar records an explicit submission attempt and marks the view submitted using
+`updateFormInteraction`. `bindDocumentEditor` runs the existing AUR plan; the two
+consumer-owned contact syntax rules contribute immutable public `EditorFeedback`,
+field messages and `invalid` flags. The combined local status gates submission
+before `DocumentSession.submit` or the simulated adapter is called. Raw AUR
+validation and contact feedback remain separately inspectable in diagnostics;
+AUR's field-validation result is not rewritten or presented as a custom runtime type.
+
+For invalid submissions, feedback follows the declared layout order. Angular's
+`afterNextRender` delivers the updated feedback to `FeedbackSummary` before
+`focusFirstInvalid()` calls the existing `FormComposition.revealPath()` callback.
+AUR expands the target tab and schedules its field focus through its public API.
+If no field is focusable, `FeedbackSummary.focus()` provides an accessible error
+summary destination. Revision/attempt/focus checks cancel obsolete navigation.
+Ordinary editing never requests focus. No timers or DOM queries drive navigation.
+Individual summary buttons remain available.
+
+With valid input, Guardar calls `DocumentSession.submit`, waits for the simulated
+adapter, then resolves the captured attempt with the full accepted document. Acceptance creates
 an in-memory clean baseline. **No persistence, HTTP, localStorage or server exists.**
 Reloading resets the original examples. Rejection preserves drafts and uses AUR
 feedback. Descartar uses `DocumentSession.requestDiscard` and a native browser
@@ -121,7 +139,7 @@ state, mock response mode and package hashes. It is not a production feature.
 Known public-API limitations are recorded independently under [docs/issues](docs/issues):
 
 - [Editing controls, localization and theme coverage](docs/issues/AUR-API-001-editor-presentation.md).
-- [Email structure validation](docs/issues/AUR-API-002-email-validation.md).
+- [Public plan extension boundary and consumer contact syntax](docs/issues/AUR-API-002-email-validation.md).
 - [Collection row labels](docs/issues/AUR-API-003-row-labels.md).
 
 Address grids may scroll horizontally on phones; the document itself must not
@@ -134,3 +152,32 @@ business-application integration, visual designer, remote loading or screen prot
 The lockfile started from the already-tested Angular 22 dependency graph and was
 resolved independently for this application. This avoids a fresh-resolution peer
 conflict in an optional WASM build dependency without disabling peer checks.
+
+## Contact syntax policy (AUR-SHOWCASE-001B)
+
+Email accepts ordinary ASCII local parts (including dots and plus addressing),
+exactly one @, valid nonempty domain labels and a dotted domain with an alphabetic
+TLD of 2–63 characters. Leading/trailing/consecutive local dots, bad domain label
+edges, whitespace, newline suffixes and trailing punctuation reject. Local parts
+are capped at 64 characters and the existing AUR field limit is 200 characters.
+Quoted local parts, internationalized Unicode addresses and the complete RFC
+address grammar are not claimed. Syntax does not prove mailbox existence.
+
+Phone remains optional. Nonempty entries allow 7–15 ASCII digits, optional single
+spaces between digit groups, and an optional leading +. There is no Spanish-only
+prefix or national-length rule, normalization, allocation lookup or deliverability
+check. Parentheses, hyphens, extensions, repeated/edge whitespace, letters and
+punctuation are intentionally outside this showcase policy. Original drafts are
+preserved unchanged.
+
+These are two application constraints, not a second generic validation engine:
+AUR still owns scalar types, presence/null rules, lengths, numeric/temporal rules,
+collection traversal and session submission. The current public plan has no
+consumer callback hook; that limitation remains documented independently. The
+previous allowlist-only email limitation is superseded by this authorized consumer
+integration, without modifying AUR or its APF inventory.
+
+`./bin/check` also runs Node tests in Docker for valid/invalid contact syntax,
+raw/value input projection, and inaccessible/stale focus fallback. Chromium covers
+invalid submission guards, automatic and individual error navigation, ordinary
+editing focus, correction followed by acceptance, all five themes and both viewports.

@@ -1,17 +1,28 @@
-# AUR-API-002 — Full email syntax is outside the current local pattern subset
+# AUR-API-002 — Consumer syntax constraints beyond the public local plan
 
-Status: observed boundary; separate follow-up only, not a release blocker here.
+Status: public extension limitation remains; showcase email behavior corrected
+in AUR-SHOWCASE-001B. No AUR modification or new runtime type is included.
 
-The portable-ascii-v1 public validator intentionally supports bounded whole-input
+The portable-ascii-v1 validator intentionally supports bounded whole-input
 programs with a restricted repeat instruction. A conventional multi-part email
-regular expression exceeds that grammar and is deferred; no authoritative checker
-exists in this showcase. Treating a deferred check as successful local validation
-would be misleading.
+expression exceeds that grammar. The public ObjectValidationPlan has no
+application validator callback for a pair of field-specific syntax checks.
+Representing these constraints as successful deferred checks would be misleading.
 
-The Clientes definition therefore uses only the supported anchored ASCII
-allowlist and length bounds. It rejects forbidden characters and empty/overlong
-text, but strings without an @ can pass. The field help and both READMEs explicitly
-state this limitation. No JavaScript email regex, Angular alternate validator or
-server imitation is introduced. A future separately authorized AUR capability or
-consumer-owned authoritative validation integration needs its own contract and
-tests; a real mailbox/deliverability check remains outside local validation.
+AUR-SHOWCASE-001B explicitly authorizes stricter consumer contact syntax. The
+showcase now adds two bounded predicates for ordinary ASCII email addresses with
+a dotted domain and optional international-neutral phone syntax. It projects
+their immutable results through public EditorFeedback and existing field contexts,
+merges presentation in layout order, and gates submission before the simulated
+adapter. The AUR validation result is kept intact; diagnostics show the original
+result and the contact feedback separately. No generic validator framework, new
+EMAIL/PHONE type, alternate form renderer or transport is introduced.
+
+The previous ability for `pepe` to pass email validation is corrected. The policy
+accepts dot/plus local parts and rejects missing @, missing domain dot, invalid
+label edges, whitespace and trailing punctuation. This is not a full RFC parser,
+mailbox-existence check or telephone-number allocation check; exact supported
+syntax and examples are documented in both READMEs.
+
+A future AUR extension hook would need a separate authorized contract, validation
+and accessibility review. This consumer does not alter the runtime to supply it.

@@ -102,3 +102,85 @@ test('discard confirmation and simulated rejection preserve consumer-owned state
     await expect(page.getByTestId('events')).toContainText('allowed');
     await expect(page.getByTestId('state')).toHaveText('clean');
 });
+
+test('email syntax participates in the existing feedback, save guard and first-error navigation', async ({ page }) => {
+    await tab(page, 'Contacto').click();
+    const email = field(page, 'Correo electrónico');
+    const summary = page.getByRole('region', { name: 'Revisión de datos', exact: true });
+    for (const value of ['pepe', 'pepe@', 'pepe@dominio', 'pepe dominio@empresa.es', 'pepe@dominio.es!', 'pepe@dominio.es.']) {
+        await email.fill(value);
+        await expect(email).toBeFocused(); // Editing does not navigate or steal focus.
+        await expect(email).toHaveAttribute('aria-invalid', 'true');
+        await expect(summary).toContainText('Introduzca un correo');
+        await tab(page, 'Datos generales').click();
+        await save(page).click();
+        await expect(email).toBeFocused();
+        await expect(tab(page, 'Contacto')).toHaveAttribute('aria-selected', 'true');
+        await expect(page.getByTestId('save-message')).toContainText('revise los errores');
+        await expect(page.getByTestId('dirty')).toHaveText('Cambios pendientes');
+    }
+    for (const value of ['pepe@dominio.es', 'pepe.apellido@dominio.com', 'pepe+ventas@empresa.es']) {
+        await email.fill(value);
+        await expect(email).not.toHaveAttribute('aria-invalid', 'true');
+        await save(page).click();
+        await expect(page.getByTestId('save-message')).toContainText('Simulación aceptada');
+    }
+    await navigate(page, 'Diagnóstico de revisión').click();
+    await expect(page.getByTestId('validation')).toHaveText('valid');
+    await expect(page.getByTestId('events')).toContainText('submit-attempt');
+    await expect(page.getByTestId('events')).toContainText('blocked');
+});
+test('phone syntax accepts international examples and blocks obvious invalid values without normalizing drafts', async ({ page }) => {
+    await tab(page, 'Contacto').click();
+    const phone = field(page, 'Teléfono');
+    for (const value of ['abcdefgh', '12345', '+34 910 000 000 !!!', '910-000-000']) {
+        await phone.fill(value);
+        await expect(phone).toBeFocused();
+        await expect(phone).toHaveAttribute('aria-invalid', 'true');
+        await tab(page, 'Direcciones').click();
+        await save(page).click();
+        await expect(phone).toBeFocused();
+        await expect(phone).toHaveValue(value);
+        await expect(page.getByTestId('save-message')).toContainText('revise los errores');
+    }
+    for (const value of ['910000000', '910 000 000', '+34 910 000 000', '+351 912 345 678', '']) {
+        await phone.fill(value);
+        await expect(phone).not.toHaveAttribute('aria-invalid', 'true');
+        await save(page).click();
+        await expect(page.getByTestId('save-message')).toContainText('Simulación aceptada');
+        await expect(phone).toHaveValue(value);
+    }
+});
+test('explicit invalid saves focus the first field in layout order across tabs and five themes', async ({ page }) => {
+    test.setTimeout(60000);
+    for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast']) {
+        await theme(page).selectOption(id);
+        await tab(page, 'Contacto').click();
+        await field(page, 'Correo electrónico').fill('pepe');
+        await field(page, 'Teléfono').fill('12345');
+        await tab(page, 'Datos generales').click();
+        await field(page, 'Nombre').fill('');
+        await field(page, 'Límite de crédito').fill('-1');
+        await tab(page, 'Direcciones').click();
+        await save(page).click();
+        // AUR's validation traversal is not layout order; the consumer orders feedback.
+        await expect(field(page, 'Nombre')).toBeFocused();
+        await expect(tab(page, 'Datos generales')).toHaveAttribute('aria-selected', 'true');
+        const summary = page.getByRole('region', { name: 'Revisión de datos', exact: true });
+        await summary.getByRole('button', { name: /Correo electrónico/ }).click();
+        await expect(field(page, 'Correo electrónico')).toBeFocused();
+        await expect(tab(page, 'Contacto')).toHaveAttribute('aria-selected', 'true');
+        await tab(page, 'Datos generales').click();
+        await field(page, 'Nombre').fill('Corregido');
+        await field(page, 'Límite de crédito').fill('100.00');
+        await save(page).click();
+        await expect(field(page, 'Correo electrónico')).toBeFocused();
+        await field(page, 'Correo electrónico').fill('pepe+ventas@empresa.es');
+        await save(page).click();
+        await expect(field(page, 'Teléfono')).toBeFocused();
+        await field(page, 'Teléfono').fill('+351 912 345 678');
+        await save(page).click();
+        await expect(page.getByTestId('save-message')).toContainText('Simulación aceptada');
+        await expect(page.getByTestId('dirty')).toHaveText('Sin cambios pendientes');
+    }
+});

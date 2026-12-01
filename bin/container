@@ -33,6 +33,8 @@ exec docker run --rm --init --user "$(id -u):$(id -g)" --env HOME=/tmp --env NG_
     npm ci --no-audit --no-fund
     node scripts/verify.mjs
     if [ "$SHOWCASE_TASK" = dev ]; then exec npm run dev; fi
+    cp -R /source/tests /tmp/workspace/
+    node --experimental-strip-types --test tests/*.test.mjs
     npm run build
     rm -rf /artifacts/site
     cp -R dist/browser /artifacts/site

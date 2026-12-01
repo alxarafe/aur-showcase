@@ -36,7 +36,7 @@
             <dl class="metrics">
                 <div><dt>Tema activo</dt><dd data-testid="active-theme">{{ theme.current().id }}</dd></div>
                 <div><dt>Edición</dt><dd data-testid="state">{{ state().dirty ? 'dirty' : 'clean' }}</dd></div>
-                <div><dt>Validación local</dt><dd data-testid="validation">{{ binding().validation.state }}</dd></div>
+                <div><dt>Validación local</dt><dd data-testid="validation">{{ validationState() }}</dd></div>
                 <div><dt>Guardado AUR</dt><dd>{{ session.save.kind }}</dd></div>
             </dl>
             <label>Respuesta del adaptador simulado <select aria-label="Respuesta simulada" [value]="adapterMode()" (change)="adapterMode.set($any($event.target).value)"><option value="accept">Aceptar en memoria</option><option value="reject">Rechazar con feedback</option></select></label>
@@ -44,7 +44,7 @@
                 @for (event of events(); track $index) { <li><time>{{ event.time }}</time><strong>{{ event.kind }}</strong><span>{{ event.detail }}</span></li> } @empty { <li>Sin operaciones todavía.</li> }
             </ol>
             <details><summary>Documento actual y claves estables</summary><pre data-testid="document">{{ encode(state().current) }}</pre></details>
-            <details><summary>Validación y feedback</summary><pre>{{ encode(binding().validation) }}</pre></details>
+            <details><summary>Validación y feedback</summary><pre>{{ encode({ aur: binding().validation, contact: contactFeedback() }) }}</pre></details>
             <h3>Distribución APF instalada</h3><p>Versiones y SHA-256 fijados al importar; bin/check verifica la instalación real.</p>
             <ul class="package-list">@for (pkg of inventory; track pkg.name) { <li><strong>{{ pkg.name }}</strong> · {{ pkg.version }}<code>{{ pkg.sha256 }}</code></li> }</ul>
         </aside>
