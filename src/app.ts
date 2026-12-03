@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
 import {
     ThemeShellOutlet, ThemePanelOutlet, ThemeService, FormComposition, FeedbackSummary, AurI18n, AurFormatter, AurFormattedValue,
     DocumentSession, createDocumentState, bindDocumentEditor, applyDocumentFieldIntent,
@@ -35,7 +35,6 @@ export class App {
     });
     changeLanguage(language: string): void {
         this.i18n.setLanguage(language);
-        this.root.nativeElement.ownerDocument.documentElement.lang = language;
     }
     readonly translatedDefinition = computed(() => ({ ...definition, label: this.t('form') }));
     readonly translatedLayout = computed(() => ({ ...layout, tabs: layout.tabs.map(tab => ({ ...tab,
@@ -70,6 +69,11 @@ export class App {
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     private focusAttempt = 0;
     constructor() {
+        effect(() => {
+            const document = this.root.nativeElement.ownerDocument;
+            document.documentElement.lang = this.i18n.language();
+            document.title = `AUR · ${this.t('clients')}`;
+        });
         const unsubscribe = this.session.subscribe(() => this.tick.update((value) => value + 1));
         inject(DestroyRef).onDestroy(unsubscribe);
     }

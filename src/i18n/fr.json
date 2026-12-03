@@ -75,7 +75,7 @@
   "exact": "Valeur documentaire exacte",
   "canonical": "Édition canonique",
   "presentation": "Présentation régionale",
-  "regionalHelp": "La présentation ne modifie pas le document. Devise EUR ; pourcentage exprimé en ratio ; DATETIME converti en Europe/Madrid. Sans analyse régionale ni prise en charge RTL complète.",
+  "regionalHelp": "La présentation ne modifie pas le document. Devise EUR ; pourcentages avec une entrée sous forme de ratio ou de pourcentage ; DATETIME converti dans le fuseau Europe/Madrid ou conservant le décalage d’origine. Sans analyse des saisies régionales ni prise en charge RTL complète.",
   "sections": "Sections de la fiche",
   "workspace": "CLIENTS · ESPACE DE MODIFICATION",
   "command": "ESPACE DE TRAVAIL /",

@@ -81,3 +81,8 @@ locale. Mobile regional examples stack the three representations for readability
 ![French feedback](desktop-feedback-fr.png)
 
 ![French regional presentation with hi-IN](desktop-regional-fr.png)
+
+The final acceptance review regenerates the same 16 files after correcting the
+Spanish header/command-bar captions and clarifying both regional policies. All
+captures were inspected again; no personal data or technical event log is shown.
+See [the acceptance findings](../i18n-acceptance.md).

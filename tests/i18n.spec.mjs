@@ -136,3 +136,22 @@ test('regional examples expose exact and canonical values independently of prese
     await expect(page.getByRole('row', { name: /^DECIMAL / })).toContainText('12,34,567.5000');
     await page.screenshot({ path: `/artifacts/gallery/${info.project.name}-regional-fr.png`, fullPage: true });
 });
+
+test('document title and language follow presentation without changing the document', async ({ page }) => {
+    await textbox(page, 'Nombre').fill('Fictional title review');
+    const before = await snapshot(page);
+    let label = 'Idioma';
+    for (const [language, name] of [['en', 'Customers'], ['fr', 'Clients'], ['es', 'Clientes']]) {
+        await present(page, label, language);
+        label = languages[language].language;
+        await expect(page).toHaveTitle('AUR · ' + name);
+        await expect(page.locator('html')).toHaveAttribute('lang', language);
+        expect(await snapshot(page)).toEqual(before);
+    }
+});
+
+test('Spanish header and command-bar captions are localized application text', async ({ page }) => {
+    await expect(page.locator('.app-heading .eyebrow')).toHaveText('AUR / ESPACIO VISUAL');
+    await select(page, 'Tema visual').selectOption('cyberpunk');
+    await expect(page.locator('.nav-caption')).toHaveText('ESPACIO DE TRABAJO /');
+});

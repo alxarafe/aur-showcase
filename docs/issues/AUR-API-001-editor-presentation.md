@@ -40,5 +40,6 @@ Its domain admits false/true only; null, absent and raw states remain in the
 original AUR fallback. No AUR modification is required for this bounded use case.
 
 This does not make FieldBoolean overrides effective for arbitrary artifact fields
-with documentInput, remove the native draft/presence controls or solve localization.
+with documentInput or remove the native draft/presence controls. Localization is
+now provided independently by AurI18n, as recorded in the current status above.
 See [presentation diversity](../presentation-diversity.md) for the exact scope.

@@ -71,3 +71,27 @@ test('regional formatting preserves exact integers, decimal scale, percent meani
         assert.match(formatAurValue('14:30:45.1234567', locale, { kind: 'time', hourCycle: 'h23' }), locale === 'ar-EG' ? /١٢٣٤٥٦٧/ : /1234567/);
     }
 });
+
+test('public rowLabel opt-in resolves AUR-API-003 without changing generated identity or document state', async () => {
+    const { DocumentSession, createDocumentState, bindDocumentEditor } = await import('@alxarafe/ui-runtime');
+    const document = { kind: 'object', properties: { addresses: {
+        kind: 'collection', ordered: true, allowAdd: true, allowRemove: true, allowReorder: false, rows: [{ key: 'stable-key', value: { kind: 'object', properties: {} } }],
+    } } };
+    const session = new DocumentSession(createDocumentState(document));
+    const before = session.state;
+    const options = {
+        definition: { id: 'review', fields: [], collections: [{ id: 'addresses', path: [{ kind: 'property', name: 'addresses' }] }] },
+        plan: { kind: 'object', properties: { addresses: { kind: 'collection', row: { kind: 'object', properties: {} } } } },
+        fields: {}, collections: { addresses: { label: 'Addresses', columns: [] } },
+    };
+    const generated = bindDocumentEditor(session, options).collectionContexts.addresses.rows[0];
+    assert.equal(generated.key, 'stable-key');
+    assert.equal(generated.labelDescriptor.id, 'aur.grid.generatedRow');
+    const literal = bindDocumentEditor(session, { ...options, collections: {
+        addresses: { ...options.collections.addresses, rowLabel: row => `Address ${row.key}` },
+    } }).collectionContexts.addresses.rows[0];
+    assert.equal(literal.key, generated.key);
+    assert.equal(literal.label, 'Address stable-key');
+    assert.equal(literal.labelDescriptor, undefined);
+    assert.equal(session.state, before);
+});

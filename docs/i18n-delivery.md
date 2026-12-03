@@ -1,5 +1,9 @@
 # AUR-SHOWCASE-I18N-001 delivery
 
+This records the original implementation and verification. See the later
+[final acceptance review](i18n-acceptance.md) for corrective findings and current
+verification results.
+
 Date: 2026-12-03. Scope: local feature branch only; no push, PR, merge, tag,
 package publication or deployment.
 

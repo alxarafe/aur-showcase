@@ -1,5 +1,10 @@
 # Real presentation diversity — AUR-SHOWCASE-DIVERSITY-001
 
+This report preserves the original diversity increment. The later
+[i18n delivery](i18n-delivery.md) updates the APF distribution, adds a third
+navigation action and resolves localization. Current acceptance evidence and
+remaining customization limits are in [the final review](i18n-acceptance.md).
+
 This increment changes presentation inside the existing Clientes screen. The
 same `FormDefinition`, layout, validation plan, values and `DocumentSession`
 instance are used across all six themes. No AUR source, package version, archive,
@@ -100,7 +105,7 @@ in `docs/screenshots/`; `./bin/audit` checks their metadata and publication scop
 
 The direct FieldBoolean/documentInput limitation still exists in AUR and is not
 claimed to be fixed. Generic replacement of any artifact's DocumentInput editor,
-a localized/simplified presence UI, and other domain-specific controls would need
+a simplified presence policy and other domain-specific controls would need
 separate design work. This boolean-specific public opt-in completes the requested
 three interactive views without a runtime change. Screenshots remain review
 candidates rather than accessibility or upstream visual-baseline certification.

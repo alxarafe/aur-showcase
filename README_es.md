@@ -290,3 +290,8 @@ asistencia ni interfaces RTL: ar-EG solo demuestra numeración regional en una
 interfaz LTR. Si Intl no puede conservar exactitud, AUR devuelve el texto canónico.
 Consulta [evidencias y límites](docs/i18n-delivery.md) y la
 [galería revisada](docs/screenshots/README.md).
+
+La [revisión final de aceptación](docs/i18n-acceptance.md) documenta la corrección
+del título reactivo de la pestaña, las leyendas españolas y la ayuda regional,
+las pruebas de regresión y los límites de personalización de temas. El título
+y el atributo `lang` siguen el idioma seleccionado sin editar el documento.

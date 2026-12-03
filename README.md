@@ -344,3 +344,8 @@ technology certification or RTL implementation: ar-EG demonstrates number format
 in an otherwise LTR interface. Intl capability gaps fall back to canonical strings.
 See [delivery evidence and remaining limits](docs/i18n-delivery.md) and the
 [reviewed gallery](docs/screenshots/README.md).
+
+The [final acceptance review](docs/i18n-acceptance.md) records the correction of
+the reactive browser title, Spanish captions and regional help, regression
+evidence and remaining theme customization limits. The document title and `lang`
+attribute follow the selected language without editing the document.
