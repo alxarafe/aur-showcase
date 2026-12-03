@@ -9,8 +9,14 @@ test('publication gallery uses only fixed fictional fixtures across six installe
     await expect(page.getByRole('textbox', { name: 'Nombre', exact: true })).toHaveValue('Taller del Norte');
     await expect(page.getByTestId('dirty')).toHaveText('Sin cambios pendientes');
     mkdirSync('/artifacts/gallery', { recursive: true });
+    let languageLabel = 'Idioma';
+    let themeLabel = 'Tema visual';
     for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom']) {
-        await page.getByRole('combobox', { name: 'Tema visual', exact: true }).selectOption(id);
+        const language = id === 'alternative' ? 'en' : id === 'showcase-custom' ? 'fr' : 'es';
+        await page.getByRole('combobox', { name: languageLabel, exact: true }).selectOption(language);
+        languageLabel = { es: 'Idioma', en: 'Language', fr: 'Langue' }[language];
+        themeLabel = { es: 'Tema visual', en: 'Visual theme', fr: 'Thème visuel' }[language];
+        await page.getByRole('combobox', { name: themeLabel, exact: true }).selectOption(id);
         await expect(page.locator('aur-form')).toHaveClass('theme-' + id);
         if (id === 'showcase-custom') {
             await expect(page.locator('aur-showcase-custom-panel').first()).toBeVisible();
@@ -21,7 +27,7 @@ test('publication gallery uses only fixed fictional fixtures across six installe
             await expect(page.locator('aur-showcase-custom-panel')).toHaveCount(0);
             await expect(page.locator('aur-showcase-custom-form')).toHaveCount(0);
         }
-        await page.getByRole('heading', { name: 'Clientes', exact: true }).scrollIntoViewIfNeeded();
+        await page.getByRole('heading', { name: id === 'alternative' ? 'Customers' : id === 'showcase-custom' ? 'Clients' : 'Clientes', exact: true }).scrollIntoViewIfNeeded();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await page.screenshot({ path: `/artifacts/gallery/${info.project.name}-${id}.png`, fullPage: true });
     }

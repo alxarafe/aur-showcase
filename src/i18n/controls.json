@@ -1,0 +1,20 @@
+{
+  "en": {
+    "yes": "Yes",
+    "no": "No",
+    "on": "ON",
+    "off": "OFF"
+  },
+  "es": {
+    "yes": "Sí",
+    "no": "No",
+    "on": "ACTIVO",
+    "off": "INACTIVO"
+  },
+  "fr": {
+    "yes": "Oui",
+    "no": "Non",
+    "on": "ACTIF",
+    "off": "INACTIF"
+  }
+}

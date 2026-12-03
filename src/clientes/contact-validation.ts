@@ -36,6 +36,7 @@ export function contactFeedback(document: DocumentObject): readonly EditorFeedba
         // Missing/nontext/empty required values and excessive lengths already have AUR feedback.
         if (text === undefined || (name === 'email' && (text.length < 3 || text.length > 200)) || (name === 'phone' && text.length > 40)) continue;
         if (!accepts(text)) feedback.push(Object.freeze({ source: 'local',
+            messageDescriptor: Object.freeze({ id: `showcase.${name}Error` }),
             path: Object.freeze([Object.freeze({ kind: 'property' as const, name })]), message }));
     }
     return Object.freeze(feedback);

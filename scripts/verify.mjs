@@ -6,6 +6,7 @@ import { resolve, join } from 'node:path';
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const inventory = json('package-inventory.json');
 const manifest = json('package.json');
+const lock = json('package-lock.json');
 assert.equal(inventory.packages.length, 6);
 assert.equal(new Set(inventory.packages.map((pkg) => pkg.name)).size, 6);
 assert.equal(manifest.private, true);
@@ -23,6 +24,8 @@ for (const pkg of inventory.packages) {
     if (pkg.runtimePeer) assert.equal(pkg.runtimePeer, inventory.packages.find((entry) => entry.name === '@alxarafe/ui-runtime').version);
     assert.equal(manifest.dependencies[pkg.name], `file:vendor/${pkg.archive}`);
     assert.equal(createHash('sha256').update(readFileSync(`vendor/${pkg.archive}`)).digest('hex'), pkg.sha256);
+    const integrity = 'sha512-' + createHash('sha512').update(readFileSync(`vendor/${pkg.archive}`)).digest('base64');
+    assert.equal(lock.packages[`node_modules/${pkg.name}`].integrity, integrity, 'Lock integrity must match the imported archive bytes');
     const local = createRequire(join(path, 'package.json'));
     assert.equal(local.resolve('@angular/core'), require.resolve('@angular/core'));
     if (pkg.runtimePeer) {

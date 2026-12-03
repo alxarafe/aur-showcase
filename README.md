@@ -44,7 +44,7 @@ pinned Docker tooling:
 ```bash
 # Run from the directory containing the aur-showcase checkout.
 git clone https://github.com/alxarafe/angular-ui-runtime.git angular-ui-runtime
-git -C angular-ui-runtime checkout --detach 60bfb69d109c6a75b7cb26c57ece3f6312235b3d
+git -C angular-ui-runtime checkout --detach 78155e8d1461c25ebd92ef0183ebdc07b93489d8
 (cd angular-ui-runtime && ./bin/pack)
 cd aur-showcase
 ./bin/fetch-packages
@@ -52,7 +52,7 @@ cd aur-showcase
 ./bin/dev
 ```
 
-AUR source: [`60bfb69d109c6a75b7cb26c57ece3f6312235b3d`](https://github.com/alxarafe/angular-ui-runtime/commit/60bfb69d109c6a75b7cb26c57ece3f6312235b3d).
+AUR source: [`78155e8d1461c25ebd92ef0183ebdc07b93489d8`](https://github.com/alxarafe/angular-ui-runtime/commit/78155e8d1461c25ebd92ef0183ebdc07b93489d8).
 Use a clean detached checkout, not a floating main branch, a source ZIP without
 Git metadata, or uncommitted changes. Theme conformance records include the
 commit, tree fingerprint and clean status, which this consumer verifies. No host
@@ -197,7 +197,7 @@ Known public-API limitations are recorded independently under [docs/issues](docs
 - [Collection row labels](docs/issues/AUR-API-003-row-labels.md).
 
 Address grids may scroll horizontally on phones; the document itself must not
-scroll horizontally. AUR feedback and some control labels remain English.
+scroll horizontally. Runtime feedback and control labels follow the active language, including consumer-owned French.
 Screenshots are review candidates, not approved visual baselines or an accessibility
 certification. Only Chromium desktop/mobile is automated; assistive technology
 and other browsers require separate review. There is no URP, ARP or external
@@ -268,7 +268,7 @@ Default, Cyberpunk and Showcase Custom demonstrate a reference sidebar, horizont
 command bar and contextual navigation respectively. Activo is a checkbox, switch
 or segmented native radio group; all edit the **same real boolean document slot**.
 The same field catalogue, paths, layout, validation and DocumentSession apply to
-all six themes. No imported APF package, version or lockfile is changed.
+all six themes. The i18n task updates APF bytes and provenance without changing versions.
 
 A bare FieldBoolean override does not control documentInput editing. This showcase
 uses the existing public optional-control/DocumentControl bridge, with one shared
@@ -277,3 +277,75 @@ and raw slots retain AUR's existing lossless fallback without coercion. Its nati
 draft/presence controls remain visible. There is no parallel editing state and no
 runtime modification. See [the implementation/evidence note](docs/presentation-diversity.md)
 and the [updated desktop/mobile gallery](docs/screenshots/README.md).
+
+## Internationalization and regional presentation
+
+The installed distribution now comes from clean AUR commit
+`78155e8d1461c25ebd92ef0183ebdc07b93489d8`. Versions stay unchanged;
+`package-inventory.json` records the new source fingerprint and six SHA-256 values,
+and `package-lock.json` records the new SHA-512 npm integrities. Always build in a
+separate clean clone or detached worktree. The official `bin/pack` runs in Docker.
+Use `AUR_ARTIFACTS_DIR=/path/to/clean-build/artifacts ./bin/import-packages` for an
+intentional distribution update; use `fetch-packages` for exact restoration.
+Equal archive names/versions never authorize reuse of different bytes.
+
+Showcase starts in **Español / es-ES** explicitly; AUR itself still defaults to
+English / en-GB. The accessible header selectors independently control language,
+locale and theme without reloading. Languages: English, Español, Français. Locales:
+es-ES, en-GB, en-US, fr-FR, de-DE, hi-IN, ar-EG. Every available language can be used
+with every locale and all six themes.
+
+`src/i18n/{en,es,fr}.json` contains 84 application keys per language under
+`showcase`. The custom controls own four keys per language under
+`showcase.controls`. `aur-fr.json` is a consumer-owned complete translation of
+all 183 public AUR keys, registered under `aur` with a distinct registration ID.
+French is not added to or rebuilt into upstream packages. To add a language,
+create consumer catalogs, add them to `catalogs.ts`, and extend the selector.
+Use public `provideAurI18n`, `registerCatalog`, `translate` and semantic descriptors;
+never translate document values, IDs, paths, codes or row keys. Tests compare
+keys, named parameters and plural branches with the **installed APF exports**.
+A separate service instance tests a partial French catalog and English fallback;
+the primary French interface has no intentionally missing keys.
+
+One field catalogue, layout structure, validation plan and DocumentSession remain.
+Presentation computeds translate inputs around a retained binding snapshot;
+language and locale never call `bindDocumentEditor`, submit or edit. Existing AUR
+errors, consumer contact errors and adapter rejection descriptors translate after
+creation. The simulated adapter also supplies an intentional opaque English literal
+(`EXTERNAL DEMO / literal message`) which stays unchanged. Native confirmation text
+belongs to the application; browser dialog chrome belongs to Chromium.
+
+Open **Ejemplos regionales** from navigation to compare exact documentary text,
+canonical editing text and regional output. It demonstrates INTEGER above
+Number.MAX_SAFE_INTEGER, DECIMAL trailing zeros, explicit EUR currency, both ratio
+and percentage semantics, DATE, seven-digit fractional TIME and DATETIME with
+preserved offset or explicit Europe/Madrid conversion. The table contains immutable
+examples; the existing credit editor remains the live exact canonical editing
+example, with its EUR display in diagnostics. `AurFormattedValue` and
+`AurFormatter` perform all regional formatting; there is no Number coercion,
+regional parsing, currency conversion or second formatting engine.
+
+To reproduce: edit credit to `1234.`; switch languages and locales while retaining
+the draft; enter an invalid name/email and submit; switch language to inspect the
+same errors; select a rejecting adapter in diagnostics and save valid fictional
+data; switch language while saving; inspect French feedback and the literal;
+visit regional examples and select hi-IN or ar-EG. Diagnostics show active language,
+locale/theme, source commit, document revision, binding count, dirty state and
+regional credit. Presentation changes add no functional event or request.
+
+Chromium covers desktop/mobile, all six themes, successive language/locale/theme
+changes, exact drafts, focus/caret, retained DOM, tabs, row identity, validation,
+pending/rejected saves and page overflow. The native contextual menu remains
+open/closed across language changes. No list selection or pagination is configured
+in this form; those states are not claimed as Showcase coverage. Theme activation
+may replace theme artifacts; language/locale alone retain them. Automated accessible
+name assertions are retained in translated languages. This is not a full assistive
+technology certification or RTL implementation: ar-EG demonstrates number formatting
+in an otherwise LTR interface. Intl capability gaps fall back to canonical strings.
+See [delivery evidence and remaining limits](docs/i18n-delivery.md) and the
+[reviewed gallery](docs/screenshots/README.md).
+
+The [final acceptance review](docs/i18n-acceptance.md) records the correction of
+the reactive browser title, Spanish captions and regional help, regression
+evidence and remaining theme customization limits. The document title and `lang`
+attribute follow the selected language without editing the document.

@@ -1,4 +1,8 @@
-# Publication preparation report
+# Publication preparation report (historical: 2026-12-01)
+
+The current distribution and verification are documented in
+[i18n delivery](i18n-delivery.md). This report retains the original preparation
+evidence; its package pin and counts describe the earlier distribution.
 
 Date: 2026-12-01. Scope: source preparation only; no remote creation, push,
 release, package publication or deployment. The application remains private for

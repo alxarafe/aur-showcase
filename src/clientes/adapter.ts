@@ -7,5 +7,6 @@ export async function simulatedSave(submission: DocumentSubmission, mode: Adapte
     return mode === 'accept'
         ? { kind: 'accepted', document: structuredClone(submission.document), checksConfirmed: true }
         : { kind: 'rejected', reason: 'validation', issues: [{ path: path('name'), code: 'simulation',
-            message: 'Rechazo simulado: revise el nombre y vuelva a intentarlo.' }] };
+            messageDescriptor: { id: 'showcase.adapterError' },
+            message: 'Rechazo simulado: revise el nombre y vuelva a intentarlo.' }, { path: [], code: 'external-literal', message: 'EXTERNAL DEMO / literal message' }] };
 }

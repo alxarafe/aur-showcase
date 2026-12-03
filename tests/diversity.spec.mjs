@@ -6,7 +6,7 @@ const field = (page) => form(page).locator('aur-form-field[data-aur-field="activ
 const name = (page) => form(page).getByRole('textbox', { name: 'Nombre', exact: true });
 const active = async (page) => JSON.parse(await page.getByTestId('document').textContent()).properties.active.input;
 const events = (page) => page.getByTestId('events').textContent();
-const action = (page, label) => page.getByRole('navigation', { name: 'Application sections' }).getByRole('button', { name: label, exact: true });
+const action = (page, label) => page.getByRole('navigation', { name: 'Secciones de la aplicación' }).getByRole('button', { name: label, exact: true });
 const faults = new WeakMap();
 test.beforeEach(async ({ page }) => {
     const errors = []; faults.set(page, errors);
@@ -86,26 +86,26 @@ test('checkbox, switch and segmented radios edit the real document, preserve foc
 });
 test('lossless null, absent and raw states survive six themes and recover through the public AUR adapter', async ({ page }) => {
     test.setTimeout(60000);
-    for (const operation of ['Set null Activo', 'Unset Activo', 'Set empty text Activo']) {
+    for (const operation of ['Establecer nulo en Activo', 'Omitir Activo', 'Establecer texto vacío en Activo']) {
         await field(page).getByRole('button', { name: operation, exact: true }).click();
-        const expected = operation.startsWith('Unset') ? { kind: 'absent' }
-            : { kind: 'value', value: operation.startsWith('Set null') ? null : '' };
+        const expected = operation.startsWith('Omitir') ? { kind: 'absent' }
+            : { kind: 'value', value: operation.startsWith('Establecer nulo') ? null : '' };
         for (const id of themes) {
             await theme(page).selectOption(id);
             await expect.poll(() => active(page)).toEqual(expected);
-            await expect(field(page).getByLabel('Activo exact value', { exact: true })).toBeVisible();
+            await expect(field(page).getByLabel('Valor exacto de Activo', { exact: true })).toBeVisible();
             await expect(field(page).locator('showcase-active-checkbox,showcase-active-switch,showcase-active-segmented')).toHaveCount(0);
         }
-        await field(page).getByLabel('Activo exact value', { exact: true }).selectOption('1');
+        await field(page).getByLabel('Valor exacto de Activo', { exact: true }).selectOption('1');
         await expect.poll(() => active(page)).toEqual({ kind: 'value', value: true });
     }
-    await field(page).getByRole('textbox', { name: 'Activo draft', exact: true }).fill('not-a-boolean');
+    await field(page).getByRole('textbox', { name: 'Borrador de Activo', exact: true }).fill('not-a-boolean');
     for (const id of themes) {
         await theme(page).selectOption(id);
         await expect.poll(() => active(page)).toEqual({ kind: 'raw', text: 'not-a-boolean' });
-        await expect(field(page)).toContainText('BOOLEAN requires a boolean value slot.');
+        await expect(field(page)).toContainText('BOOLEAN requiere una entrada de valor booleano.');
     }
-    await field(page).getByLabel('Activo exact value', { exact: true }).selectOption('0');
+    await field(page).getByLabel('Valor exacto de Activo', { exact: true }).selectOption('0');
     await expect.poll(() => active(page)).toEqual({ kind: 'value', value: false });
 });
 test('drafts, validation, tabs and disabled synthetic events survive presentation changes and save', async ({ page }) => {

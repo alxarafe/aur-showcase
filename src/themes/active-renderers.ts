@@ -1,10 +1,13 @@
 import { Component, Directive, DestroyRef, Injector, afterNextRender, computed, inject, input, output } from '@angular/core';
+import { AurI18n } from '@alxarafe/ui-runtime';
 import type { FieldRenderer, FieldRendererContext, FieldValue } from '@alxarafe/ui-runtime';
 
 import { activeBlocked, activeIntention } from './active-events';
 
 @Directive()
 abstract class ActiveRenderer implements FieldRenderer {
+    readonly i18n = inject(AurI18n);
+    readonly text = (key: string) => this.i18n.translate({ id: `showcase.controls.${key}` });
     readonly context = input.required<FieldRendererContext>();
     readonly valueChange = output<FieldValue>();
     readonly blocked = computed(() => activeBlocked(this.context()));
@@ -39,7 +42,7 @@ export class ActiveCheckbox extends ActiveRenderer {}
         <input type="checkbox" role="switch" [id]="context().id" [checked]="context().value === true"
             [disabled]="blocked()" [attr.aria-describedby]="context().describedBy?.join(' ') || null"
             [attr.aria-invalid]="context().invalid || null" (change)="change($event)" />
-        <span>{{ context().label }}</span><strong aria-hidden="true">{{ context().value === true ? 'ON' : 'OFF' }}</strong>
+        <span>{{ context().label }}</span><strong aria-hidden="true">{{ context().value === true ? text('on') : text('off') }}</strong>
     </label>`,
     styles: [common, `.switch{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;font-family:system-ui,sans-serif}
         input{appearance:none;position:relative;width:3.6rem;height:2rem;margin:.25rem;background:#3d4259;border:2px solid #9fa4bc;border-radius:2rem;cursor:pointer}
@@ -55,10 +58,10 @@ export class ActiveSwitch extends ActiveRenderer {}
         <div class="segments">
             <label [class.selected]="context().value === true"><input type="radio" [name]="context().id"
                 [id]="context().id + (context().value === true ? '' : '-other')"
-                [checked]="context().value === true" [disabled]="blocked()" (change)="change($event, true)" /> Sí</label>
+                [checked]="context().value === true" [disabled]="blocked()" (change)="change($event, true)" /> {{ text('yes') }}</label>
             <label [class.selected]="context().value === false"><input type="radio" [name]="context().id"
                 [id]="context().id + (context().value === false ? '' : '-other')"
-                [checked]="context().value === false" [disabled]="blocked()" (change)="change($event, false)" /> No</label>
+                [checked]="context().value === false" [disabled]="blocked()" (change)="change($event, false)" /> {{ text('no') }}</label>
         </div></fieldset>`,
     styles: [common, `fieldset{border:0;margin:0;padding:0!important;background:transparent!important}legend{padding:0 0 .4rem;font-weight:650}
         .segments{display:inline-flex;max-width:100%;padding:.3rem;border:1px solid #7d9887;border-radius:2rem;background:#e6eee6;gap:.2rem}
