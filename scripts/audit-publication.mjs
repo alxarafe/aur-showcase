@@ -32,7 +32,7 @@ for (const manifest of ['package.json', 'tests/package.json']) {
     assert.equal(pkg.license, 'Apache-2.0');
     assert(!Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).some((name) => /(?:^|[-/@])(arp|urp|erbas)(?:$|[-/])/.test(name)), 'Unexpected application/protocol dependency');
 }
-assert.equal(images, 12, 'Expected desktop/mobile captures for six themes');
+assert.equal(images, 16, 'Expected six themes plus translated feedback and regional examples on desktop/mobile');
 const result = { trackedFiles: files.length, galleryImages: images, credentialPatterns: 'none',
     personalWorkstationPaths: 'none', trackedTemporaryOrPrivateFiles: 'none', historyCredentialPatterns: 'none',
     dependencyIsolation: 'passed', licenseMetadata: 'Apache-2.0',

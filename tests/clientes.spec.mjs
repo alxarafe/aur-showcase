@@ -29,14 +29,14 @@ test('installed APF form supports edits, tabs, stable address rows and simulated
     await tab(page, 'Direcciones').click();
     const table = form(page).getByRole('table', { name: 'Direcciones del cliente', exact: true });
     await expect(table.locator('tbody tr')).toHaveCount(1);
-    await form(page).getByRole('button', { name: 'Add row to Direcciones del cliente', exact: true }).click();
+    await form(page).getByRole('button', { name: 'Añadir fila a Direcciones del cliente', exact: true }).click();
     await expect(table.locator('tbody tr')).toHaveCount(2);
     const row = table.locator('tbody tr').last();
     await row.getByRole('textbox').nth(0).fill('Avenida del Parque, 8');
     await row.getByRole('textbox').nth(1).fill('Valencia');
     await row.getByRole('textbox').nth(2).fill('46001');
     const node = await row.getByRole('textbox').first().elementHandle();
-    await table.locator('tbody tr').first().getByRole('button', { name: /^Remove / }).click();
+    await table.locator('tbody tr').first().getByRole('button', { name: /^Eliminar / }).click();
     await expect(table.locator('tbody tr')).toHaveCount(1);
     expect(await table.getByRole('textbox').first().evaluate((el, old) => el === old, node)).toBe(true);
     await save(page).click();

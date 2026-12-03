@@ -1,8 +1,15 @@
 # AUR-API-001 — Lossless editor presentation controls
 
-Status: observed limitation; follow-up proposal only. No AUR change is included.
+Status: partially resolved by the imported AUR commit
+`78155e8d1461c25ebd92ef0183ebdc07b93489d8` (2026-12-03).
+Localization is resolved: public AurI18n, semantic feedback and translated presence
+controls now work in English/Spanish and consumer-owned French. Chromium exercises
+these accessible names. Simplified presence policy and artifact-renderer bypass
+remain limitations; the optional-control integration below remains applicable.
 
-Observed with the runtime version/digest in `package-inventory.json`: supplying
+## Original observation (retained for history)
+
+Observed with the former 60bfb69 distribution: supplying
 `documentInput` through `bindDocumentEditor` uses the public lossless editing
 bridge. It renders native editing controls, Value/Draft/Absent state, presence
 operations (Unset / Set null / Empty text), and some English labels. The public

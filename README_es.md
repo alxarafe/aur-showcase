@@ -25,7 +25,7 @@ checkout `aur-showcase`, prepara AUR como proyecto hermano:
 
 ```bash
 git clone https://github.com/alxarafe/angular-ui-runtime.git angular-ui-runtime
-git -C angular-ui-runtime checkout --detach 60bfb69d109c6a75b7cb26c57ece3f6312235b3d
+git -C angular-ui-runtime checkout --detach 78155e8d1461c25ebd92ef0183ebdc07b93489d8
 (cd angular-ui-runtime && ./bin/pack)
 cd aur-showcase
 ./bin/fetch-packages
@@ -33,7 +33,7 @@ cd aur-showcase
 ./bin/dev
 ```
 
-El commit exacto de AUR es `60bfb69d109c6a75b7cb26c57ece3f6312235b3d`. Debe estar limpio:
+El commit exacto de AUR es `78155e8d1461c25ebd92ef0183ebdc07b93489d8`. Debe estar limpio:
 los cinco paquetes de tema de AUR incorporan el commit, la huella del árbol y su
 estado en sus metadatos de conformidad. El showcase verifica esa procedencia y los hashes.
 No se necesita Node.js/npm en el host, fuentes de otras aplicaciones ni claves
@@ -150,8 +150,8 @@ ni republica ningún paquete de AUR.
 
 ## Límites que conviene observar
 
-El editor público muestra estados `Value`/`Draft`, controles `Unset`/`Set null` y
-textos ingleses. No se ocultan ni se sustituyen. La edición lossless utiliza el
+El editor público muestra estados de valor/borrador y controles de presencia
+traducidos al idioma activo. No se ocultan ni se sustituyen. La edición lossless utiliza el
 puente nativo de AUR; no todas las diferencias de renderizadores escalares entre
 temas aparecen en ese puente. Las etiquetas de las filas derivan de sus claves
 en el binding actual.
@@ -222,9 +222,71 @@ tema solo resuelve su presentación. Para null, absent o raw, AUR muestra su
 fallback lossless y conserva el valor y los errores; nunca se convierten en false.
 Los controles de borrador y presencia de AUR siguen visibles.
 
-No ha sido necesario modificar AUR, sus versiones ni paquetes. El teclado usa
+No se ha modificado AUR ni sus versiones. Esta tarea actualiza los APF al commit fijado. El teclado usa
 Space en checkbox/interruptor y flechas en el grupo de radios. Se mantienen los
 bloqueos, el foco lógico y la navegación a errores. La limitación del reemplazo
 directo de FieldBoolean sigue documentada, sin atribuirle capacidades que no tiene.
 El [informe técnico](docs/presentation-diversity.md) detalla contratos, pruebas y
 límites; la [galería](docs/screenshots/README.md) contiene capturas reales desktop/mobile.
+
+## Internacionalización y presentación regional
+
+La distribución instalada procede del commit limpio de AUR
+`78155e8d1461c25ebd92ef0183ebdc07b93489d8`. Se mantienen las versiones; cambian
+los archivos, la procedencia, las huellas SHA-256 del inventario y las integridades
+SHA-512 del lockfile. Genera los APF con el `bin/pack` oficial y Docker en una
+copia limpia independiente. Para una actualización intencionada usa
+`AUR_ARTIFACTS_DIR=/ruta/build-limpio/artifacts ./bin/import-packages`; para restaurar
+exactamente lo fijado usa `fetch-packages`. Un nombre y una versión iguales no
+permiten reutilizar archivos con huellas diferentes.
+
+Showcase configura explícitamente **Español / es-ES** al arrancar. El runtime
+conserva sus valores predeterminados English / en-GB. Los selectores accesibles de
+la cabecera cambian inmediatamente idioma, locale y tema de forma independiente.
+Idiomas: English, Español y Français. Locales: es-ES, en-GB, en-US, fr-FR, de-DE,
+hi-IN y ar-EG. Se permite cualquier combinación con los seis temas.
+
+Los catálogos de aplicación tienen 84 claves por idioma en `showcase`; los controles
+personalizados tienen cuatro por idioma en `showcase.controls`. `aur-fr.json`
+pertenece a Showcase y traduce las 183 claves públicas de AUR, con registro propio
+en `aur`. No incorpora francés a los paquetes oficiales. Añade otros idiomas mediante
+catálogos en `src/i18n`, registro en `catalogs.ts` y una opción en el selector.
+Solo se emplean APIs públicas. Las pruebas comparan claves, parámetros y ramas
+plurales con los exports del APF instalado. Una instancia independiente demuestra
+el fallback de un catálogo francés parcial; la interfaz francesa principal está
+completa.
+
+Se mantienen un catálogo de campos, estructura de layout, plan de validación y
+DocumentSession. Los textos se resuelven alrededor del binding ya calculado sin
+revalidar. Los errores AUR, los de contacto y el rechazo con descriptor cambian de
+idioma después de generarse. El adaptador incluye además el mensaje externo literal
+`EXTERNAL DEMO / literal message`, que conserva intencionadamente su texto original.
+No se traducen datos, IDs, rutas, claves ni códigos técnicos.
+
+Abre **Ejemplos regionales** para comparar texto documental exacto, edición canónica
+y presentación regional: INTEGER superior a Number.MAX_SAFE_INTEGER, DECIMAL con
+ceros finales, EUR explícito, porcentajes ratio/porcentaje, DATE, TIME con siete
+decimales y DATETIME con offset conservado o conversión explícita a Europe/Madrid.
+La tabla contiene ejemplos inmutables; el límite de crédito existente permite
+editar realmente el valor exacto y ver su presentación EUR en diagnóstico.
+Todo el formateo procede de AurFormatter/AurFormattedValue. No se implementa parsing
+regional ni se convierte el importe a Number.
+
+Para reproducir: escribe `1234.` en crédito, cambia idioma/locale y comprueba el
+borrador; provoca errores de nombre/correo, guarda y cambia idioma; selecciona
+rechazo en diagnóstico, guarda datos ficticios válidos y cambia idioma durante el
+guardado; revisa mensajes traducidos y el literal. En ejemplos regionales prueba
+hi-IN y ar-EG. El diagnóstico muestra idioma, locale, tema, commit, revisión,
+contador de binding, estado dirty y crédito regional. Los cambios de presentación
+no añaden eventos funcionales ni peticiones.
+
+Chromium verifica escritorio/móvil, seis temas, DOM, foco/cursor, borradores,
+pestañas, filas, errores existentes y guardado pendiente/rechazado. La navegación
+contextual conserva su apertura. El formulario no configura selección de listas ni
+paginación; no se atribuye esa cobertura a Showcase. Cambiar tema puede sustituir
+artefactos; cambiar solo idioma/locale los conserva. Se comprueban nombres
+accesibles traducidos y desbordamientos. No se certifican todas las tecnologías de
+asistencia ni interfaces RTL: ar-EG solo demuestra numeración regional en una
+interfaz LTR. Si Intl no puede conservar exactitud, AUR devuelve el texto canónico.
+Consulta [evidencias y límites](docs/i18n-delivery.md) y la
+[galería revisada](docs/screenshots/README.md).

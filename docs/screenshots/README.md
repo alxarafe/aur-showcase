@@ -59,3 +59,25 @@ command bar and real switch. Showcase Custom uses contextual navigation and nati
 segmented radios. Every view is bound through the same public AUR document adapter;
 null/absent/raw states retain its lossless fallback. The screenshots are real UI
 captures of the same initial document, not detached renderer mockups.
+
+## Internationalization review (2026-12-03)
+
+All 16 captures were regenerated with the pinned Chromium Docker image and
+visually inspected. Default, Cyberpunk, Vintage and High Contrast show Spanish;
+Alternative shows English; Showcase Custom shows consumer-owned French. The
+language and locale selectors are independent (the initial form captures retain
+es-ES). Data values remain the same fictional Spanish fixture strings in every
+language. The twelve original filenames are retained.
+
+Four additional real captures demonstrate existing AUR/contact errors translated
+into French and exact regional formatting in French with the independent hi-IN
+locale. Mobile regional examples stack the three representations for readability.
+
+| Demonstration | Desktop | Mobile |
+| --- | --- | --- |
+| Translated AUR/contact feedback | [View](desktop-feedback-fr.png) | [View](mobile-feedback-fr.png) |
+| Exact and regional values, French / hi-IN | [View](desktop-regional-fr.png) | [View](mobile-regional-fr.png) |
+
+![French feedback](desktop-feedback-fr.png)
+
+![French regional presentation with hi-IN](desktop-regional-fr.png)

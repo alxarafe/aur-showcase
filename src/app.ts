@@ -1,11 +1,13 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import {
-    ThemeShellOutlet, ThemePanelOutlet, ThemeService, FormComposition, FeedbackSummary,
+    ThemeShellOutlet, ThemePanelOutlet, ThemeService, FormComposition, FeedbackSummary, AurI18n, AurFormatter, AurFormattedValue,
     DocumentSession, createDocumentState, bindDocumentEditor, applyDocumentFieldIntent,
     applyDocumentCollectionIntent, updateFormInteraction, formPathKey,
     type FormFieldContexts, type FormViewState, type FormFieldEdit, type DetailGridEdit,
     type DetailGridChange, type ValuePath, type ThemeNavigationItem,
 } from '@alxarafe/ui-runtime';
+import { ShowcaseText } from './i18n/catalogs';
+import { regionalSamples } from './i18n/regional';
 import inventory from '../package-inventory.json';
 import { definition, fields, fieldPresentation, collectionPresentation } from './clientes/fields';
 import { layout } from './clientes/layout';
@@ -15,10 +17,34 @@ import { contactFeedback } from './clientes/contact-validation';
 import { focusSubmissionErrors } from './save-feedback';
 import { simulatedSave, type AdapterMode } from './clientes/adapter';
 @Component({
-    selector: 'aur-showcase', imports: [ThemeShellOutlet, ThemePanelOutlet, FormComposition, FeedbackSummary],
+    selector: 'aur-showcase', imports: [ThemeShellOutlet, ThemePanelOutlet, FormComposition, FeedbackSummary, AurFormattedValue],
     templateUrl: './app.html',
 })
 export class App {
+    readonly i18n = inject(AurI18n);
+    readonly t = inject(ShowcaseText).t;
+    readonly formatter = inject(AurFormatter);
+    readonly languages = [{ id: 'en', label: 'English' }, { id: 'es', label: 'Español' }, { id: 'fr', label: 'Français' }];
+    readonly locales = ['es-ES', 'en-GB', 'en-US', 'fr-FR', 'de-DE', 'hi-IN', 'ar-EG'];
+    readonly samples = regionalSamples;
+    readonly provenance = inventory.aurSource;
+    readonly regionalCredit = computed(() => {
+        const node = this.state().current.properties['credit'];
+        return node?.kind === 'field' && node.input.kind === 'value' && typeof node.input.value === 'string'
+            ? this.formatter.format(node.input.value, { kind: 'currency', currency: 'EUR', currencyDisplay: 'code' }) : '';
+    });
+    changeLanguage(language: string): void {
+        this.i18n.setLanguage(language);
+        this.root.nativeElement.ownerDocument.documentElement.lang = language;
+    }
+    readonly translatedDefinition = computed(() => ({ ...definition, label: this.t('form') }));
+    readonly translatedLayout = computed(() => ({ ...layout, tabs: layout.tabs.map(tab => ({ ...tab,
+        label: this.t(tab.id === 'addresses' ? 'addressesTab' : tab.id),
+        sections: tab.sections.map(section => ({ ...section, label: this.t(tab.id === 'addresses' ? 'addressesTab' : tab.id),
+            groups: section.groups.map(group => ({ ...group, label: this.t('group') })) })) })) }));
+    readonly collectionContexts = computed(() => Object.fromEntries(Object.entries(this.binding().collectionContexts).map(([id, context]) => [id, {
+        ...context, label: this.t('addresses'), columns: context.columns.map(column => ({ ...column, label: this.t(column.id) })),
+    }])));
     readonly theme = inject(ThemeService);
     readonly themes = [
         { id: 'default', label: 'Default' }, { id: 'alternative', label: 'Alternative' },
@@ -30,7 +56,7 @@ export class App {
     readonly view = signal<FormViewState>({});
     readonly screen = signal('clientes');
     readonly adapterMode = signal<AdapterMode>('accept');
-    readonly message = signal('Los cambios de esta ficha solo existen en esta sesión de ejemplo.');
+    readonly message = signal('initial');
     readonly confirming = signal(false);
     readonly events = signal<readonly { time: string; kind: string; detail: string }[]>([]);
     readonly inventory = inventory.packages;
@@ -49,7 +75,9 @@ export class App {
     }
     readonly state = computed(() => { this.tick(); return this.session.state; });
     readonly saving = computed(() => { this.tick(); return this.session.locked; });
+    bindingReads = 0;
     readonly binding = computed(() => {
+        this.bindingReads++;
         this.tick();
         const snapshot = bindDocumentEditor(this.session, { definition, plan: validationPlan,
             fields: fieldPresentation, collections: collectionPresentation });
@@ -62,7 +90,7 @@ export class App {
         const contexts = Object.freeze(Object.fromEntries(Object.entries(snapshot.contexts).map(([id, context]) => {
             const messages = extra.filter((item) => item.path[0]?.kind === 'property' && item.path[0].name === id);
             return [id, messages.length ? Object.freeze({ ...context, invalid: true,
-                feedback: Object.freeze([...(context.feedback ?? []), ...messages.map((item) => `local: ${item.message}`)]) }) : context];
+                feedbackMessages: Object.freeze([...(context.feedbackMessages ?? []), ...messages]) }) : context];
         })));
         return Object.freeze({ ...snapshot, contexts, feedback });
     });
@@ -71,16 +99,19 @@ export class App {
         const state = this.binding().validation.state;
         return state === 'definition-error' ? state : this.contactFeedback().length ? 'invalid' : state;
     });
-    readonly contexts = computed<FormFieldContexts>(() => this.binding().contexts);
+    readonly contexts = computed<FormFieldContexts>(() => Object.fromEntries(Object.entries(this.binding().contexts).map(([id, context]) => [id, {
+        ...context, label: this.t(id), help: this.t(id + 'Help'),
+    }])));
     readonly navigation = computed<readonly ThemeNavigationItem[]>(() => [
-        { id: 'clientes', label: 'Clientes', current: this.screen() === 'clientes' },
-        { id: 'diagnostico', label: 'Diagnóstico de revisión', current: this.screen() === 'diagnostico' },
+        { id: 'clientes', label: this.t('clients'), current: this.screen() === 'clientes' },
+        { id: 'diagnostico', label: this.t('diagnostics'), current: this.screen() === 'diagnostico' },
+        { id: 'regional', label: this.t('regional'), current: this.screen() === 'regional' },
     ]);
     log(kind: string, detail: string): void {
         this.events.update((items) => [{ time: new Date().toLocaleTimeString('es-ES'), kind, detail }, ...items].slice(0, 30));
     }
     navigate(id: string): void {
-        if (!['clientes', 'diagnostico'].includes(id)) return;
+        if (!['clientes', 'diagnostico', 'regional'].includes(id)) return;
         this.screen.set(id); this.log('navigation', id);
     }
     changeTheme(id: string): void {
@@ -107,11 +138,11 @@ export class App {
         this.view.update((state) => updateFormInteraction(state, { kind: 'touch', path }));
     }
     readonly labelPath = (path: ValuePath): string => {
-        if (!path.length) return 'Cliente';
+        if (!path.length) return this.t('customer');
         const descriptor = fields.find((field) => formPathKey([{ kind: 'property', name: field.id }]) === formPathKey(path));
-        if (descriptor) return descriptor.label;
+        if (descriptor) return this.t(descriptor.id);
         const last = path.at(-1);
-        return last?.kind === 'property' ? (({ street: 'Dirección', city: 'Localidad', postal: 'Código postal' } as Record<string, string>)[last.name] ?? last.name) : 'Cliente';
+        return last?.kind === 'property' ? ((['street', 'city', 'postal'].includes(last.name) ? this.t(last.name) : undefined) ?? last.name) : this.t('customer');
     };
     readonly reveal = (path: ValuePath): Promise<boolean> => {
         this.screen.set('clientes');
@@ -131,7 +162,7 @@ export class App {
         const result = invalid ? { kind: 'blocked' as const } : this.session.submit(validationPlan);
         this.log('save', result.kind);
         if (result.kind === 'blocked') {
-            this.message.set('No se puede simular el guardado: revise los errores visibles.');
+            this.message.set('blocked');
             const revision = this.state().revision;
             const document = this.root.nativeElement.ownerDocument;
             const origin = document.activeElement;
@@ -144,22 +175,22 @@ export class App {
             }, { injector: this.injector });
             return;
         }
-        this.message.set('Guardado simulado en curso. No se envían datos a un servidor.');
+        this.message.set('pending');
         const outcome = await simulatedSave(result.submission, this.adapterMode());
         const applied = this.session.resolve(result.submission, outcome);
         this.log('save-result', applied ? outcome.kind : 'stale');
         this.message.set(outcome.kind === 'accepted'
-            ? 'Simulación aceptada. Estado limpio en memoria; no hay persistencia real.'
-            : 'Guardado rechazado por el adaptador simulado. Los cambios se conservan.');
+            ? 'accepted'
+            : 'rejected');
     }
     async discard(): Promise<void> {
         if (this.confirming() || this.session.locked) return;
         this.confirming.set(true);
         try {
-            const result = await this.session.requestDiscard('Cliente de ejemplo', async () =>
-                window.confirm('¿Descartar los cambios pendientes del cliente? Esta operación solo afecta a la sesión de ejemplo.'));
+            const result = await this.session.requestDiscard(this.t('example'), async () =>
+                window.confirm(this.t('confirm')));
             if (result === 'allowed') this.view.set(updateFormInteraction(this.view(), { kind: 'reset' }));
-            this.message.set(result === 'allowed' ? 'Cambios descartados; se restauró la última base de esta sesión.' : 'Descarte cancelado; los cambios se conservan.');
+            this.message.set(result === 'allowed' ? 'discarded' : 'cancelled');
             this.log('discard', result);
         } finally { this.confirming.set(false); }
     }

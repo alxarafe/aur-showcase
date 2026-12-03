@@ -1,4 +1,5 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
+import { ShowcaseText } from '../i18n/catalogs';
 import { DefaultNavigation } from '@alxarafe/ui-theme-default';
 import {
     ThemeNavigationOutlet,
@@ -10,11 +11,12 @@ import {
 @Component({
     selector: 'showcase-cyber-navigation', imports: [DefaultNavigation],
     template: `<div class="showcase-cyber-nav" data-navigation-layout="horizontal">
-        <span class="nav-caption" aria-hidden="true">WORKSPACE /</span>
+        <span class="nav-caption" aria-hidden="true">{{ t('command') }}</span>
         <aur-default-navigation [items]="items()" [linkActivation]="linkActivation()" (selected)="selected.emit($event)" />
     </div>`,
 })
 export class CyberNavigation implements ThemeNavigationComponent {
+    readonly t = inject(ShowcaseText).t;
     readonly items = input<readonly ThemeNavigationItem[]>([]);
     readonly linkActivation = input<ThemeLinkActivationHandler>();
     readonly selected = output<ThemeNavigationSelection>();
@@ -22,11 +24,12 @@ export class CyberNavigation implements ThemeNavigationComponent {
 @Component({
     selector: 'showcase-context-navigation', imports: [DefaultNavigation],
     template: `<details class="showcase-context-nav" data-navigation-layout="contextual" open>
-        <summary>Secciones de la ficha</summary>
+        <summary>{{ t('sections') }}</summary>
         <aur-default-navigation [items]="items()" [linkActivation]="linkActivation()" (selected)="selected.emit($event)" />
     </details>`,
 })
 export class ContextNavigation implements ThemeNavigationComponent {
+    readonly t = inject(ShowcaseText).t;
     readonly items = input<readonly ThemeNavigationItem[]>([]);
     readonly linkActivation = input<ThemeLinkActivationHandler>();
     readonly selected = output<ThemeNavigationSelection>();
@@ -50,7 +53,7 @@ export class CyberShell implements ThemeShellComponent {
     selector: 'showcase-context-shell', imports: [ThemeNavigationOutlet],
     template: `<div class="showcase-context-shell" data-shell-layout="contextual">
         <header><ng-content select="[aur-shell-heading]" /></header>
-        <div class="context-bar"><span class="context-caption">CLIENTES · ESPACIO DE EDICIÓN</span>
+        <div class="context-bar"><span class="context-caption">{{ t('workspace') }}</span>
             <aur-theme-navigation [items]="navigation()" [linkActivation]="linkActivation()"
                 (selected)="navigationSelected.emit($event)" /></div>
         <main><ng-content select="[aur-shell-content]" /></main>
@@ -58,6 +61,7 @@ export class CyberShell implements ThemeShellComponent {
     </div>`,
 })
 export class ContextShell implements ThemeShellComponent {
+    readonly t = inject(ShowcaseText).t;
     readonly navigation = input<readonly ThemeNavigationItem[]>([]);
     readonly linkActivation = input<ThemeLinkActivationHandler>();
     readonly navigationSelected = output<ThemeNavigationSelection>();

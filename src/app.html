@@ -2,9 +2,18 @@
     [navigation]="navigation()" (navigationSelected)="navigate($event.itemId)" />
 <ng-template #heading>
     <div class="app-heading">
-        <div><p class="eyebrow">AUR / VISUAL WORKSPACE</p><h1>Clientes</h1><p class="subtitle">Un formulario real. Seis formas de verlo.</p></div>
-        <label class="theme-picker">Tema visual
-            <select aria-label="Tema visual" [value]="theme.current().id" (change)="changeTheme($any($event.target).value)">
+        <div><p class="eyebrow">{{ t('brand') }}</p><h1>{{ t('clients') }}</h1><p class="subtitle">{{ t('subtitle') }}</p></div>
+        <label class="theme-picker">{{ t('language') }}
+            <select [attr.aria-label]="t('language')" [value]="i18n.language()" (change)="changeLanguage($any($event.target).value)">
+                @for (item of languages; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+            </select>
+        </label>
+        <label class="theme-picker">{{ t('locale') }}
+            <select [attr.aria-label]="t('locale')" [value]="i18n.locale()" (change)="i18n.setLocale($any($event.target).value)">
+                @for (item of locales; track item) { <option [value]="item">{{ item }}</option> }
+            </select>
+        </label>
+        <label class="theme-picker">{{ t('theme') }}<select [attr.aria-label]="t('theme')" [value]="theme.current().id" (change)="changeTheme($any($event.target).value)">
                 @for (item of themes; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
             </select>
         </label>
@@ -12,42 +21,55 @@
 </ng-template>
 <ng-template #content>
     <div class="page-content">
-        <section class="workspace" [hidden]="screen() !== 'clientes'" aria-label="Edición del cliente">
-            <header class="workspace-title"><div><p class="eyebrow">CLIENTES / FICHA DE EJEMPLO</p><h2>Una ficha para explorar</h2></div>
-                <span class="state-pill" data-testid="dirty">{{ state().dirty ? 'Cambios pendientes' : 'Sin cambios pendientes' }}</span>
+        <section class="workspace" [hidden]="screen() !== 'clientes'" [attr.aria-label]="t('editing')">
+            <header class="workspace-title"><div><p class="eyebrow">{{ t('fixture') }}</p><h2>{{ t('explore') }}</h2></div>
+                <span class="state-pill" data-testid="dirty">{{ state().dirty ? t('dirty') : t('clean') }}</span>
             </header>
-            <p class="simulation-note">Entorno de revisión · Datos de ejemplo · Guardado exclusivamente simulado</p>
+            <p class="simulation-note">{{ t('simulation') }}</p>
             <aur-theme-panel>
-                <aur-form [definition]="definition" [layout]="layout" [contexts]="contexts()"
-                    [collectionContexts]="binding().collectionContexts" [viewState]="view()"
+                <aur-form [definition]="translatedDefinition()" [layout]="translatedLayout()" [contexts]="contexts()"
+                    [collectionContexts]="collectionContexts()" [viewState]="view()"
                     (viewStateChange)="view.set($event)" (fieldEdit)="edit($event)"
                     (collectionEdit)="cell($event)" (collectionChange)="structural($event)"
                     (fieldTouched)="touch($event.path)" (collectionTouched)="touch($event.path)" />
             </aur-theme-panel>
             <div class="save-bar"><div class="save-buttons">
-                <button class="primary" type="button" (click)="save()" [disabled]="saving() || confirming()">{{ saving() ? 'Guardando…' : 'Guardar (simulado)' }}</button>
-                <button type="button" (click)="discard()" [disabled]="saving() || confirming() || !state().dirty">Descartar cambios</button>
-            </div><p role="status" data-testid="save-message">{{ message() }}</p></div>
-            <aur-feedback-summary [feedback]="binding().feedback" label="Revisión de datos" [labelPath]="labelPath" [reveal]="reveal" />
+                <button class="primary" type="button" (click)="save()" [disabled]="saving() || confirming()">{{ saving() ? t('saving') : t('save') }}</button>
+                <button type="button" (click)="discard()" [disabled]="saving() || confirming() || !state().dirty">{{ t('discard') }}</button>
+            </div><p role="status" data-testid="save-message">{{ t(message()) }}</p></div>
+            <aur-feedback-summary [feedback]="binding().feedback" [label]="t('review')" [labelPath]="labelPath" [reveal]="reveal" />
         </section>
-        <aside class="diagnostics" [hidden]="screen() !== 'diagnostico'" aria-label="Diagnóstico de revisión">
-            <p class="eyebrow">SOLO PARA REVISIÓN TÉCNICA</p><h2>Diagnóstico de la sesión</h2>
-            <p>Este panel no forma parte de una interfaz de cliente final. No muestra datos de un servidor.</p>
+        <section class="regional" [hidden]="screen() !== 'regional'" [attr.aria-label]="t('regional')">
+            <h2>{{ t('regional') }}</h2><p>{{ t('regionalHelp') }}</p>
+            <div class="regional-scroll"><table [attr.aria-label]="t('regional')"><thead><tr><th>{{ t('type') }}</th><th>{{ t('exact') }}</th><th>{{ t('canonical') }}</th><th>{{ t('presentation') }}</th></tr></thead>
+            <tbody>@for (sample of samples; track sample.id) {
+                <tr><th>{{ sample.id }}</th><td [attr.data-label]="t('exact')"><code>{{ sample.value }}</code></td><td [attr.data-label]="t('canonical')"><code>{{ sample.value }}</code></td>
+                    <td [attr.data-label]="t('presentation')"><aur-formatted-value [value]="sample.value" [format]="sample.format" /></td></tr>
+            }</tbody></table></div>
+        </section>
+        <aside class="diagnostics" [hidden]="screen() !== 'diagnostico'" [attr.aria-label]="t('diagnostics')">
+            <p class="eyebrow">{{ t('technical') }}</p><h2>{{ t('session') }}</h2>
+            <p>{{ t('technicalHelp') }}</p>
             <dl class="metrics">
-                <div><dt>Tema activo</dt><dd data-testid="active-theme">{{ theme.current().id }}</dd></div>
-                <div><dt>Edición</dt><dd data-testid="state">{{ state().dirty ? 'dirty' : 'clean' }}</dd></div>
-                <div><dt>Validación local</dt><dd data-testid="validation">{{ validationState() }}</dd></div>
-                <div><dt>Guardado AUR</dt><dd>{{ session.save.kind }}</dd></div>
+                <div><dt>{{ t('language') }}</dt><dd>{{ i18n.language() }}</dd></div>
+                <div><dt>{{ t('locale') }}</dt><dd>{{ i18n.locale() }}</dd></div>
+                <div><dt>bindDocumentEditor</dt><dd data-testid="binding-reads">{{ bindingReads }}</dd></div>
+                <div><dt>{{ t('revision') }}</dt><dd data-testid="revision">{{ state().revision }}</dd></div>
+                <div><dt>{{ t('credit') }}</dt><dd data-testid="regional-credit">{{ regionalCredit() }}</dd></div>
+                <div><dt>{{ t('activeTheme') }}</dt><dd data-testid="active-theme">{{ theme.current().id }}</dd></div>
+                <div><dt>{{ t('edit') }}</dt><dd data-testid="state">{{ state().dirty ? 'dirty' : 'clean' }}</dd></div>
+                <div><dt>{{ t('localValidation') }}</dt><dd data-testid="validation">{{ validationState() }}</dd></div>
+                <div><dt>{{ t('aurSave') }}</dt><dd>{{ session.save.kind }}</dd></div>
             </dl>
-            <label>Respuesta del adaptador simulado <select aria-label="Respuesta simulada" [value]="adapterMode()" (change)="adapterMode.set($any($event.target).value)"><option value="accept">Aceptar en memoria</option><option value="reject">Rechazar con feedback</option></select></label>
-            <h3>Últimos eventos</h3><ol class="event-log" data-testid="events">
-                @for (event of events(); track $index) { <li><time>{{ event.time }}</time><strong>{{ event.kind }}</strong><span>{{ event.detail }}</span></li> } @empty { <li>Sin operaciones todavía.</li> }
+            <label>{{ t('adapter') }}<select [attr.aria-label]="t('adapterLabel')" [value]="adapterMode()" (change)="adapterMode.set($any($event.target).value)"><option value="accept">{{ t('accept') }}</option><option value="reject">{{ t('reject') }}</option></select></label>
+            <h3>{{ t('events') }}</h3><ol class="event-log" data-testid="events">
+                @for (event of events(); track $index) { <li><time>{{ event.time }}</time><strong>{{ event.kind }}</strong><span>{{ event.detail }}</span></li> } @empty { <li>{{ t('noEvents') }}</li> }
             </ol>
-            <details><summary>Documento actual y claves estables</summary><pre data-testid="document">{{ encode(state().current) }}</pre></details>
-            <details><summary>Validación y feedback</summary><pre>{{ encode({ aur: binding().validation, contact: contactFeedback() }) }}</pre></details>
-            <h3>Distribución APF instalada</h3><p>Versiones y SHA-256 fijados al importar; bin/check verifica la instalación real.</p>
+            <details><summary>{{ t('document') }}</summary><pre data-testid="document">{{ encode(state().current) }}</pre></details>
+            <details><summary>{{ t('feedback') }}</summary><pre>{{ encode({ aur: binding().validation, contact: contactFeedback() }) }}</pre></details>
+            <h3>{{ t('packages') }}</h3><p>{{ t('source') }}: <code>{{ provenance.commit }}</code></p><p>{{ t('packagesHelp') }}</p>
             <ul class="package-list">@for (pkg of inventory; track pkg.name) { <li><strong>{{ pkg.name }}</strong> · {{ pkg.version }}<code>{{ pkg.sha256 }}</code></li> }</ul>
         </aside>
     </div>
 </ng-template>
-<ng-template #footer><p class="app-footer">Angular UI Runtime · Consumidor independiente de revisión · Sin conexión a un servidor</p></ng-template>
+<ng-template #footer><p class="app-footer">{{ t('footer') }}</p></ng-template>
