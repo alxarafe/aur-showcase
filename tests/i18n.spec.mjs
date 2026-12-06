@@ -1,3 +1,4 @@
+import { openFixture, openCustomerRow } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
 const languages = {
@@ -14,14 +15,14 @@ async function present(page, label, value) {
     }, value);
 }
 const snapshot = page => page.evaluate(() => Object.fromEntries(['document', 'revision', 'events', 'binding-reads', 'state', 'validation'].map(id => [id, document.querySelector(`[data-testid="${id}"]`).textContent])));
-const navigate = (page, label) => page.getByRole('navigation').getByRole('button', { name: label, exact: true }).click();
+const navigate = async (page, label) => { await page.getByRole('navigation').getByRole('button', { name: label, exact: true }).click(); if (['Clientes','Customers','Clients'].includes(label)) await openCustomerRow(page); };
 const faults = new WeakMap();
 test.beforeEach(async ({ page }) => {
     const errors = []; faults.set(page, errors);
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     page.on('request', request => { if (['fetch', 'xhr'].includes(request.resourceType())) errors.push(request.url()); });
-    await page.goto('/');
+    await page.goto('/'); await openFixture(page);
 });
 test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
 

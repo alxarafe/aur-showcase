@@ -1,9 +1,6 @@
 # AUR Showcase
 
-An independent Apache-2.0 Angular 22 example application for human review of **installed Angular
-UI Runtime APF packages**. The Clientes form uses AUR's existing form, layout,
-editing, validation, feedback and theme APIs. This is a review application, not a
-form engine, ERP, production customer database or screen-description protocol.
+An independent Apache-2.0 Angular 22 simulated business application for human review of **installed Angular UI Runtime APF packages**. It combines in-memory master-data lists with the existing Clientes editor, using public AUR grid, form, validation, regional formatting, menu and theme APIs. It is not a production ERP, customer database or screen-description protocol.
 
 ## Run locally
 
@@ -19,7 +16,7 @@ From the showcase checkout:
 ./bin/dev
 ```
 
-Open **http://localhost:4200**. Ctrl+C stops the foreground container. The server
+Open **http://localhost:4200**. Home is the initial screen; choose **Edit CLI-001** (or Customers → select CLI-001) to follow the existing form walkthrough. Ctrl+C stops the foreground container. The server
 binds to loopback only. Use `AUR_SHOWCASE_PORT=4300 ./bin/dev` for another host
 port. Source edits under `src/` are watched through a read-only Docker mount.
 Restart after changing manifests, configuration or package inventory.
@@ -393,3 +390,28 @@ Use “Theme configuration” in the header to demonstrate context changes witho
 Every consumer activation passes through `activateAllowedTheme` before calling `ThemeService.activate`. Unknown or unavailable requests are rejected and logged without calling AUR, so AUR's unknown-ID fallback cannot accidentally activate Default. Default remains registered as the technical fallback root even when it is absent from the selector. These frontend choices demonstrate presentation policy; they are not authorization, tenant resource isolation, multi-tenancy or a security boundary. All seven APF packages and six themes remain loaded; no dynamic package loading, persistent preference, authentication or reseller model is implemented.
 
 Validation (2026-12-06, Docker only): final `./bin/check` passed APF restoration/installation and public-export checks, all 16 Node tests, the production build and all 40 Chromium desktop/mobile tests. The 34 previous browser cases remain; their legacy menu selectors and responsive geometry assertions now target the typed menus, retaining functional, focus, draft, exact-value and validation checks. Six new browser cases cover hierarchy/current destination, overflow/Escape/disabled actions, all six shells, policy changes without form recreation, rejected activation requests, startup preference validation and absence of persistent storage. The existing publication audit and `git diff --check` pass. Artifacts remain ignored under `artifacts/`; curated gallery PNGs were not replaced. The existing Node typeless-module warning remains non-fatal. Other browsers/Angular versions, full accessibility certification and visual design approval are outside this verification.
+
+## Simulated business application (AUR-SHOWCASE-APP-001A)
+
+This section supersedes earlier startup and simulated business-destination descriptions. Startup now opens **Home**. Its indicators derive the total and active record counts from the current in-memory catalogs; quick links open each list or the existing CLI-001 editor. The primary typed menu contains Home, Customers and a master-data hierarchy for Suppliers, Families and Articles. Diagnostics, regional examples, account overflow, six themes, ES/EN/FR and the three theme availability policies remain available. No orders screen is implemented.
+
+| Catalog | Deterministic seeds | Interaction |
+| --- | --- | --- |
+| Customers | 6, including CLI-001 / Taller del Norte | List and read-only consultation; CLI-001 opens the existing editor |
+| Suppliers | 4 | List and read-only consultation |
+| Families | 4 independent identities | List and read-only consultation; FAM-001 and FAM-002 both describe “Herramientas” |
+| Articles | 12 | List and read-only consultation; links to the related family and supplier masters |
+
+`src/business/catalogs.ts` owns normalized, deterministic seed records and local data queries. An article stores `familia_id` and `proveedor_id`, never copies of their descriptions. Related descriptions are resolved into list projections for display/search/sorting. Family/supplier filters use identity; choice labels include both description and ID so duplicate family descriptions remain distinguishable. Search matches record identity/description and related descriptions, case-insensitively with Unicode NFC normalization. Description ordering is deterministic lexical ordering with an ascending immutable-ID tie-break, including descending sorts; it does not depend on regional formatting. Every catalog supports text search, active/inactive/all status, description/identity order and five-record pages. Articles additionally support ascending/descending family-description order and supplier-description order. Empty results and page bounds are explicit.
+
+`CatalogWorkspace` consumes the installed public `ListGrid`, `ListGridContext`, `ListQuery`, selection/range and pagination ports. AUR renders the query controls, grid, multiple selection, keyboard range interaction and paging; the showcase only supplies local data and accepts intentions. No replacement grid, query renderer or selection engine is introduced. Query changes apply immediately and the public Apply action remains supported. Query/filter changes reset to the first page. A separate keyed view state for each catalog retains its query, page, selected identities and consulted record; selection is additive across pages and remains isolated between catalogs. Related-master navigation opens the exact identity without changing that master's existing list query. “Close details” returns to the list-only view.
+
+The sole `DocumentSession` is still CLI-001's existing session. Navigating away hides rather than recreates its form, preserving drafts, tabs, feedback, pending save and discard behavior. Returning through Customers → select CLI-001 or Home → Edit CLI-001 restores it. Only an **applied accepted save** projects the submitted code/name/status/credit into the stable `CLI-001` list identity; rejected, blocked and stale outcomes do not update the catalog. Editing the code does not change that immutable identity. Other customers and all other catalogs are consultation-only. No document workspace or additional editable sessions are created.
+
+Prices, credit and stock remain canonical strings. `GridColumn.valueFormat`, `AurFormattedValue` and public regional count formatting handle presentation; no numeric value is parsed through JavaScript `Number`. ART-001 deliberately contains price `9007199254740993.1250` and stock `18446744073709551615` to demonstrate precision and scale. Read-only article details also show those exact strings. Counts are derived from the small seed collections and update after an accepted status change. All changes and preferences remain in memory; reload restores the seeds. There is no backend, real persistence, dynamic package loading, messaging, charting, authentication or multi-document editing. Theme availability remains presentation policy, not a security or tenant isolation boundary.
+
+The installed AUR commit, all dependency manifests, versions, lockfiles and Docker/CI pins are unchanged. The existing curated gallery depicts prior deliveries; fresh Home/article inspection screenshots and browser reports are generated only under ignored `artifacts/`.
+
+Verification on 2026-12-06 ran exclusively in Docker. Focused model/browser development checks covered normalization, duplicate descriptions, exact values, range selection, five-row pages, cross-catalog isolation, master navigation, draft retention and accepted/rejected saves. Final `./bin/check` passed APF restoration/installation/public-export checks, 20 Node tests and the production build; 46 of 48 browser cases passed immediately. The other two were the same legacy reload assertion in desktop/mobile: Home now opens after reload, so the test must reopen CLI-001 before checking the restored seed. Only that test navigation step changed; its focused rerun passed 2/2 against the unchanged application build. Thus all 48 browser cases are covered without repeating the full suite. The original full report remains in `artifacts/browser-results.json` and the corrected-case report in `artifacts/app-001a-reload-results.json`. Home/article screenshots were inspected, including horizontal list scrolling in mobile. The existing Node typeless-module warning remains non-fatal. Other browsers/Angular versions and full accessibility certification were not assessed.
+
+The existing `./bin/audit` passed for all 94 versioned files; `git diff --check` also passed. All required source/test/documentation files are versioned; generated evidence and private APF archives remain ignored.
