@@ -9,6 +9,7 @@ import {
 import { SHOWCASE_THEMES } from './themes/presentations';
 import { THEME_CHOICES, THEME_POLICIES, themeContext, effectiveThemePolicy, activateAllowedTheme } from './themes/selection-policy';
 import { showcaseMenus, MENU_PLACEMENTS, menuDestination } from './navigation/menus';
+import { OrderWorkspace } from './orders/workspace';
 import { BusinessStore } from './business/store';
 import { CatalogWorkspace } from './business/catalog-workspace';
 import { CATALOG_IDS, type CatalogId } from './business/catalogs';
@@ -23,7 +24,7 @@ import { contactFeedback } from './clientes/contact-validation';
 import { focusSubmissionErrors } from './save-feedback';
 import { simulatedSave, type AdapterMode } from './clientes/adapter';
 @Component({
-    selector: 'aur-showcase', imports: [CatalogWorkspace, ThemeShellOutlet, ThemePanelOutlet, FormComposition, FeedbackSummary, AurFormattedValue],
+    selector: 'aur-showcase', imports: [OrderWorkspace, CatalogWorkspace, ThemeShellOutlet, ThemePanelOutlet, FormComposition, FeedbackSummary, AurFormattedValue],
     templateUrl: './app.html',
 })
 export class App {
@@ -69,7 +70,8 @@ export class App {
         if (destination) this.navigate(destination);
     }
     navigate(destination: string): void {
-        if (CATALOG_IDS.includes(destination as CatalogId)) { this.catalog.set(destination as CatalogId); this.screen.set('catalog'); }
+        if (destination === 'orders') { this.ordersRequest.update(n=>n+1); this.screen.set('orders'); }
+        else if (CATALOG_IDS.includes(destination as CatalogId)) { this.catalog.set(destination as CatalogId); this.screen.set('catalog'); }
         else if (['inicio','clientes','diagnostico','regional','profile-demo'].includes(destination)) this.screen.set(destination);
         else return;
         this.log('navigation', destination);
@@ -81,6 +83,7 @@ export class App {
     private readonly tick = signal(0);
     readonly view = signal<FormViewState>({});
     readonly screen = signal('inicio');
+    readonly ordersRequest=signal(0);
     readonly business = inject(BusinessStore);
     readonly catalogIds = CATALOG_IDS;
     readonly catalog = signal<CatalogId>('customers');

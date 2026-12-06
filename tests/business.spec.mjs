@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
-const grid=page=>page.locator('aur-list-grid');
+const grid=page=>page.locator('showcase-catalog aur-list-grid');
 const row=(page,id)=>grid(page).locator(`[data-row-key="${id}"]`);
 async function include(page,id) { const checkbox=row(page,id).getByRole('checkbox'); await checkbox.click(); await expect(checkbox).toBeChecked(); }
 const select=(page,label)=>grid(page).getByRole('combobox',{name:label,exact:true});
 async function catalog(page,label) {
     const primary=page.locator('[data-aur-menu=primary]');
-    if(label!=='Clientes') { const summary=primary.locator('summary'); if(!await primary.locator('details').evaluate(el=>el.open)) await summary.click(); }
+    if(label!=='Clientes') { const summary=primary.locator('[data-aur-menu-item=business] > details > summary'); if(!await primary.locator('[data-aur-menu-item=business] > details').evaluate(el=>el.open)) await summary.click(); }
     await primary.getByRole('button',{name:label,exact:true}).click();
 }
 const faults=new WeakMap();
@@ -76,9 +76,9 @@ test('related descriptions search and sort separately from family identities; ar
 });
 test('CLI-001 draft is retained while only applied accepted saves update the list and home indicators',async({page})=>{
     await catalog(page,'Clientes');await row(page,'CLI-001').getByRole('button').click();
-    const name=page.locator('aur-form').getByRole('textbox',{name:'Nombre',exact:true});const node=await name.elementHandle();
-    await name.fill('Cliente comprometido');await page.locator('aur-form').getByRole('textbox',{name:'Límite de crédito',exact:true}).fill('1234.50');
-    await page.locator('aur-form').getByRole('checkbox',{name:'Activo',exact:true}).uncheck();
+    const name=page.locator('section.workspace aur-form').getByRole('textbox',{name:'Nombre',exact:true});const node=await name.elementHandle();
+    await name.fill('Cliente comprometido');await page.locator('section.workspace aur-form').getByRole('textbox',{name:'Límite de crédito',exact:true}).fill('1234.50');
+    await page.locator('section.workspace aur-form').getByRole('checkbox',{name:'Activo',exact:true}).uncheck();
     await catalog(page,'Clientes');await expect(row(page,'CLI-001')).toContainText('Taller del Norte');
     await row(page,'CLI-001').getByRole('button').click();await expect(name).toHaveValue('Cliente comprometido');
     expect(await name.evaluate((el,old)=>el===old,node)).toBe(true);

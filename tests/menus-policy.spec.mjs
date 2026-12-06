@@ -5,7 +5,7 @@ const picker = page => page.getByRole('combobox', { name: 'Tema visual', exact: 
 const context = page => page.getByRole('combobox', { name: 'Configuración de temas', exact: true });
 const primary = page => page.locator('[data-aur-menu=primary]');
 const secondary = page => page.locator('[data-aur-menu=secondary]');
-const name = page => page.locator('aur-form').getByRole('textbox', { name: 'Nombre', exact: true });
+const name = page => page.locator('section.workspace aur-form').getByRole('textbox', { name: 'Nombre', exact: true });
 const snapshot = page => page.getByTestId('document').textContent();
 const faults = new WeakMap();
 test.beforeEach(async ({ page }) => {
@@ -18,13 +18,13 @@ test('three typed menus retain hierarchical destinations, current selection, ove
     await page.goto('/'); await openFixture(page);
     await name(page).fill('Documento conservado');
     const original = await snapshot(page); const node = await name(page).elementHandle();
-    await primary(page).locator('summary').click();
+    await primary(page).locator('[data-aur-menu-item=business] > details > summary').click();
     await primary(page).getByRole('button', { name: 'Artículos', exact: true }).click();
     for (const id of themes) {
         await picker(page).selectOption(id);
-        await expect(page.locator('aur-list-grid table')).toHaveAccessibleName('Artículos');
+        await expect(page.locator('showcase-catalog aur-list-grid table')).toHaveAccessibleName('Artículos');
         await expect(primary(page).getByRole('button', { name: 'Artículos', exact: true })).toHaveAttribute('aria-current', 'page');
-        await expect(primary(page).locator('details')).toHaveAttribute('open', '');
+        await expect(primary(page).locator('[data-aur-menu-item=business] > details')).toHaveAttribute('open', '');
         expect(await snapshot(page)).toBe(original);
         await expect(page.locator('[data-aur-menu]')).toHaveCount(3);
         await expect(page.locator('aur-default-navigation button,aur-theme-navigation button')).toHaveCount(0);
@@ -90,7 +90,7 @@ test('startup contexts validate optional preference and never persist it', async
         ['theme=cyberpunk','cyberpunk',true],
     ]) {
         await page.goto('/?' + query);
-        await expect(page.locator('aur-form')).toHaveClass('theme-' + expected);
+        await expect(page.locator('section.workspace aur-form')).toHaveClass('theme-' + expected);
         await expect(picker(page)).toHaveCount(visible ? 1 : 0);
     }
     await page.goto('/'); await openFixture(page); await expect(picker(page)).toHaveValue('default');

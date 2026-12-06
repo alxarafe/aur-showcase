@@ -1,6 +1,6 @@
 import { openFixture, openCustomerRow } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
-const form = (page) => page.locator('aur-form');
+const form = (page) => page.locator('section.workspace aur-form');
 const field = (page, name) => form(page).getByRole('textbox', { name, exact: true });
 const tab = (page, name) => form(page).getByRole('tab', { name, exact: true });
 const theme = (page) => page.getByRole('combobox', { name: 'Tema visual', exact: true });
@@ -61,14 +61,14 @@ test('visible validation and public error navigation survive all six themes with
     await expect(summary.getByRole('button', { name: /Nombre/ }).first()).toBeVisible();
     for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom']) {
         await theme(page).selectOption(id);
-        await expect(page.locator('aur-form')).toHaveClass('theme-' + id);
+        await expect(page.locator('section.workspace aur-form')).toHaveClass('theme-' + id);
         if (id === 'showcase-custom') {
             await expect(page.locator('aur-showcase-custom-panel').first()).toBeVisible();
-            await expect(page.locator('aur-showcase-custom-form')).toBeVisible();
+            await expect(page.locator('section.workspace aur-showcase-custom-form')).toBeVisible();
             await expect(page.locator('showcase-context-shell')).toBeVisible();
         } else {
             await expect(page.locator('aur-showcase-custom-panel')).toHaveCount(0);
-            await expect(page.locator('aur-showcase-custom-form')).toHaveCount(0);
+            await expect(page.locator('section.workspace aur-showcase-custom-form')).toHaveCount(0);
         }
         await expect(field(page, 'Nombre')).toHaveValue('');
         await expect(field(page, 'Límite de crédito')).toHaveValue('-1');
@@ -166,7 +166,7 @@ test('explicit invalid saves focus the first field in layout order across tabs a
         await theme(page).selectOption(id);
         if (id === 'showcase-custom') {
             await expect(page.locator('aur-showcase-custom-panel').first()).toBeVisible();
-            await expect(page.locator('aur-showcase-custom-form')).toBeVisible();
+            await expect(page.locator('section.workspace aur-showcase-custom-form')).toBeVisible();
         }
         await tab(page, 'Contacto').click();
         await field(page, 'Correo electrónico').fill('pepe');

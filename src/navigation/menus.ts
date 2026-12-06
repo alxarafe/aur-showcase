@@ -11,7 +11,7 @@ export function showcaseMenus(t: (key: string) => string, screen: string): reado
             destination('customers','clients'),
             { id: 'business', label: t('businessMenu'), children: [
                 destination('suppliers','suppliers'), destination('families','families'), destination('articles','articles'),
-            ] }] },
+            ] }, { id:'sales', label:t('salesMenu'), children:[destination('orders','orders')] }] },
         { id: 'secondary', kind: 'secondary', label: t('secondaryMenu'), items: [
             destination('diagnostico', 'diagnostics'), destination('regional', 'regional'),
         ] },

@@ -6,7 +6,7 @@ const languages = {
     en: { language: 'Language', locale: 'Regional settings', theme: 'Visual theme', name: 'Name', credit: 'Credit limit', contact: 'Contact', general: 'General details', email: 'Email', summary: 'Data review', save: 'Save (simulated)', diagnostics: 'Review diagnostics', regional: 'Regional examples' },
     fr: { language: 'Langue', locale: 'Paramètres régionaux', theme: 'Thème visuel', name: 'Nom', credit: 'Plafond de crédit', contact: 'Contact', general: 'Données générales', email: 'Courriel', summary: 'Vérification des données', save: 'Enregistrer (simulation)', diagnostics: 'Diagnostic de révision', regional: 'Exemples régionaux' },
 };
-const textbox = (page, label) => page.locator('aur-form').getByRole('textbox', { name: label, exact: true });
+const textbox = (page, label) => page.locator('section.workspace aur-form').getByRole('textbox', { name: label, exact: true });
 const select = (page, label) => page.getByRole('combobox', { name: label, exact: true });
 async function present(page, label, value) {
     // Use the real accessible control, dispatching without moving focus from the editor.

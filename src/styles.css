@@ -60,3 +60,7 @@ details { margin: 1rem 0; } summary { cursor: pointer; padding: .5rem 0; } pre {
 /* Consumer catalog tables use ListGrid horizontal scrolling on narrow screens. */
 showcase-catalog table { min-width:64rem; }
 showcase-catalog th, showcase-catalog td { white-space:nowrap; overflow-wrap:normal; word-break:normal; }
+
+/* Public sales grids keep their existing horizontal scroll on narrow screens. */
+showcase-orders table { min-width:60rem; }
+showcase-orders th, showcase-orders td { white-space:nowrap; }

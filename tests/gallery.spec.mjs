@@ -18,15 +18,15 @@ test('publication gallery uses only fixed fictional fixtures across six installe
         languageLabel = { es: 'Idioma', en: 'Language', fr: 'Langue' }[language];
         themeLabel = { es: 'Tema visual', en: 'Visual theme', fr: 'Thème visuel' }[language];
         await page.getByRole('combobox', { name: themeLabel, exact: true }).selectOption(id);
-        await expect(page.locator('aur-form')).toHaveClass('theme-' + id);
+        await expect(page.locator('section.workspace aur-form')).toHaveClass('theme-' + id);
         if (id === 'showcase-custom') {
             await expect(page.locator('aur-showcase-custom-panel').first()).toBeVisible();
-            await expect(page.locator('aur-showcase-custom-form')).toBeVisible();
+            await expect(page.locator('section.workspace aur-showcase-custom-form')).toBeVisible();
             await expect(page.locator('showcase-context-shell')).toBeVisible();
             await expect(page.locator('[data-aur-menu=primary]')).toBeVisible();
         } else {
             await expect(page.locator('aur-showcase-custom-panel')).toHaveCount(0);
-            await expect(page.locator('aur-showcase-custom-form')).toHaveCount(0);
+            await expect(page.locator('section.workspace aur-showcase-custom-form')).toHaveCount(0);
         }
         await page.getByRole('heading', { name: id === 'alternative' ? 'Customers' : id === 'showcase-custom' ? 'Clients' : 'Clientes', exact: true }).scrollIntoViewIfNeeded();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

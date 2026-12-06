@@ -28,6 +28,7 @@
 </ng-template>
 <ng-template #content>
     <div class="page-content">
+        <showcase-orders [hidden]="screen() !== 'orders'" [listRequest]="ordersRequest()" />
         <section [hidden]="screen() !== 'inicio'" [attr.aria-label]="t('home')" data-testid="home">
             <h2>{{ t('home') }}</h2><p>{{ t('businessSimulation') }}</p>
             <dl class="metrics">@for (item of indicators(); track item.id) {
