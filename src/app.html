@@ -2,7 +2,7 @@
     [menus]="menus()" [menuPlacements]="menuPlacements" (menuSelected)="selectMenu($event)" />
 <ng-template #heading>
     <div class="app-heading">
-        <div><p class="eyebrow">{{ t('brand') }}</p><h1>{{ t('clients') }}</h1><p class="subtitle">{{ t('subtitle') }}</p></div>
+        <div><p class="eyebrow">{{ t('brand') }}</p><h1>{{ screenTitle() }}</h1><p class="subtitle">{{ t('subtitle') }}</p></div>
         <label class="theme-picker">{{ t('language') }}
             <select [attr.aria-label]="t('language')" [value]="i18n.language()" (change)="changeLanguage($any($event.target).value)">
                 @for (item of languages; track item.id) { <option [value]="item.id" [selected]="i18n.language() === item.id">{{ item.label }}</option> }

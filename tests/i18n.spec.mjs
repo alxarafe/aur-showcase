@@ -122,7 +122,9 @@ test('pending save and semantic rejection preserve the document; literal externa
 
 test('regional examples expose exact and canonical values independently of presentation and language', async ({ page }, info) => {
     await navigate(page, languages.es.regional);
-    await expect(page.getByRole('heading', { name: languages.es.regional, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: languages.es.regional, exact: true })).toBeVisible();
+    await expect(page).toHaveTitle('AUR · ' + languages.es.regional);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(languages.es.regional);
     const before = await snapshot(page);
     for (const locale of ['es-ES', 'en-GB', 'en-US', 'fr-FR', 'de-DE', 'hi-IN', 'ar-EG']) {
         await present(page, 'Configuración regional', locale);
@@ -142,13 +144,43 @@ test('document title and language follow presentation without changing the docum
     await textbox(page, 'Nombre').fill('Fictional title review');
     const before = await snapshot(page);
     let label = 'Idioma';
-    for (const [language, name] of [['en', 'Customers'], ['fr', 'Clients'], ['es', 'Clientes']]) {
+    for (const [language, name] of [['en', 'Customer editing'], ['fr', 'Modification du client'], ['es', 'Edición del cliente']]) {
         await present(page, label, language);
         label = languages[language].language;
         await expect(page).toHaveTitle('AUR · ' + name);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
         await expect(page.locator('html')).toHaveAttribute('lang', language);
         expect(await snapshot(page)).toEqual(before);
     }
+    const document = await page.getByTestId('document').textContent();
+    const checkTitle = async (name) => {
+        await expect(page).toHaveTitle('AUR · ' + name);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+        expect(await page.getByTestId('document').textContent()).toBe(document);
+    };
+    const primary = page.locator('[data-aur-menu=primary]');
+    await navigate(page, 'Inicio');
+    await checkTitle('Inicio');
+    await primary.getByRole('button', { name: 'Clientes', exact: true }).click();
+    await checkTitle('Clientes');
+    const business = primary.locator('[data-aur-menu-item=business] > details');
+    if (!await business.evaluate(element => element.open)) await business.locator('summary').click();
+    await primary.getByRole('button', { name: 'Artículos', exact: true }).click();
+    await checkTitle('Artículos');
+    const sales = primary.locator('[data-aur-menu-item=sales] > details');
+    if (!await sales.evaluate(element => element.open)) await sales.locator('summary').click();
+    await primary.getByRole('button', { name: 'Pedidos', exact: true }).click();
+    await checkTitle('Pedidos');
+    await navigate(page, languages.es.diagnostics);
+    await checkTitle(languages.es.diagnostics);
+    await navigate(page, languages.es.regional);
+    await checkTitle(languages.es.regional);
+    await present(page, 'Idioma', 'fr');
+    await checkTitle(languages.fr.regional);
+    await present(page, 'Langue', 'es');
+    await navigate(page, 'Clientes');
+    await checkTitle('Edición del cliente');
+    await expect(textbox(page, 'Nombre')).toHaveValue('Fictional title review');
 });
 
 test('Spanish header and command-bar captions are localized application text', async ({ page }) => {

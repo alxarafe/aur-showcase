@@ -7,25 +7,10 @@ import { EMPTY_QUERY, catalogPage, related, type CatalogId, type CatalogQuery, t
 import { applyListQuery, requestedPageOffset, selectListKey, selectListRange } from './list-state';
 interface View { readonly query: CatalogQuery; readonly selected: readonly string[]; readonly detail?: string; }
 @Component({
-    selector:'showcase-catalog', imports:[ListGrid, FormComposition, FormSlot],
-    template:`<section [attr.aria-label]="t(catalog())" data-testid="catalog-workspace">
-        <h2>{{ t(catalog()) }}</h2><p>{{ t('businessSimulation') }}</p>
-        <p data-testid="selected-records">{{ t('selectedRecords') }}: {{ view().selected.join(', ') || '—' }}</p>
-        <aur-list-grid [context]="grid()" [query]="query()" [paging]="page()" [selectedKeys]="view().selected" [regionalCounts]="true"
-            (queryChange)="queryChange($event)" (queryApply)="apply($event)" (pageChange)="pageChange($event)"
-            (selectionChange)="select($event)" (selectionRangeChange)="range($event)" (rowSelected)="open($event)" />
-        @if (detail(); as row) {
-            <section data-testid="catalog-detail" [attr.aria-label]="t('recordDetail')">
-                <h3>{{ t('recordDetail') }} · {{ row.id }}</h3><p>{{ t('readOnlyRecord') }}</p>
-                @if (recordForm(); as form) {
-                    <aur-form [definition]="form.definition" [contexts]="form.contexts" [layout]="form.layout" [readOnly]="true" (actionSelected)="recordAction($event)">
-                        <ng-template aurFormSlot="exact">@if (article(); as item) { <code>{{ item.price }}</code><code>{{ item.stock }}</code> }</ng-template>
-                    </aur-form>
-                }
-            </section>
-        }
-    </section>`,
-    styles:[`:host{display:block;min-width:0}[hidden]{display:none!important}dl{display:grid;grid-template-columns:minmax(5rem,1fr) minmax(0,3fr);gap:.5rem}dd{margin:0;overflow-wrap:anywhere}code{display:block;overflow-wrap:anywhere}button{font:inherit;max-width:100%;white-space:normal}`],
+    selector: 'showcase-catalog',
+    imports: [ListGrid, FormComposition, FormSlot],
+    templateUrl: './catalog-workspace.html',
+    styleUrl: './catalog-workspace.css',
 })
 export class CatalogWorkspace {
     readonly catalog = input.required<CatalogId>();

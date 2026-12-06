@@ -11,9 +11,13 @@ import { ShowcaseText } from '../i18n/catalogs';
 import { focusSubmissionErrors } from '../save-feedback';
 import { ORDER_DEFINITION, HEADER_FIELDS, LINE_FIELDS, orderLayout, orderPlan } from './definition';
 import { ORDER_SEEDS, path, newLine, orderDocument, lines, amount, orderTotal } from './model';
-type Route = { kind:'list'|'order'|'delivery'|'invoice'; id:string };
-@Component({selector:'showcase-orders',imports:[FormComposition,FormSlot,FeedbackSummary,ListGrid,AurFormattedValue],templateUrl:'./workspace.html',
-    styles:[`:host{display:block;min-width:0}button,select{font:inherit;max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}code{display:block;overflow-wrap:anywhere}dl{display:grid;grid-template-columns:1fr 3fr;gap:.5rem}dd{margin:0;overflow-wrap:anywhere}`]})
+type Route = { kind: 'list' | 'order' | 'delivery' | 'invoice'; id: string };
+@Component({
+    selector: 'showcase-orders',
+    imports: [FormComposition, FormSlot, FeedbackSummary, ListGrid, AurFormattedValue],
+    templateUrl: './workspace.html',
+    styleUrl: './workspace.css',
+})
 export class OrderWorkspace {
     readonly listRequest=input(0);
     readonly store=inject(BusinessStore);

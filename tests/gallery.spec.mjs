@@ -28,7 +28,9 @@ test('publication gallery uses only fixed fictional fixtures across six installe
             await expect(page.locator('aur-showcase-custom-panel')).toHaveCount(0);
             await expect(page.locator('section.workspace aur-showcase-custom-form')).toHaveCount(0);
         }
-        await page.getByRole('heading', { name: id === 'alternative' ? 'Customers' : id === 'showcase-custom' ? 'Clients' : 'Clientes', exact: true }).scrollIntoViewIfNeeded();
+        const title = { es: 'Edición del cliente', en: 'Customer editing', fr: 'Modification du client' }[language];
+        await page.getByRole('heading', { level: 1, name: title, exact: true }).scrollIntoViewIfNeeded();
+        await expect(page).toHaveTitle('AUR · ' + title);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await page.screenshot({ path: `/artifacts/gallery/${info.project.name}-${id}.png`, fullPage: true });
     }

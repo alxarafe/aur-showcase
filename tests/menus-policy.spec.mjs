@@ -40,6 +40,8 @@ test('three typed menus retain hierarchical destinations, current selection, ove
     await expect(account.getByRole('button', { name: 'Salir (simulación no disponible)', exact: true })).toBeDisabled();
     await account.getByRole('button', { name: 'Perfil (simulación)', exact: true }).click();
     await expect(page.getByTestId('simulated-screen')).toContainText('Perfil (simulación)');
+    await expect(page).toHaveTitle('AUR · Perfil (simulación)');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Perfil (simulación)');
     await account.getByRole('button', { name: 'Perfil (simulación)', exact: true }).focus();
     await page.keyboard.press('Escape');
     await expect(more).toBeFocused(); await expect(more).toHaveAttribute('aria-expanded', 'false');

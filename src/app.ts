@@ -96,6 +96,17 @@ export class App {
     readonly business = inject(BusinessStore);
     readonly catalogIds = CATALOG_IDS;
     readonly catalog = signal<CatalogId>('customers');
+    readonly screenTitle = computed(() => {
+        switch (this.screen()) {
+            case 'catalog': return this.t(this.catalog());
+            case 'clientes': return this.t('editing');
+            case 'orders': return this.t('orders');
+            case 'diagnostico': return this.t('diagnostics');
+            case 'regional': return this.t('regional');
+            case 'profile-demo': return this.t('profileDemo');
+            default: return this.t('home');
+        }
+    });
     readonly indicators = computed(() => CATALOG_IDS.map(id => ({ id, total:String(this.business.data()[id].length), active:String(this.business.data()[id].filter(row=>row.active).length) })));
     readonly integerFormat = { kind:'integer' } as const;
     readonly adapterMode = signal<AdapterMode>('accept');
@@ -117,7 +128,7 @@ export class App {
         effect(() => {
             const document = this.root.nativeElement.ownerDocument;
             document.documentElement.lang = this.i18n.language();
-            document.title = `AUR · ${this.t('clients')}`;
+            document.title = `AUR · ${this.screenTitle()}`;
         });
         const unsubscribe = this.session.subscribe(() => this.tick.update((value) => value + 1));
         inject(DestroyRef).onDestroy(unsubscribe);
