@@ -190,5 +190,7 @@
   "definition.numeric.counterLimit": "{name} dépasse la limite de compteur prise en charge de 4096.",
   "validation.exactText": "{type} nécessite un texte exact.",
   "feedback.authoritativePending": "Vérification faisant autorité en attente.",
-  "grid.generatedRow": "Ligne {key}"
+  "grid.generatedRow": "Ligne {key}",
+  "form.fields": "Champs",
+  "form.additionalFields": "Champs supplémentaires"
 }

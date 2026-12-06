@@ -1,4 +1,4 @@
-import type { OptionalControlDefinition } from '@alxarafe/ui-runtime';
+import type { OptionalControlDefinition } from '@alxarafe/aur';
 
 // A single field/domain definition shared by every presentation, never a value store.
 export const ACTIVE_CONTROL: OptionalControlDefinition = Object.freeze({

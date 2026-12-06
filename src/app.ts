@@ -5,7 +5,7 @@ import {
     applyDocumentCollectionIntent, updateFormInteraction, formPathKey,
     type FormFieldContexts, type FormViewState, type FormFieldEdit, type DetailGridEdit,
     type DetailGridChange, type ValuePath, type ThemeNavigationItem,
-} from '@alxarafe/ui-runtime';
+} from '@alxarafe/aur';
 import { ShowcaseText } from './i18n/catalogs';
 import { regionalSamples } from './i18n/regional';
 import inventory from '../package-inventory.json';

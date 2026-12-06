@@ -5,7 +5,7 @@ import {
     ThemeNavigationOutlet,
     type ThemeShellComponent, type ThemeNavigationComponent, type ThemeNavigationItem,
     type ThemeNavigationSelection, type ThemeLinkActivationHandler,
-} from '@alxarafe/ui-runtime';
+} from '@alxarafe/aur';
 
 // Reuse the installed public navigation component: no duplicated link/action policy.
 @Component({

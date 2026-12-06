@@ -1,6 +1,6 @@
 # AUR Showcase — revisión visual
 
-Aplicación de ejemplo Angular 22 independiente, local y bajo Apache-2.0. Usa seis paquetes APF
+Aplicación de ejemplo Angular 22 independiente, local y bajo Apache-2.0. Usa siete paquetes APF
 instalados desde `.tgz`, nunca fuentes de AUR. No es una aplicación empresarial
 ni un nuevo motor de formularios. AUR no se modifica al ejecutar este proyecto.
 
@@ -25,7 +25,7 @@ checkout `aur-showcase`, prepara AUR como proyecto hermano:
 
 ```bash
 git clone https://github.com/alxarafe/angular-ui-runtime.git angular-ui-runtime
-git -C angular-ui-runtime checkout --detach 78155e8d1461c25ebd92ef0183ebdc07b93489d8
+git -C angular-ui-runtime checkout --detach 61c02f85b083c1bd4f13641a48d147957ef71639
 (cd angular-ui-runtime && ./bin/pack)
 cd aur-showcase
 ./bin/fetch-packages
@@ -33,21 +33,21 @@ cd aur-showcase
 ./bin/dev
 ```
 
-El commit exacto de AUR es `78155e8d1461c25ebd92ef0183ebdc07b93489d8`. Debe estar limpio:
+El commit exacto de AUR es `61c02f85b083c1bd4f13641a48d147957ef71639`. Debe estar limpio:
 los cinco paquetes de tema de AUR incorporan el commit, la huella del árbol y su
 estado en sus metadatos de conformidad. El showcase verifica esa procedencia y los hashes.
 No se necesita Node.js/npm en el host, fuentes de otras aplicaciones ni claves
 GitHub para clonar el repositorio público AUR. No uses main sin fijar, un ZIP sin
 metadatos Git ni un árbol con cambios pendientes.
 
-El showcase solo lee `../angular-ui-runtime/artifacts/`; nunca ejecuta builds ni
+El showcase solo lee `../angular-ui-runtime/artifacts/exports/current/`; nunca ejecuta builds ni
 modifica ese checkout. `AUR_ARTIFACTS_DIR=/ruta/a/archivos` permite otra ubicación.
 Los paquetes presentes y verificados en `vendor/` permiten trabajar sin AUR.
 
 Las versiones y SHA-256 importados están en `package-inventory.json`. El lockfile
 registra los archivos realmente instalados. Una discrepancia de hash detiene el
 flujo. Para actualizar deliberadamente la distribución, ejecuta
-`./bin/import-packages` con `AUR_RUNTIME_VERSION` y `AUR_THEME_VERSION`, revisa
+`./bin/import-packages` con `AUR_FACADE_VERSION`, `AUR_RUNTIME_VERSION` y `AUR_THEME_VERSION`, revisa
 inventario y lockfile, y repite `./bin/check`. No son paquetes 0.9.0 y esta tarea
 no cambia sus versiones ni los publica.
 
@@ -74,7 +74,7 @@ no cambia sus versiones ni los publica.
    permanecer. Confirma después: vuelve a la última base de la sesión.
 7. Abre **Diagnóstico de revisión** en la navegación AUR. Es un panel técnico
    separado del formulario final: muestra tema, dirty/clean, validación, guardado,
-   eventos, documento actual y los seis paquetes con sus hashes. Selecciona la
+   eventos, documento actual y los siete paquetes con sus hashes. Selecciona la
    respuesta simulada de rechazo, vuelve al formulario y guarda para revisar su
    feedback. No representa una respuesta de un servidor real.
 8. Recarga la página: vuelven los ejemplos iniciales. **No se ha persistido nada**.
@@ -89,7 +89,7 @@ las capturas de los seis temas en `artifacts/desktop-*.png` y
 `artifacts/mobile-*.png` y el informe `artifacts/browser-report/index.html`.
 Son evidencias candidatas: no equivalen a aprobación visual o accesibilidad total.
 
-`./bin/check` construye Angular e instala realmente los APF, comprueba los seis
+`./bin/check` construye Angular e instala realmente los APF, comprueba los siete
 hashes, la resolución de dependencias y la ausencia de imports privados/alias,
 y prueba en Chromium ambos tamaños: campos, pestañas, filas estables, validación,
 navegación a errores, simulación de guardado, descarte, seis temas y consola.
@@ -295,3 +295,15 @@ La [revisión final de aceptación](docs/i18n-acceptance.md) documenta la correc
 del título reactivo de la pestaña, las leyendas españolas y la ayuda regional,
 las pruebas de regresión y los límites de personalización de temas. El título
 y el atributo `lang` siguen el idioma seleccionado sin editar el documento.
+
+## Base instalada (AUR-SHOWCASE-BASE-002)
+
+La base actual es AUR `61c02f85b083c1bd4f13641a48d147957ef71639`. La aplicación y las pruebas Node consumen la fachada pública `@alxarafe/aur` (0.1.0-alpha.1); el runtime y los cinco temas oficiales conservan sus versiones. Se mantienen los puntos públicos de Default, Showcase Custom y el cambio de tema en caliente. Los apartados de entregas anteriores documentan bases históricas.
+
+Los siete archivos siguen excluidos de Git por la política de publicación existente. El inventario versiona nombres, SHA-256, procedencia y evidencia de distribución de AUR; el lockfile fija los SRI. AUR exporta ahora en `artifacts/exports/current/`. La importación contrasta la evidencia de los siete paquetes, incluida la fachada, con la procedencia de los temas.
+
+Este repositorio no tiene workflows CI versionados. Los digests Docker de Node y Playwright y la versión de las pruebas de navegador coinciden con la herramienta fijada de AUR. No se añaden funciones empresariales ni se cambian contratos públicos. La verificación cubre la herramienta Angular 22 existente y Chromium en escritorio/móvil.
+
+Adaptaciones de compatibilidad: el catálogo francés incorpora las dos nuevas etiquetas públicas de formulario (185 claves AUR). El control BOOLEAN segmentado local dirige la entrada inicial al radio seleccionado y conserva la navegación nativa posterior con flechas; conserva así el foco al cambiar de tema con la composición instalada, sin cambiar valores del documento.
+
+Verificación (2026-12-06, solo Docker): generación limpia con `bin/pack` de AUR fijado, importación de siete paquetes con peers estrictos, restauración con vendor vacío, instalación APF y comprobaciones de procedencia/exports/resolución única, 11 pruebas Node, compilación de producción y las 34 pruebas Chromium de escritorio/móvil superadas. También pasan `bin/audit` y `git diff --check`. La primera aceptación detectó las etiquetas francesas pendientes y la regresión de foco del radio seleccionado; se corrigieron y pasaron la prueba afectada y toda la batería de navegador sobre la compilación final. Evidencias en `artifacts/`, excluido de Git. Persiste el aviso de Node sobre módulos TypeScript sin tipo declarado, sin fallo. No se certifican otros navegadores, otras versiones Angular, accesibilidad completa ni aprobación del diseño visual.

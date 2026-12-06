@@ -1,4 +1,4 @@
-import type { DocumentBindingOptions, FormDefinition, ValuePath } from '@alxarafe/ui-runtime';
+import type { DocumentBindingOptions, FormDefinition, ValuePath } from '@alxarafe/aur';
 import { ACTIVE_CONTROL } from '../themes/active-domain';
 export const path = (name: string): ValuePath => [{ kind: 'property', name }];
 // Field catalogue and presentation only. Values, layout and validation are separate.

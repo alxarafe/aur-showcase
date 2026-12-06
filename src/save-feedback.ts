@@ -1,4 +1,4 @@
-import type { FeedbackSummary } from '@alxarafe/ui-runtime';
+import type { FeedbackSummary } from '@alxarafe/aur';
 
 /** Called after rendering an explicit failed submission, never on an ordinary edit. */
 export async function focusSubmissionErrors(

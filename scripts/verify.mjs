@@ -7,8 +7,8 @@ const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const inventory = json('package-inventory.json');
 const manifest = json('package.json');
 const lock = json('package-lock.json');
-assert.equal(inventory.packages.length, 6);
-assert.equal(new Set(inventory.packages.map((pkg) => pkg.name)).size, 6);
+assert.equal(inventory.packages.length, 7);
+assert.equal(new Set(inventory.packages.map((pkg) => pkg.name)).size, 7);
 assert.equal(manifest.private, true);
 assert.equal(json('tsconfig.json').compilerOptions.paths, undefined, 'No source aliases');
 const require = createRequire(import.meta.url);
@@ -36,6 +36,13 @@ for (const pkg of inventory.packages) {
         assert.equal(local.resolve('@alxarafe/ui-runtime'), require.resolve('@alxarafe/ui-runtime'));
         assert(local.resolve(pkg.name + '/theme.css').startsWith(path + '/'));
     }
+    if (pkg.name === '@alxarafe/aur') {
+        for (const name of ['@alxarafe/ui-runtime', '@alxarafe/ui-theme-default']) {
+            assert.equal(installed.dependencies[name], inventory.packages.find((entry) => entry.name === name).version);
+            assert.equal(local.resolve(name), require.resolve(name));
+        }
+        assert(local.resolve(pkg.name + '/theme.css').startsWith(path + '/'));
+    }
     for (const condition of ['types', 'default']) assert(installed.exports['.'][condition].startsWith('./'));
     evidence.push({ ...pkg, installedPath: path, publicEntry: installed.exports['.'] });
 }
@@ -55,4 +62,4 @@ scan('src');
 const angular = json('node_modules/@angular/core/package.json').version;
 assert(angular.startsWith('22.'));
 writeFileSync('/artifacts/installed-packages.json', JSON.stringify({ aurSource: inventory.aurSource, angular, packages: evidence, privateSourceImports: false }, null, 2) + '\n');
-console.log(`APF INSTALL PASS: six real archives, SHA-256, public exports, one Angular ${angular}, no source imports or aliases.`);
+console.log(`APF INSTALL PASS: seven real archives, SHA-256, public exports, one Angular ${angular}, no source imports or aliases.`);

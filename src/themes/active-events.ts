@@ -1,4 +1,4 @@
-import type { FieldRendererContext } from '@alxarafe/ui-runtime';
+import type { FieldRendererContext } from '@alxarafe/aur';
 
 export const activeBlocked = (context: FieldRendererContext): boolean =>
     !!context.disabled || !!context.readOnly || !!context.selector?.busy;

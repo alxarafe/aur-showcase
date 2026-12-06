@@ -28,13 +28,13 @@ See [README_es.md](README_es.md) for a Spanish walkthrough and visual checklist.
 
 ## APF installation and provenance
 
-`package-inventory.json` pins the six imported versions, original archive names,
+`package-inventory.json` pins the seven imported versions, original archive names,
 SHA-256 digests and peers. The package lock pins their npm integrity values.
 No AUR source file is imported, aliased or linked. Tarballs are local dependencies
 under ignored `vendor/`; archive bytes are not committed or redistributed here.
 
 `./bin/fetch-packages` restores missing **exact, pinned** tarballs from
-`../angular-ui-runtime/artifacts/` and verifies SHA-256 before use. Already present
+`../angular-ui-runtime/artifacts/exports/current/` and verifies SHA-256 before use. Already present
 matching vendor files work even when the AUR checkout is unavailable.
 
 A clean clone contains no `vendor/` archives. Clone AUR alongside the showcase,
@@ -44,7 +44,7 @@ pinned Docker tooling:
 ```bash
 # Run from the directory containing the aur-showcase checkout.
 git clone https://github.com/alxarafe/angular-ui-runtime.git angular-ui-runtime
-git -C angular-ui-runtime checkout --detach 78155e8d1461c25ebd92ef0183ebdc07b93489d8
+git -C angular-ui-runtime checkout --detach 61c02f85b083c1bd4f13641a48d147957ef71639
 (cd angular-ui-runtime && ./bin/pack)
 cd aur-showcase
 ./bin/fetch-packages
@@ -52,7 +52,7 @@ cd aur-showcase
 ./bin/dev
 ```
 
-AUR source: [`78155e8d1461c25ebd92ef0183ebdc07b93489d8`](https://github.com/alxarafe/angular-ui-runtime/commit/78155e8d1461c25ebd92ef0183ebdc07b93489d8).
+AUR source: [`61c02f85b083c1bd4f13641a48d147957ef71639`](https://github.com/alxarafe/angular-ui-runtime/commit/61c02f85b083c1bd4f13641a48d147957ef71639).
 Use a clean detached checkout, not a floating main branch, a source ZIP without
 Git metadata, or uncommitted changes. Theme conformance records include the
 commit, tree fingerprint and clean status, which this consumer verifies. No host
@@ -68,7 +68,7 @@ archive or deliberately re-import and review the new inventory and lockfile.
 To deliberately replace the imported distribution:
 
 ```bash
-AUR_RUNTIME_VERSION=0.3.0-alpha.3 AUR_THEME_VERSION=0.1.0-alpha.3 ./bin/import-packages
+AUR_FACADE_VERSION=0.1.0-alpha.1 AUR_RUNTIME_VERSION=0.3.0-alpha.3 AUR_THEME_VERSION=0.1.0-alpha.3 ./bin/import-packages
 ./bin/check
 ```
 
@@ -80,7 +80,7 @@ publish a package. Angular dependencies are pinned to 22.2.5; compiler/build too
 to the corresponding existing 22.2.x toolchain. Other Angular versions are untested.
 
 `./bin/check` installs from the committed lock in an isolated container, checks all
-six installed package versions, hashes, APF exports and single Angular/runtime
+seven installed package versions, hashes, APF exports and single Angular/runtime
 resolution, rejects private source imports/TypeScript aliases, builds production,
 and runs Chromium desktop/mobile tests. Outputs:
 
@@ -349,3 +349,15 @@ The [final acceptance review](docs/i18n-acceptance.md) records the correction of
 the reactive browser title, Spanish captions and regional help, regression
 evidence and remaining theme customization limits. The document title and `lang`
 attribute follow the selected language without editing the document.
+
+## Installed distribution baseline (AUR-SHOWCASE-BASE-002)
+
+The current baseline is AUR `61c02f85b083c1bd4f13641a48d147957ef71639`. Application and Node test imports use the public `@alxarafe/aur` facade (0.1.0-alpha.1); the runtime and five official theme packages retain their versions. Default CSS and its public theme exports remain valid public entry points. Showcase Custom and hot theme selection are preserved. Earlier delivery sections above describe historical baselines.
+
+The seven archives remain ignored, as required by the existing publication policy. All filenames, SHA-256 values, source fingerprints and upstream distribution evidence are versioned in `package-inventory.json`; npm SRI values are pinned in the lockfile. AUR now exports packages to `artifacts/exports/current/`. Import checks the upstream seven-package evidence, including the facade, against the theme source records.
+
+No CI workflows are versioned in this repository. Docker Node and Playwright image digests and the browser dependency version remain aligned with the pinned AUR toolchain. This update adds no business functionality or public contract changes. Validation is limited to the existing Angular 22 toolchain and Chromium desktop/mobile suite.
+
+Compatibility adaptations: the consumer French catalog includes the two new public form labels (185 AUR keys total). The local segmented BOOLEAN control redirects initial entry to the selected radio, leaving subsequent arrow navigation native; this preserves hot-switch focus under the installed editor composition without changing document values.
+
+Validation (2026-12-06, Docker only): clean pinned upstream `bin/pack`, explicit seven-package import with strict peers, restoration into an empty vendor directory, installed APF/source/export/single-resolution checks, 11 Node tests, production build and all 34 Chromium desktop/mobile tests passed. `bin/audit` and `git diff --check` passed. The first acceptance exposed the missing French labels and selected-radio focus regression; both were corrected and the affected test plus the complete browser suite passed on the final build. Evidence remains under ignored `artifacts/` (installed-packages, browser-results, browser-report and publication-audit). Node emits the existing typeless-module warning in stripped TypeScript tests; it does not fail validation. No cross-browser, other Angular version, full accessibility or visual design approval is claimed.

@@ -1,4 +1,4 @@
-import type { AurValueFormat } from '@alxarafe/ui-runtime';
+import type { AurValueFormat } from '@alxarafe/aur';
 // Exact canonical strings, never converted through Number or parsed from presentation.
 export const regionalSamples: readonly { id: string; value: string; format: AurValueFormat }[] = [
     { id: 'INTEGER', value: '18446744073709551615', format: { kind: 'integer' } },

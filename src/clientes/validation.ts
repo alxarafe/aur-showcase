@@ -1,4 +1,4 @@
-import type { ObjectValidationPlan, ValidationFieldDefinition } from '@alxarafe/ui-runtime';
+import type { ObjectValidationPlan, ValidationFieldDefinition } from '@alxarafe/aur';
 const requiredText = (maximumLength: number): ValidationFieldDefinition => ({
     type: 'STRING', required: true, nullable: false, constraints: { minimumLength: 1, maximumLength },
 });

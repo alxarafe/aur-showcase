@@ -1,4 +1,4 @@
-import type { DocumentSubmission, DocumentSaveOutcome } from '@alxarafe/ui-runtime';
+import type { DocumentSubmission, DocumentSaveOutcome } from '@alxarafe/aur';
 import { path } from './fields';
 export type AdapterMode = 'accept' | 'reject';
 // Deliberately no HTTP, storage or persistence. A reload always restores example values.

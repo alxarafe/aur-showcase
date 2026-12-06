@@ -1,4 +1,4 @@
-import type { DocumentObject, EditorFeedback } from '@alxarafe/ui-runtime';
+import type { DocumentObject, EditorFeedback } from '@alxarafe/aur';
 
 // Showcase-specific syntax constraints, not new runtime types or a validation engine.
 // AUR remains responsible for required/null/type/length validation and document state.

@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
-const ids = ['runtime', 'theme-default', 'theme-alternative', 'theme-cyberpunk', 'theme-vintage', 'theme-high-contrast'];
+const ids = ['aur', 'runtime', 'theme-default', 'theme-alternative', 'theme-cyberpunk', 'theme-vintage', 'theme-high-contrast'];
 const sha = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
 const metadata = (path) => JSON.parse(execFileSync('tar', ['-xOzf', path, 'package/package.json'], { encoding: 'utf8' }));
 const upstreamSource = (packages, directory) => {
     const runtime = packages.find((pkg) => pkg.name === '@alxarafe/ui-runtime');
     let source;
-    for (const pkg of packages.filter((pkg) => pkg.name !== runtime.name)) {
+    for (const pkg of packages.filter((pkg) => pkg.name.startsWith('@alxarafe/ui-theme-'))) {
         const evidence = JSON.parse(execFileSync('tar', ['-xOzf', `${directory}/${pkg.archive}`, 'package/conformance.json'], { encoding: 'utf8' }));
         assert.equal(evidence.sourceStatus, '', 'Build AUR from a clean pinned checkout');
         assert.match(evidence.sourceCommit, /^[a-f0-9]{40}$/);
@@ -16,7 +16,7 @@ const upstreamSource = (packages, directory) => {
         assert.equal(evidence.runtime.archiveSha256, runtime.sha256);
         const current = { repository: 'https://github.com/alxarafe/angular-ui-runtime.git',
             commit: evidence.sourceCommit, sourceTreeSha256: evidence.sourceTreeSha256 };
-        if (source) assert.deepEqual(current, source, 'All six APF packages must share their source build');
+        if (source) assert.deepEqual(current, source, 'All seven APF packages must share their source build');
         source = current;
     }
     return source;
@@ -37,24 +37,36 @@ if (mode === 'fetch') {
         assert.equal(sha(local), pkg.sha256, `SHA-256 mismatch: ${local}`);
     }
     assert.deepEqual(upstreamSource(inventory.packages, 'vendor'), inventory.aurSource);
-    console.log('Six pinned APF files and clean upstream source verified.');
+    assert.equal(inventory.distribution.sourceCommit, inventory.aurSource.commit);
+    assert.equal(inventory.distribution.sourceStatus, '');
+    assert.equal(inventory.distribution.sourceTreeSha256, inventory.aurSource.sourceTreeSha256);
+    for (const pkg of inventory.packages) assert.equal(inventory.distribution.packages.find((entry) => entry.name === pkg.name)?.sha256, pkg.sha256);
+    console.log('Seven pinned APF files and clean upstream source verified.');
 } else if (mode === 'import') {
     // Explicit versions prevent stale archives in artifacts/ from being selected by timestamp.
     const packages = ids.map((id) => {
-        const version = id === 'runtime' ? process.env.AUR_RUNTIME_VERSION : process.env.AUR_THEME_VERSION;
+        const version = id === 'aur' ? process.env.AUR_FACADE_VERSION : id === 'runtime' ? process.env.AUR_RUNTIME_VERSION : process.env.AUR_THEME_VERSION;
         assert.match(version, /^[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?$/);
-        const name = `@alxarafe/ui-${id}`;
-        const archive = `alxarafe-ui-${id}-${version}.tgz`;
+        const name = id === 'aur' ? '@alxarafe/aur' : `@alxarafe/ui-${id}`;
+        const archive = `${name.slice(1).replace('/', '-')}-${version}.tgz`;
         const source = `/archives/${archive}`;
-        if (!existsSync(source)) throw new Error(`Missing ${archive}. Generate the six archives with ../angular-ui-runtime/bin/pack. No AUR source file is modified by this consumer.`);
+        if (!existsSync(source)) throw new Error(`Missing ${archive}. Generate the seven archives with ../angular-ui-runtime/bin/pack. No AUR source file is modified by this consumer.`);
         const pkg = metadata(source);
         assert.equal(pkg.name, name); assert.equal(pkg.version, version); assert.equal(pkg.private, true);
         assert(pkg.exports['.'].types && pkg.exports['.'].default, 'APF public entry required');
-        if (id !== 'runtime') assert.equal(pkg.peerDependencies['@alxarafe/ui-runtime'], process.env.AUR_RUNTIME_VERSION);
+        if (id.startsWith('theme-')) assert.equal(pkg.peerDependencies['@alxarafe/ui-runtime'], process.env.AUR_RUNTIME_VERSION);
         copyFileSync(source, `vendor/${archive}`);
         return { name, version, archive, sha256: sha(source), angularPeer: pkg.peerDependencies['@angular/core'], runtimePeer: pkg.peerDependencies['@alxarafe/ui-runtime'] ?? null };
     });
     const aurSource = upstreamSource(packages, '/archives');
+    const distribution = JSON.parse(readFileSync('/archives/distribution-packages.json'));
+    assert.equal(distribution.sourceCommit, aurSource.commit);
+    assert.equal(distribution.sourceStatus, '');
+    assert.equal(distribution.sourceTreeSha256, aurSource.sourceTreeSha256);
+    for (const pkg of packages) {
+        const built = distribution.packages.find((entry) => entry.name === pkg.name);
+        assert.equal(built?.sha256, pkg.sha256);
+    }
     const manifest = JSON.parse(readFileSync('package.json'));
     for (const pkg of packages) manifest.dependencies[pkg.name] = `file:vendor/${pkg.archive}`;
     const backups = ['package.json', 'package-lock.json', 'package-inventory.json'].map((path) =>
@@ -62,19 +74,19 @@ if (mode === 'fetch') {
     try {
         writeFileSync('package.json', JSON.stringify(manifest, null, 2) + '\n');
         // npm may reuse integrity for unchanged file: paths and versions. Refresh only
-        // the six APF lock entries so an explicit same-version re-import hashes new bytes.
+        // the seven APF lock entries so an explicit same-version re-import hashes new bytes.
         if (existsSync('package-lock.json')) {
             const lock = JSON.parse(readFileSync('package-lock.json'));
             for (const pkg of packages) delete lock.packages[`node_modules/${pkg.name}`];
             writeFileSync('package-lock.json', JSON.stringify(lock, null, 2) + '\n');
         }
         execFileSync('npm', ['install', '--package-lock-only', '--strict-peer-deps', '--no-audit', '--no-fund'], { stdio: 'inherit' });
-        writeFileSync('package-inventory.json', JSON.stringify({ aurSource, packages }, null, 2) + '\n');
+        writeFileSync('package-inventory.json', JSON.stringify({ aurSource, distribution, packages }, null, 2) + '\n');
     } catch (error) {
         for (const [path, bytes] of backups) {
             if (bytes === undefined) rmSync(path, { force: true }); else writeFileSync(path, bytes);
         }
         throw error;
     }
-    console.log('Imported six APF archives; versions and SHA-256 recorded in package-inventory.json.');
+    console.log('Imported seven APF archives; versions and SHA-256 recorded in package-inventory.json.');
 } else throw new Error('Expected import or fetch');

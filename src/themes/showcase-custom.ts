@@ -3,7 +3,7 @@ import {
     ThemeArtifact,
     type FormPresentationContext,
     type ThemeDefinition,
-} from '@alxarafe/ui-runtime';
+} from '@alxarafe/aur';
 
 @Component({
     selector: 'aur-showcase-custom-panel',
