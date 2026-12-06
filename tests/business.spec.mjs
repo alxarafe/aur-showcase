@@ -27,6 +27,10 @@ test('seed indicators, five-row pages and independent additive selections surviv
     await expect(grid(page).locator('tbody tr')).toHaveCount(1);
     await include(page,'CLI-006');
     await expect(page.getByTestId('selected-records')).toContainText('CLI-001, CLI-006');
+    await grid(page).getByRole('button',{name:'Aplicar consulta',exact:true}).click();
+    await expect(grid(page).locator('[data-row-key]')).toHaveCount(1);
+    await expect(row(page,'CLI-006').getByRole('checkbox')).toBeChecked();
+    await expect(page.getByTestId('selected-records')).toContainText('CLI-001, CLI-006');
     await catalog(page,'Proveedores');await expect(grid(page).locator('tbody tr')).toHaveCount(4);
     await expect(page.getByTestId('selected-records')).not.toContainText('CLI-001');
     await include(page,'PRO-001');

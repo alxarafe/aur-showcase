@@ -26,7 +26,12 @@ test('sales list uses controlled queries, stable order, five-row paging and addi
     await row(page,'PED-001').getByRole('checkbox').click();await expect(row(page,'PED-001').getByRole('checkbox')).toBeChecked();
     await list(page).getByRole('button',{name:'Página siguiente',exact:true}).click();await expect(list(page).locator('tbody tr')).toHaveCount(1);
     await row(page,'PED-006').getByRole('checkbox').click();await expect(page.getByTestId('orders-selected')).toContainText('PED-001, PED-006');
+    await list(page).getByRole('button',{name:'Aplicar consulta',exact:true}).click();
+    await expect(list(page).locator('[data-row-key]')).toHaveCount(1);
+    await expect(row(page,'PED-006').getByRole('checkbox')).toBeChecked();
+    await expect(page.getByTestId('orders-selected')).toContainText('PED-001, PED-006');
     await list(page).getByRole('combobox',{name:'Ordenación',exact:true}).selectOption({label:'Número descendente'});
+    await expect(list(page).locator('[data-row-key]')).toHaveCount(5);
     await expect(list(page).locator('[data-row-key]').first()).toHaveAttribute('data-row-key','PED-006');
     await list(page).getByRole('combobox',{name:'Estado',exact:true}).selectOption({label:'Confirmado'});
     await expect(list(page).locator('tbody tr')).toHaveCount(1);await expect(row(page,'PED-005')).toBeVisible();

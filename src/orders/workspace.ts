@@ -6,6 +6,7 @@ import { DocumentSession, createDocumentState, FormComposition, FormSlot, Feedba
     type ListSelectionRangeChange, type ValuePath, type EditorFeedback, type DocumentSaveOutcome } from '@alxarafe/aur';
 import { BusinessStore } from '../business/store';
 import { consultation, relation } from '../business/consultation';
+import { applyListQuery, requestedPageOffset, selectListKey, selectListRange } from '../business/list-state';
 import { ShowcaseText } from '../i18n/catalogs';
 import { focusSubmissionErrors } from '../save-feedback';
 import { ORDER_DEFINITION, HEADER_FIELDS, LINE_FIELDS, orderLayout, orderPlan } from './definition';
@@ -143,13 +144,18 @@ export class OrderWorkspace {
         {id:'status',label:this.t('recordStatus'),value:this.queryState().status,choices:['all','draft','confirmed','cancelled'].map(value=>({value,label:this.t(value==='all'?'allRecords':'orderStatus_'+value)}))},
         {id:'sort',label:this.t('sortRecords'),value:this.queryState().sort,choices:['number','number-desc','date'].map(value=>({value,label:this.t('orderSort_'+value)}))}],applyLabel:this.t('applyQuery')}));
     query(changes:readonly ListQueryChange[]):void {
-        const q={...this.queryState(),offset:0};
-        for(const change of changes){const input=this.listQuery().inputs.find(input=>input.id===change.id);if(!input||(input.choices&&!input.choices.some(item=>item.value===change.value)))continue;(q as unknown as Record<string,string|number>)[change.id]=change.value;}
-        this.queryState.set(q);
+        this.queryState.update(current=>applyListQuery(current,this.listQuery().inputs,changes));
     }
-    pageChange(intent:ListPageChange):void{const page=this.page();if(intent.direction==='next'?page.next:page.previous)this.queryState.update(q=>({...q,offset:page.offset+(intent.direction==='next'?5:-5)}));}
-    selection(intent:ListSelectionChange):void {if(this.page().rows.some(row=>row.id===intent.key))this.selected.update(keys=>intent.selected?[...new Set([...keys,intent.key])]:keys.filter(key=>key!==intent.key));}
-    range(intent:ListSelectionRangeChange):void {const visible=new Set(this.page().rows.map(row=>row.id));this.selected.update(keys=>[...new Set([...keys,...intent.keys.filter(key=>visible.has(key))])]);}
+    pageChange(intent:ListPageChange):void {
+        const offset=requestedPageOffset(this.page(),intent);
+        if(offset!==undefined)this.queryState.update(q=>({...q,offset}));
+    }
+    selection(intent:ListSelectionChange):void {
+        this.selected.update(keys=>selectListKey(keys,this.page().rows,intent));
+    }
+    range(intent:ListSelectionRangeChange):void {
+        this.selected.update(keys=>selectListRange(keys,this.page().rows,intent));
+    }
     readonly list=computed<ListGridContext>(()=>({id:'orders',label:this.t('orders'),selectable:true,columns:[{id:'number',field:'number',label:this.t('order_number')},{id:'customer',field:'customer',label:this.t('order_customer_id')},{id:'date',field:'date',label:this.t('order_date'),valueFormat:{kind:'date'}},{id:'status',field:'status',label:this.t('order_status')},{id:'total',field:'total',label:this.t('orderTotal'),valueFormat:this.money}],rows:this.page().rows.map(order=>({key:order.id,label:order.id,values:{number:order.number,customer:this.customer(order.customer_id),date:order.date,status:this.t('orderStatus_'+order.status),total:orderTotal(orderDocument(order))}}))}));
     open(id:string):void {if(this.store.orders().some(order=>order.id===id))this.route.set({kind:'order',id});}
     consult(kind:'delivery'|'invoice',id:string):void {if((kind==='delivery'?this.store.deliveries:this.store.invoices).some(row=>row.id===id))this.route.set({kind,id});}

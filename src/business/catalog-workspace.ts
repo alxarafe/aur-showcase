@@ -4,6 +4,7 @@ import { ShowcaseText } from '../i18n/catalogs';
 import { BusinessStore } from './store';
 import { consultation } from './consultation';
 import { EMPTY_QUERY, catalogPage, related, type CatalogId, type CatalogQuery, type Article, type Customer } from './catalogs';
+import { applyListQuery, requestedPageOffset, selectListKey, selectListRange } from './list-state';
 interface View { readonly query: CatalogQuery; readonly selected: readonly string[]; readonly detail?: string; }
 @Component({
     selector:'showcase-catalog', imports:[ListGrid, FormComposition, FormSlot],
@@ -89,27 +90,23 @@ export class CatalogWorkspace {
     update(patch: Partial<View>, id=this.catalog()): void { this.views.update(views=>({...views,[id]:{...views[id],...patch}})); }
     queryChange(change: ListQueryChange): void { this.apply([change]); }
     apply(changes: readonly ListQueryChange[]): void {
-        const inputs = this.query().inputs;
-        const query = { ...this.view().query,offset:0 };
-        for(const change of changes) {
-            const control = inputs.find(input=>input.id===change.id);
-            if(!control || (control.choices && !control.choices.some(choice=>choice.value===change.value))) continue;
-            (query as unknown as Record<string,string|number>)[change.id]=change.value;
-        }
-        this.update({query});
+        const current=this.view().query;
+        const query=applyListQuery(current,this.query().inputs,changes);
+        if(query!==current)this.update({query});
     }
     pageChange(change: ListPageChange): void {
-        const page=this.page();
-        if(change.pageSize!==page.pageSize || (change.direction==='next'?!page.next:!page.previous)) return;
-        this.update({query:{...this.view().query,offset:change.direction==='next'?page.offset+page.pageSize:page.offset-page.pageSize}});
+        const offset=requestedPageOffset(this.page(),change);
+        if(offset!==undefined)this.update({query:{...this.view().query,offset}});
     }
     select(change: ListSelectionChange): void {
-        if(!this.page().rows.some(row=>row.id===change.key)) return;
-        this.update({selected:change.selected?[...new Set([...this.view().selected,change.key])]:this.view().selected.filter(key=>key!==change.key)});
+        const current=this.view().selected;
+        const selected=selectListKey(current,this.page().rows,change);
+        if(selected!==current)this.update({selected});
     }
     range(change: ListSelectionRangeChange): void {
-        const visible=new Set(this.page().rows.map(row=>row.id));
-        this.update({selected:[...new Set([...this.view().selected,...change.keys.filter(key=>visible.has(key))])]});
+        const current=this.view().selected;
+        const selected=selectListRange(current,this.page().rows,change);
+        if(selected!==current)this.update({selected});
     }
     open(id:string): void {
         if(!this.store.data()[this.catalog()].some(row=>row.id===id)) return;
