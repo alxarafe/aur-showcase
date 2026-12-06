@@ -422,7 +422,7 @@ This delivery supersedes APP-001A's “no orders” and “only CLI-001 editable
 
 There are exactly two fixed editable lifetimes: the original CLI-001 `DocumentSession` and PED-001's session in `OrderWorkspace`. Reopening PED-001 reuses that session and the same retained `FormComposition`. Header fields are number, customer identity, date, status and notes. The form's public collection binding renders `DetailGrid` for article identity, quantity, unit price, discount percentage and a read-only calculated amount. Customer/article choices come from `BusinessStore` and include identity plus description; the document stores the identities. Changing an article does not overwrite a negotiated unit price. New rows receive monotonically allocated local keys; AUR's add/remove/move intentions preserve the identities of surviving rows. No general document manager is introduced.
 
-`src/orders/decimal.ts` uses signed `BigInt` coefficients and bounded integer scale counters. Business magnitudes never pass through JavaScript `Number`. Quantity must be positive (minimum 0.0001), price nonnegative and discount between 0 and 100; numeric inputs allow four fractional places and validation precision 38. Each line computes `quantity × price × (100 − discount) / 100`, then rounds half up to two currency decimals. The total sums those rounded line amounts exactly. For example `2 × 10.1250 × 90% = 18.23`; two separately rounded 0.0050 lines total 0.02. Values larger than Number's safe range remain exact. Syntactically valid raw decimal drafts can be previewed without replacing their lossless document inputs; incomplete/invalid arithmetic or an empty collection displays an unavailable total, never a guessed zero. Amounts and total are derived projections, not editable/stored document fields. Public AUR formatting presents currency/date values regionally while exact canonical totals are also visible.
+`src/orders/decimal.ts` uses signed `BigInt` coefficients and bounded integer scale counters. Business magnitudes never pass through JavaScript `Number`. Quantity must be positive (minimum 0.0001), price nonnegative and discount between 0 and 100; the public `validateField` contract admits decimal inputs with normalized mathematical scale at most four and precision at most 38 (without exponent notation). Calculation and validation share `ORDER_DECIMAL_RULES`; trailing fractional zeros do not consume mathematical scale, and the original document spelling is retained. Each line computes `quantity × price × (100 − discount) / 100`, then rounds half up to two currency decimals. The total sums those rounded line amounts exactly. For example `2 × 10.1250 × 90% = 18.23`; two separately rounded 0.0050 lines total 0.02. Values larger than Number's safe range remain exact. Syntactically valid raw decimal drafts can be previewed without replacing their lossless document inputs; incomplete/invalid arithmetic or an empty collection displays an unavailable total, never a guessed zero. Amounts and total are derived projections, not editable/stored document fields. Public AUR formatting presents currency/date values regionally while exact canonical totals are also visible.
 
 AUR's declarative plan validates the header and each line, including membership of customer/article identities. A showcase preflight requires at least one line. `FeedbackSummary` is ordered by the form's header/row/column layout and uses public reveal APIs to expand and focus errors across tabs. Ordinary edits do not invoke error navigation. Save/structural/edit actions are guarded while the session is locked; the response mode is captured at submission. Simulated rejection adds semantic feedback to the number field and retains the draft. Only an applied accepted response updates the stable PED-001 record in `BusinessStore.orders`; an edited number may therefore move the record to another sorted page. Explicit discard uses `requestDiscard` and a confirmation, resetting to the last accepted baseline only when allowed. Reloading restores all seeds.
 
@@ -436,6 +436,52 @@ PED-001 has two delivery notes and two invoices. ALB-001 references both PED-001
 
 Implementation: `src/orders/model.ts` (documents/relations), `definition.ts` (public form/schema), `decimal.ts` (exact arithmetic), `workspace.ts/html` (fixed editor, list and consultation). The existing browser tests now scope CLI-001 and master-data grids explicitly because an independently retained order form/list also exists. Business and Sales menu branches are identified separately. These selector changes preserve the earlier functional assertions. No AUR/ARP source, public contract, dependency, version, lockfile, distribution or Docker/CI pin changes are required.
 
-Verification (2026-12-06, Docker only): focused development checks preceded one complete final `./bin/check`. APF restoration/installation/public exports, all 24 Node tests and the production build passed. That complete run passed 56/58 browser cases; both failures were the relation test capturing its baseline before the DOM reflected a completed line reorder. Only the test synchronization changed afterward: it now awaits the expected reordered keys before capturing the baseline. Its desktop/mobile rerun passed 2/2 on the unchanged application build, covering all 58 cases without repeating the complete command. Original evidence remains in `artifacts/browser-results.json`; corrected relation-case evidence is in `artifacts/app-001b-relations-results.json`. This is not claimed as a single green 58-test complete run. The existing Node typeless-module warning remains non-fatal. Screenshots of the order line editor were inspected, including the mobile horizontal scroll. Other browsers/Angular versions, full accessibility certification and production accounting/fiscal correctness are outside this simulated delivery.
+Initial APP-001B verification (2026-12-06, Docker only, before architectural corrections): focused development checks preceded a complete `./bin/check`. APF restoration/installation/public exports, all 24 Node tests and the production build passed. That complete run passed 56/58 browser cases; both failures were the relation test capturing its baseline before the DOM reflected a completed line reorder. Only the test synchronization changed afterward: it now awaits the expected reordered keys before capturing the baseline. Its desktop/mobile rerun passed 2/2 on the unchanged application build, covering all 58 cases without repeating the complete command. At that stage the full and focused reports were written to `artifacts/browser-results.json` and `artifacts/app-001b-relations-results.json`. This initial result was not a single green 58-test complete run; later executions may replace generated reports. The existing Node typeless-module warning remains non-fatal. Screenshots of the order line editor were inspected, including the mobile horizontal scroll. Other browsers/Angular versions, full accessibility certification and production accounting/fiscal correctness are outside this simulated delivery.
 
-The single final `./bin/audit` passed for all 101 versioned files; `git diff --check` passed. All required source, test and documentation files are versioned; generated evidence and private APF archives remain ignored.
+At the initial delivery, `./bin/audit` passed for all 101 versioned files; `git diff --check` passed. All required source, test and documentation files are versioned; generated evidence and private APF archives remain ignored.
+
+## APP-001B architectural acceptance (AUR-AUDIT-ARCH-001)
+
+The eight local corrective commits from `8aa86f6` through `aff1161` complete the
+consumer-side review. The original delivery evidence above is historical. The
+installed AUR source remains `61c02f85b083c1bd4f13641a48d147957ef71639`; package
+versions, inventory, lockfiles, Docker pins and public runtime contracts are unchanged.
+
+- Decimal calculation and public validation share one admission rule. Read-only
+  consultations use `FormComposition`; related records use public list projections,
+  and save/discard use declarative form actions without replacing session guards.
+- Consumer CSS is scoped and public design tokens replace private selectors where
+  supported. Remaining grid, menu, form and invalid-state styling exceptions are
+  explicitly temporary; the runtime needs replaceable internal presentations.
+- Immediate list queries reset the page only on an effective change. Reapplying
+  the current query preserves paging and selection. See [query policy](docs/list-query-policy.md).
+- Catalog templates and component styles are separated; the main heading and
+  browser title follow the active screen and language. Functional browser tests
+  use accessible controls and stable identities where possible. See
+  [test boundaries](docs/browser-test-boundaries.md) for remaining DOM assumptions.
+
+Acceptance evidence (2026-12-06, reviewed application commit `aff1161`): the
+reported complete Docker browser run passed **58/58** cases (desktop/mobile
+Chromium, 2.3 minutes). The sequential `bin/check` command reaches Playwright
+only after package checks, Node tests and production compilation succeed. The
+unit suite contains 29 expected cases (20 APP-001A, five order cases and four
+list-state cases); its exact final TAP count was not separately supplied.
+`git diff --check` and the publication audit passed; the latter reported 111
+tracked files, 16 curated gallery images, dependency isolation, Apache-2.0 metadata
+and no detected credential/private-path patterns. The review of the accumulated
+diff from `b08ede7` to `aff1161` found no blocking consumer change.
+
+The manual review of the supplied 34 generated desktop/mobile PNGs covered the
+six themes, home, catalogs, order lines, regional examples and feedback. No visual
+blocker for the simulated demonstrator was identified. Native-looking actions,
+wrapped row-selection labels, horizontal grid scrolling, mobile navigation height,
+nested borders, repeated headings and visible exact-value diagnostics remain
+follow-up presentation work. The curated gallery is not replaced by this review.
+The captures are not a pixel-comparison baseline, a WCAG certification, or proof
+of commercial ERP readiness. Generated evidence remains outside Git.
+
+The next architecture work belongs to AUR (presence, menu, form, grid, feedback
+and action presentation ports). The separately proposed 265 SVG icons are not
+included in this delivery. No new backend, persistence or accounting semantics
+are introduced. This documentation records acceptance of the reviewed code, not
+a claim that a subsequent push, merge, or release has already occurred.
