@@ -1,11 +1,12 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { ListGrid, AurFormattedValue, type ListGridContext, type ListQuery, type ListQueryChange, type ListPageChange, type ListSelectionChange, type ListSelectionRangeChange, type GridColumn } from '@alxarafe/aur';
+import { ListGrid, FormComposition, FormSlot, AurFormatter, type ListGridContext, type ListQuery, type ListQueryChange, type ListPageChange, type ListSelectionChange, type ListSelectionRangeChange, type GridColumn } from '@alxarafe/aur';
 import { ShowcaseText } from '../i18n/catalogs';
 import { BusinessStore } from './store';
+import { consultation } from './consultation';
 import { EMPTY_QUERY, catalogPage, related, type CatalogId, type CatalogQuery, type Article, type Customer } from './catalogs';
 interface View { readonly query: CatalogQuery; readonly selected: readonly string[]; readonly detail?: string; }
 @Component({
-    selector:'showcase-catalog', imports:[ListGrid, AurFormattedValue],
+    selector:'showcase-catalog', imports:[ListGrid, FormComposition, FormSlot],
     template:`<section [attr.aria-label]="t(catalog())" data-testid="catalog-workspace">
         <h2>{{ t(catalog()) }}</h2><p>{{ t('businessSimulation') }}</p>
         <p data-testid="selected-records">{{ t('selectedRecords') }}: {{ view().selected.join(', ') || '—' }}</p>
@@ -15,17 +16,11 @@ interface View { readonly query: CatalogQuery; readonly selected: readonly strin
         @if (detail(); as row) {
             <section data-testid="catalog-detail" [attr.aria-label]="t('recordDetail')">
                 <h3>{{ t('recordDetail') }} · {{ row.id }}</h3><p>{{ t('readOnlyRecord') }}</p>
-                <dl><dt>{{ t('recordId') }}</dt><dd>{{ row.id }}</dd><dt>{{ t('description') }}</dt><dd>{{ row.description }}</dd>
-                    <dt>{{ t('recordStatus') }}</dt><dd>{{ row.active ? t('enabled') : t('inactive') }}</dd>
-                    @if (article(); as item) {
-                        <dt>{{ t('families') }}</dt><dd><button type="button" (click)="master('families',item.familia_id)">{{ item.familia_id }} · {{ relations()['familyDescription'] }}</button></dd>
-                        <dt>{{ t('suppliers') }}</dt><dd><button type="button" (click)="master('suppliers',item.proveedor_id)">{{ item.proveedor_id }} · {{ relations()['supplierDescription'] }}</button></dd>
-                        <dt>{{ t('price') }}</dt><dd><aur-formatted-value [value]="item.price" [format]="money" /><code>{{ item.price }}</code></dd>
-                        <dt>{{ t('stock') }}</dt><dd><aur-formatted-value [value]="item.stock" [format]="integer" /><code>{{ item.stock }}</code></dd>
-                    }
-                    @if (customer(); as item) { <dt>{{ t('credit') }}</dt><dd><aur-formatted-value [value]="item.credit" [format]="money" /></dd> }
-                    @if (email(); as value) { <dt>{{ t('email') }}</dt><dd>{{ value }}</dd> }
-                </dl><button type="button" (click)="update({ detail:undefined })">{{ t('closeRecord') }}</button>
+                @if (recordForm(); as form) {
+                    <aur-form [definition]="form.definition" [contexts]="form.contexts" [layout]="form.layout" [readOnly]="true" (actionSelected)="recordAction($event)">
+                        <ng-template aurFormSlot="exact">@if (article(); as item) { <code>{{ item.price }}</code><code>{{ item.stock }}</code> }</ng-template>
+                    </aur-form>
+                }
             </section>
         }
     </section>`,
@@ -47,6 +42,27 @@ export class CatalogWorkspace {
     readonly customer = computed(() => this.catalog() === 'customers' ? this.detail() as Customer | undefined : undefined);
     readonly email = computed(() => { const row = this.detail(); return row && 'email' in row ? String(row.email) : undefined; });
     readonly relations = computed(() => this.detail() ? related(this.store.data(),this.detail()!) : {});
+    private readonly formatter=inject(AurFormatter);
+    readonly recordForm=computed(()=>{
+        const row=this.detail();if(!row)return undefined;
+        const t=this.t, item=this.article(), customer=this.customer(), email=this.email();
+        const fields=[{id:'recordId',label:t('recordId'),value:row.id},{id:'description',label:t('description'),value:row.description},{id:'recordStatus',label:t('recordStatus'),value:t(row.active?'enabled':'inactive')}];
+        const actions=[{id:'close',label:t('closeRecord'),enabled:true}];
+        if(item){
+            const family=`${item.familia_id} · ${this.relations()['familyDescription']}`, supplier=`${item.proveedor_id} · ${this.relations()['supplierDescription']}`;
+            fields.push({id:'family',label:t('families'),value:family},{id:'supplier',label:t('suppliers'),value:supplier},{id:'price',label:t('price'),value:this.formatter.format(item.price,this.money)},{id:'stock',label:t('stock'),value:this.formatter.format(item.stock,this.integer)});
+            actions.push({id:'family',label:family,enabled:true},{id:'supplier',label:supplier,enabled:true});
+        }
+        if(customer)fields.push({id:'credit',label:t('credit'),value:this.formatter.format(customer.credit,this.money)});
+        if(email)fields.push({id:'email',label:t('email'),value:email});
+        return consultation('catalog-consult',t('recordDetail'),fields,actions,item?[{id:'exact',label:t('exact')}]:[]);
+    });
+    recordAction(id:string):void {
+        const item=this.article();
+        if(id==='close')this.update({detail:undefined});
+        else if(id==='family'&&item)this.master('families',item.familia_id);
+        else if(id==='supplier'&&item)this.master('suppliers',item.proveedor_id);
+    }
     readonly query = computed<ListQuery>(() => {
         const q = this.view().query, t = this.t;
         const choice = (value:string,label:string) => ({ value,label });

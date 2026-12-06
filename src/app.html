@@ -46,18 +46,15 @@
             <header class="workspace-title"><div><p class="eyebrow">{{ t('fixture') }}</p><h2>{{ t('explore') }}</h2></div>
                 <span class="state-pill" data-testid="dirty">{{ state().dirty ? t('dirty') : t('clean') }}</span>
             </header>
-            <p class="simulation-note">{{ t('simulation') }}</p><button type="button" (click)="navigate('customers')">{{ t('backToCustomers') }}</button>
+            <p class="simulation-note">{{ t('simulation') }}</p>
             <aur-theme-panel>
-                <aur-form [definition]="translatedDefinition()" [layout]="translatedLayout()" [contexts]="contexts()"
+                <aur-form (actionSelected)="editorAction($event)" [definition]="translatedDefinition()" [layout]="translatedLayout()" [contexts]="contexts()"
                     [collectionContexts]="collectionContexts()" [viewState]="view()"
                     (viewStateChange)="view.set($event)" (fieldEdit)="edit($event)"
                     (collectionEdit)="cell($event)" (collectionChange)="structural($event)"
                     (fieldTouched)="touch($event.path)" (collectionTouched)="touch($event.path)" />
             </aur-theme-panel>
-            <div class="save-bar"><div class="save-buttons">
-                <button class="primary" type="button" (click)="save()" [disabled]="saving() || confirming()">{{ saving() ? t('saving') : t('save') }}</button>
-                <button type="button" (click)="discard()" [disabled]="saving() || confirming() || !state().dirty">{{ t('discard') }}</button>
-            </div><p role="status" data-testid="save-message">{{ t(message()) }}</p></div>
+            <div class="save-bar"><p role="status" data-testid="save-message">{{ t(message()) }}</p></div>
             <aur-feedback-summary [feedback]="binding().feedback" [label]="t('review')" [labelPath]="labelPath" [reveal]="reveal" />
         </section>
         <section class="regional" [hidden]="screen() !== 'regional'" [attr.aria-label]="t('regional')">

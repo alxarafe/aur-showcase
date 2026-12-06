@@ -1,10 +1,11 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
-import { DocumentSession, createDocumentState, FormComposition, FormSlot, FeedbackSummary, ListGrid, AurFormattedValue,
+import { DocumentSession, createDocumentState, FormComposition, FormSlot, FeedbackSummary, ListGrid, AurFormattedValue, AurFormatter,
     bindDocumentEditor, applyDocumentFieldIntent, applyDocumentCollectionIntent, updateFormInteraction,
     type FormViewState, type FormFieldEdit, type DetailGridEdit, type DetailGridChange, type DetailGridContext,
     type ListGridContext, type ListQuery, type ListQueryChange, type ListPageChange, type ListSelectionChange,
     type ListSelectionRangeChange, type ValuePath, type EditorFeedback, type DocumentSaveOutcome } from '@alxarafe/aur';
 import { BusinessStore } from '../business/store';
+import { consultation, relation } from '../business/consultation';
 import { ShowcaseText } from '../i18n/catalogs';
 import { focusSubmissionErrors } from '../save-feedback';
 import { ORDER_DEFINITION, HEADER_FIELDS, LINE_FIELDS, orderLayout, orderPlan } from './definition';
@@ -27,11 +28,20 @@ export class OrderWorkspace {
     readonly confirming=signal(false);
     readonly money={kind:'currency',currency:'EUR',currencyDisplay:'code'} as const;
     readonly total=computed(()=>orderTotal(this.state().current));
-    readonly definition=computed(()=>({...ORDER_DEFINITION,label:this.t('orderEditor')}));
+    readonly definition=computed(()=>({...ORDER_DEFINITION,label:this.t('orderEditor'),actions:[
+        {id:'back',label:this.t('backToOrders'),enabled:true},
+        {id:'save',label:this.t('saveOrder'),enabled:!this.locked()&&!this.confirming()},
+        {id:'discard',label:this.t('discardOrder'),enabled:!this.locked()&&!this.confirming()&&this.state().dirty},
+    ]}));
+    editorAction(id:string):void {
+        if(id==='back')this.route.set({kind:'list',id:''});
+        else if(id==='save')void this.save();
+        else if(id==='discard'&&this.state().dirty)void this.discard();
+    }
     readonly layout=computed(()=>orderLayout(this.t));
     readonly plan=computed(()=>orderPlan(this.store.data()));
     readonly encode=JSON.stringify;
-    private readonly form=viewChild(FormComposition);
+    private readonly form=viewChild<FormComposition>('orderForm');
     private readonly summary=viewChild(FeedbackSummary);
     private readonly injector=inject(Injector);
     private readonly owner=inject(DestroyRef);
@@ -146,6 +156,27 @@ export class OrderWorkspace {
     readonly readOrder=computed(()=>this.route().kind==='order'&&this.route().id!=='PED-001'?this.store.orders().find(row=>row.id===this.route().id):undefined);
     readonly delivery=computed(()=>this.route().kind==='delivery'?this.store.deliveries.find(row=>row.id===this.route().id):undefined);
     readonly invoice=computed(()=>this.route().kind==='invoice'?this.store.invoices.find(row=>row.id===this.route().id):undefined);
-    readonly deliveries=computed<ListGridContext>(()=>({id:'order-deliveries',label:this.t('deliveries'),selectable:true,columns:[{id:'id',field:'id',label:this.t('recordId')},{id:'date',field:'date',label:this.t('order_date')},{id:'orders',field:'orders',label:this.t('orders')},{id:'invoices',field:'invoices',label:this.t('invoices')}],rows:this.store.deliveries.filter(row=>row.order_ids.includes('PED-001')).map(row=>({key:row.id,label:row.id,values:{id:row.id,date:row.date,orders:row.order_ids.join(', '),invoices:row.invoice_ids.join(', ')}}))}));
-    readonly invoices=computed<ListGridContext>(()=>({id:'order-invoices',label:this.t('invoices'),selectable:true,columns:[{id:'id',field:'id',label:this.t('recordId')},{id:'date',field:'date',label:this.t('order_date')},{id:'orders',field:'orders',label:this.t('orders')},{id:'deliveries',field:'deliveries',label:this.t('deliveries')},{id:'total',field:'total',label:this.t('orderTotal'),valueFormat:this.money}],rows:this.store.invoices.filter(row=>row.order_ids.includes('PED-001')).map(row=>({key:row.id,label:row.id,values:{id:row.id,date:row.date,orders:row.order_ids.join(', '),deliveries:row.delivery_ids.join(', '),total:row.total}}))}));
+    private readonly formatter=inject(AurFormatter);
+    readonly consultationRecord=computed(()=>{
+        const order=this.readOrder(), delivery=this.delivery(), invoice=this.invoice(), record=order??delivery??invoice;
+        if(!record)return undefined;
+        const t=this.t, kind=this.route().kind;
+        const label=t(kind==='order'?'orders':kind==='delivery'?'deliveries':'invoices');
+        const fields=[{id:'date',label:t('order_date'),value:this.formatter.format(record.date,{kind:'date'})}];
+        if(order)fields.unshift({id:'number',label:t('order_number'),value:order.number},{id:'customer',label:t('order_customer_id'),value:`${order.customer_id} · ${this.customer(order.customer_id)}`});
+        if(invoice)fields.push({id:'total',label:t('orderTotal'),value:this.formatter.format(invoice.total,this.money)});
+        const grids:{kind:'order'|'delivery'|'invoice';context:ListGridContext}[]=[];
+        const add=(kind:'order'|'delivery'|'invoice',ids:readonly string[])=>grids.push({kind,context:relation('consult-'+kind,t(kind==='order'?'orders':kind==='delivery'?'deliveries':'invoices'),t('recordId'),ids)});
+        if(order){add('delivery',this.store.deliveries.filter(row=>row.order_ids.includes(order.id)).map(row=>row.id));add('invoice',this.store.invoices.filter(row=>row.order_ids.includes(order.id)).map(row=>row.id));}
+        if(delivery){add('order',delivery.order_ids);add('invoice',delivery.invoice_ids);}
+        if(invoice){add('order',invoice.order_ids);add('delivery',invoice.delivery_ids);}
+        return {id:record.id,label,grids,...consultation('sales-consult-form',label,fields,[{id:'back',label:t('backToOrders'),enabled:true}],grids.map(grid=>({id:grid.kind,label:grid.context.label})))};
+    });
+    consultationAction(id:string):void {if(id==='back')this.route.set({kind:'list',id:''});}
+    relatedOpen(kind:'order'|'delivery'|'invoice',id:string):void {
+        if(!this.consultationRecord()?.grids.some(grid=>grid.kind===kind&&grid.context.rows.some(row=>row.key===id)))return;
+        if(kind==='order')this.open(id);else this.consult(kind,id);
+    }
+    readonly deliveries=computed<ListGridContext>(()=>({id:'order-deliveries',label:this.t('deliveries'),selectable:true,columns:[{id:'id',field:'id',label:this.t('recordId')},{id:'date',field:'date',label:this.t('order_date'),valueFormat:{kind:'date'}},{id:'orders',field:'orders',label:this.t('orders')},{id:'invoices',field:'invoices',label:this.t('invoices')}],rows:this.store.deliveries.filter(row=>row.order_ids.includes('PED-001')).map(row=>({key:row.id,label:row.id,values:{id:row.id,date:row.date,orders:row.order_ids.join(', '),invoices:row.invoice_ids.join(', ')}}))}));
+    readonly invoices=computed<ListGridContext>(()=>({id:'order-invoices',label:this.t('invoices'),selectable:true,columns:[{id:'id',field:'id',label:this.t('recordId')},{id:'date',field:'date',label:this.t('order_date'),valueFormat:{kind:'date'}},{id:'orders',field:'orders',label:this.t('orders')},{id:'deliveries',field:'deliveries',label:this.t('deliveries')},{id:'total',field:'total',label:this.t('orderTotal'),valueFormat:this.money}],rows:this.store.invoices.filter(row=>row.order_ids.includes('PED-001')).map(row=>({key:row.id,label:row.id,values:{id:row.id,date:row.date,orders:row.order_ids.join(', '),deliveries:row.delivery_ids.join(', '),total:row.total}}))}));
 }

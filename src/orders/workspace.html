@@ -7,9 +7,8 @@
 </section>
 <section [hidden]="route().kind !== 'order' || route().id !== 'PED-001'" class="order-editor" data-testid="order-editor">
     <h2>{{ t('orderEditor') }} · PED-001</h2><p>{{ t('businessSimulation') }}</p>
-    <button type="button" (click)="route.set({kind:'list',id:''})">{{ t('backToOrders') }}</button>
     <p data-testid="order-dirty">{{ state().dirty ? t('dirty') : t('clean') }}</p>
-    <aur-form [definition]="definition()" [layout]="layout()" [contexts]="binding().contexts" [collectionContexts]="collections()" [viewState]="view()"
+    <aur-form #orderForm [definition]="definition()" (actionSelected)="editorAction($event)" [layout]="layout()" [contexts]="binding().contexts" [collectionContexts]="collections()" [viewState]="view()"
         (viewStateChange)="view.set($event)" (fieldEdit)="edit($event)" (collectionEdit)="cell($event)" (collectionChange)="structural($event)"
         (fieldTouched)="touch($event.path)" (collectionTouched)="touch($event.path)">
         <ng-template aurFormSlot="deliveries"><div class="sales-lists"><aur-list-grid [context]="deliveries()" (rowSelected)="consult('delivery',$event)" /></div></ng-template>
@@ -17,32 +16,16 @@
     </aur-form>
     <p>{{ t('orderTotal') }}: <strong data-testid="order-total">@if (total(); as value) { <aur-formatted-value [value]="value" [format]="money" /> } @else { — }</strong><code data-testid="order-total-exact">{{ total() ?? '—' }}</code></p>
     <label>{{ t('orderAdapter') }}<select [attr.aria-label]="t('orderAdapter')" [value]="mode()" (change)="mode.set($any($event.target).value)"><option value="accept">{{ t('accept') }}</option><option value="reject">{{ t('reject') }}</option></select></label>
-    <button type="button" (click)="save()" [disabled]="locked() || confirming()">{{ t('saveOrder') }}</button>
-    <button type="button" (click)="discard()" [disabled]="locked() || confirming() || !state().dirty">{{ t('discardOrder') }}</button>
     <p role="status" data-testid="order-save-message">{{ t(message()) }}</p>
     <aur-feedback-summary [feedback]="feedback()" [label]="t('orderReview')" [labelPath]="labelPath" [reveal]="reveal" />
     <details><summary>{{ t('document') }}</summary><pre data-testid="order-document">{{ encode(state().current) }}</pre></details>
 </section>
-@if (readOrder(); as order) {
-    <section data-testid="sales-consult"><h2>{{ t('orders') }} · {{ order.id }}</h2><p>{{ t('relatedReadOnly') }}</p>
-        <dl><dt>{{ t('order_number') }}</dt><dd>{{ order.number }}</dd><dt>{{ t('order_customer_id') }}</dt><dd>{{ order.customer_id }} · {{ customer(order.customer_id) }}</dd><dt>{{ t('order_date') }}</dt><dd><aur-formatted-value [value]="order.date" [format]="{kind:'date'}" /></dd></dl>
-        <h3>{{ t('deliveries') }}</h3>@for (row of store.deliveries; track row.id) { @if (row.order_ids.includes(order.id)) { <button type="button" (click)="consult('delivery',row.id)">{{ row.id }}</button> } }
-        <h3>{{ t('invoices') }}</h3>@for (row of store.invoices; track row.id) { @if (row.order_ids.includes(order.id)) { <button type="button" (click)="consult('invoice',row.id)">{{ row.id }}</button> } }
-        <button type="button" (click)="route.set({kind:'list',id:''})">{{ t('backToOrders') }}</button>
-    </section>
-}
-@if (delivery(); as record) {
-    <section data-testid="sales-consult"><h2>{{ t('deliveries') }} · {{ record.id }}</h2><p>{{ t('relatedReadOnly') }}</p>
-        <p>{{ t('order_date') }}: <aur-formatted-value [value]="record.date" [format]="{kind:'date'}" /></p>
-        <h3>{{ t('orders') }}</h3>@for (id of record.order_ids; track id) { <button type="button" (click)="open(id)">{{ id }}</button> }
-        <h3>{{ t('invoices') }}</h3>@for (id of record.invoice_ids; track id) { <button type="button" (click)="consult('invoice',id)">{{ id }}</button> }
-    </section>
-}
-@if (invoice(); as record) {
-    <section data-testid="sales-consult"><h2>{{ t('invoices') }} · {{ record.id }}</h2><p>{{ t('relatedReadOnly') }}</p>
-        <p>{{ t('order_date') }}: <aur-formatted-value [value]="record.date" [format]="{kind:'date'}" /></p>
-        <p>{{ t('orderTotal') }}: <aur-formatted-value [value]="record.total" [format]="money" /></p>
-        <h3>{{ t('orders') }}</h3>@for (id of record.order_ids; track id) { <button type="button" (click)="open(id)">{{ id }}</button> }
-        <h3>{{ t('deliveries') }}</h3>@for (id of record.delivery_ids; track id) { <button type="button" (click)="consult('delivery',id)">{{ id }}</button> }
+@if (consultationRecord(); as record) {
+    <section data-testid="sales-consult"><h2>{{ record.label }} · {{ record.id }}</h2><p>{{ t('relatedReadOnly') }}</p>
+        <aur-form [definition]="record.definition" [contexts]="record.contexts" [layout]="record.layout" [readOnly]="true" (actionSelected)="consultationAction($event)">
+            <ng-template aurFormSlot="order">@for (grid of record.grids; track grid.kind) { @if (grid.kind === 'order') { <aur-list-grid [context]="grid.context" (rowSelected)="relatedOpen(grid.kind,$event)" /> } }</ng-template>
+            <ng-template aurFormSlot="delivery">@for (grid of record.grids; track grid.kind) { @if (grid.kind === 'delivery') { <aur-list-grid [context]="grid.context" (rowSelected)="relatedOpen(grid.kind,$event)" /> } }</ng-template>
+            <ng-template aurFormSlot="invoice">@for (grid of record.grids; track grid.kind) { @if (grid.kind === 'invoice') { <aur-list-grid [context]="grid.context" (rowSelected)="relatedOpen(grid.kind,$event)" /> } }</ng-template>
+        </aur-form>
     </section>
 }

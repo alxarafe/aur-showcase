@@ -83,14 +83,14 @@ test('many-to-many FormSlot links navigate both ways without recreating the orde
     const related=form(page).getByRole('table',{name:'Albaranes',exact:true});await expect(related.locator('tbody tr')).toHaveCount(2);
     await related.locator('tr').filter({hasText:'ALB-001'}).getByRole('button').click();
     const consult=page.getByTestId('sales-consult');await expect(consult).toContainText('PED-001');await expect(consult).toContainText('PED-002');
-    await consult.getByRole('button',{name:'FAC-002',exact:true}).click();await expect(consult).toContainText('ALB-001');await expect(consult).toContainText('ALB-002');
-    await consult.getByRole('button',{name:'ALB-002',exact:true}).click();await consult.getByRole('button',{name:'PED-001',exact:true}).click();
+    await consult.locator('[data-row-key="FAC-002"]').getByRole('button').click();await expect(consult).toContainText('ALB-001');await expect(consult).toContainText('ALB-002');
+    await consult.locator('[data-row-key="ALB-002"]').getByRole('button').click();await consult.locator('[data-row-key="PED-001"]').getByRole('button').click();
     await expect(form(page).getByRole('tab',{name:'Albaranes',exact:true})).toHaveAttribute('aria-selected','true');
     expect(await form(page).evaluate((el,old)=>el===old,node)).toBe(true);expect(await snapshot(page)).toEqual(before);
     await tab(page,'Facturas');await expect(form(page).getByRole('table',{name:'Facturas',exact:true}).locator('tbody tr')).toHaveCount(2);
     await form(page).getByRole('table',{name:'Facturas',exact:true}).locator('tr').filter({hasText:'FAC-001'}).getByRole('button').click();
-    await consult.getByRole('button',{name:'PED-002',exact:true}).click();await expect(consult).toContainText('PED-002');await expect(consult.locator('input,textarea')).toHaveCount(0);
-    await consult.getByRole('button',{name:'ALB-001',exact:true}).click();await consult.getByRole('button',{name:'PED-001',exact:true}).click();
+    await consult.locator('[data-row-key="PED-002"]').getByRole('button').click();await expect(consult).toContainText('PED-002');await expect(consult.getByRole('textbox').first()).toBeVisible();for(const control of await consult.getByRole('textbox').all())await expect(control).not.toBeEditable();
+    await consult.locator('[data-row-key="ALB-001"]').getByRole('button').click();await consult.locator('[data-row-key="PED-001"]').getByRole('button').click();
     await tab(page,'Cabecera del pedido');await expect(field(page,'Observaciones del pedido')).toHaveValue('Borrador relacionado');
     await orders(page);await row(page,'PED-001').getByRole('button').click();expect(await form(page).evaluate((el,old)=>el===old,node)).toBe(true);
     await expect(field(page,'Observaciones del pedido')).toHaveValue('Borrador relacionado');

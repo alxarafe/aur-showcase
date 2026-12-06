@@ -43,7 +43,16 @@ export class App {
     changeLanguage(language: string): void {
         this.i18n.setLanguage(language);
     }
-    readonly translatedDefinition = computed(() => ({ ...definition, label: this.t('form') }));
+    readonly translatedDefinition = computed(() => ({ ...definition, label: this.t('form'), actions:[
+        {id:'save',label:this.t(this.saving()?'saving':'save'),enabled:!this.saving()&&!this.confirming()},
+        {id:'discard',label:this.t('discard'),enabled:!this.saving()&&!this.confirming()&&this.state().dirty},
+        {id:'back',label:this.t('backToCustomers'),enabled:true},
+    ] }));
+    editorAction(id:string):void {
+        if(id==='save')void this.save();
+        else if(id==='discard'&&this.state().dirty)void this.discard();
+        else if(id==='back')this.navigate('customers');
+    }
     readonly translatedLayout = computed(() => ({ ...layout, tabs: layout.tabs.map(tab => ({ ...tab,
         label: this.t(tab.id === 'addresses' ? 'addressesTab' : tab.id),
         sections: tab.sections.map(section => ({ ...section, label: this.t(tab.id === 'addresses' ? 'addressesTab' : tab.id),

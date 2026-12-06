@@ -32,9 +32,9 @@ test('seed indicators, five-row pages and independent additive selections surviv
     await include(page,'PRO-001');
     await row(page,'PRO-003').click({modifiers:['Shift']});
     await expect(page.getByTestId('selected-records')).toContainText('PRO-001, PRO-002, PRO-003');
-    await row(page,'PRO-001').getByRole('button').click();await expect(page.getByTestId('catalog-detail')).toContainText('proveedor1@example.com');
+    await row(page,'PRO-001').getByRole('button').click();await expect(page.getByTestId('catalog-detail').getByRole('textbox',{name:'Correo electrónico',exact:true})).toHaveValue('proveedor1@example.com');
     await catalog(page,'Familias');await expect(grid(page).locator('tbody tr')).toHaveCount(4);
-    await row(page,'FAM-002').getByRole('button').click();await expect(page.getByTestId('catalog-detail')).toContainText('Herramientas');
+    await row(page,'FAM-002').getByRole('button').click();await expect(page.getByTestId('catalog-detail').getByRole('textbox',{name:'Descripción',exact:true})).toHaveValue('Herramientas');
     await catalog(page,'Clientes');await expect(row(page,'CLI-006').getByRole('checkbox')).toBeChecked();
     for(const id of ['default','alternative','cyberpunk','vintage','high-contrast','showcase-custom']){
         await page.getByRole('combobox',{name:'Tema visual',exact:true}).selectOption(id);
@@ -100,6 +100,8 @@ test('CLI-001 draft is retained while only applied accepted saves update the lis
 test('catalog queries and exact regional values survive ES/EN/FR and theme availability contexts',async({page})=>{
     await catalog(page,'Artículos');await include(page,'ART-001');await row(page,'ART-001').getByRole('button').click();
     const detail=page.getByTestId('catalog-detail');
+    await expect(detail.getByRole('textbox').first()).toBeVisible();
+    for(const control of await detail.getByRole('textbox').all())await expect(control).not.toBeEditable();
     for(const [language,label,search] of [['en','Idioma','Search records'],['fr','Language','Rechercher des fiches'],['es','Langue','Buscar registros']]) {
         await page.getByRole('combobox',{name:label,exact:true}).selectOption(language);
         await expect(grid(page).getByRole('textbox',{name:search,exact:true})).toBeVisible();
@@ -107,7 +109,7 @@ test('catalog queries and exact regional values survive ES/EN/FR and theme avail
         await expect(row(page,'ART-001').getByRole('checkbox')).toBeChecked();
     }
     await page.getByRole('combobox',{name:'Configuración regional',exact:true}).selectOption('ar-EG');
-    await expect(detail.locator('aur-formatted-value').first()).toContainText('٩');
+    await expect(detail.getByRole('textbox',{name:'Precio',exact:true})).toHaveValue(/٩/);
     await page.getByRole('combobox',{name:'Configuración de temas',exact:true}).selectOption('white-label');
     await expect(page.getByRole('combobox',{name:'Tema visual',exact:true})).toHaveCount(0);
     await expect(row(page,'ART-001').getByRole('checkbox')).toBeChecked();await expect(detail).toContainText('ART-001');
