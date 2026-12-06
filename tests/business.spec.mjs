@@ -1,12 +1,14 @@
 import { test, expect } from '@playwright/test';
+import { recordRows, recordRow, recordKeys } from './grid-locators.mjs';
 const grid=page=>page.locator('showcase-catalog aur-list-grid');
-const row=(page,id)=>grid(page).locator(`[data-row-key="${id}"]`);
+const row=(page,id)=>recordRow(grid(page),id);
 async function include(page,id) { const checkbox=row(page,id).getByRole('checkbox'); await checkbox.click(); await expect(checkbox).toBeChecked(); }
 const select=(page,label)=>grid(page).getByRole('combobox',{name:label,exact:true});
 async function catalog(page,label) {
-    const primary=page.locator('[data-aur-menu=primary]');
-    if(label!=='Clientes') { const summary=primary.locator('[data-aur-menu-item=business] > details > summary'); if(!await primary.locator('[data-aur-menu-item=business] > details').evaluate(el=>el.open)) await summary.click(); }
-    await primary.getByRole('button',{name:label,exact:true}).click();
+    const primary=page.getByRole('navigation',{name:'Menú principal',exact:true});
+    const destination=primary.getByRole('button',{name:label,exact:true});
+    if(label!=='Clientes' && !await destination.isVisible())await primary.getByText('Maestros (simulación)',{exact:true}).click();
+    await destination.click();
 }
 const faults=new WeakMap();
 test.beforeEach(async({page})=>{
@@ -21,23 +23,23 @@ test('seed indicators, five-row pages and independent additive selections surviv
     await expect(page.getByRole('combobox',{name:'Idioma',exact:true})).toHaveValue('es');
     await page.screenshot({path:`/artifacts/app-${info.project.name}-home.png`,fullPage:true});
     for(const [id,count] of [['customers','6'],['suppliers','4'],['families','4'],['articles','12']]) await expect(page.getByTestId('indicator-'+id)).toContainText(count);
-    await catalog(page,'Clientes');await expect(grid(page).locator('tbody tr')).toHaveCount(5);
+    await catalog(page,'Clientes');await expect(recordRows(grid(page))).toHaveCount(5);
     await include(page,'CLI-001');
     await grid(page).getByRole('button',{name:'Página siguiente',exact:true}).click();
-    await expect(grid(page).locator('tbody tr')).toHaveCount(1);
+    await expect(recordRows(grid(page))).toHaveCount(1);
     await include(page,'CLI-006');
     await expect(page.getByTestId('selected-records')).toContainText('CLI-001, CLI-006');
     await grid(page).getByRole('button',{name:'Aplicar consulta',exact:true}).click();
-    await expect(grid(page).locator('[data-row-key]')).toHaveCount(1);
+    await expect(recordRows(grid(page))).toHaveCount(1);
     await expect(row(page,'CLI-006').getByRole('checkbox')).toBeChecked();
     await expect(page.getByTestId('selected-records')).toContainText('CLI-001, CLI-006');
-    await catalog(page,'Proveedores');await expect(grid(page).locator('tbody tr')).toHaveCount(4);
+    await catalog(page,'Proveedores');await expect(recordRows(grid(page))).toHaveCount(4);
     await expect(page.getByTestId('selected-records')).not.toContainText('CLI-001');
     await include(page,'PRO-001');
     await row(page,'PRO-003').click({modifiers:['Shift']});
     await expect(page.getByTestId('selected-records')).toContainText('PRO-001, PRO-002, PRO-003');
     await row(page,'PRO-001').getByRole('button').click();await expect(page.getByTestId('catalog-detail').getByRole('textbox',{name:'Correo electrónico',exact:true})).toHaveValue('proveedor1@example.com');
-    await catalog(page,'Familias');await expect(grid(page).locator('tbody tr')).toHaveCount(4);
+    await catalog(page,'Familias');await expect(recordRows(grid(page))).toHaveCount(4);
     await row(page,'FAM-002').getByRole('button').click();await expect(page.getByTestId('catalog-detail').getByRole('textbox',{name:'Descripción',exact:true})).toHaveValue('Herramientas');
     await catalog(page,'Clientes');await expect(row(page,'CLI-006').getByRole('checkbox')).toBeChecked();
     for(const id of ['default','alternative','cyberpunk','vintage','high-contrast','showcase-custom']){
@@ -52,18 +54,18 @@ test('related descriptions search and sort separately from family identities; ar
     await catalog(page,'Artículos');
     await grid(page).getByRole('textbox',{name:'Buscar registros',exact:true}).fill('herramientas');
     await grid(page).getByRole('button',{name:'Aplicar consulta',exact:true}).click();
-    await expect(grid(page).locator('tbody tr')).toHaveCount(5);
+    await expect(recordRows(grid(page))).toHaveCount(5);
     await select(page,'Identidad de familia').selectOption({label:'Herramientas [FAM-002]'});
-    await expect(grid(page).locator('tbody tr')).toHaveCount(3);
-    expect(await grid(page).locator('[data-row-key]').evaluateAll(rows=>rows.map(row=>row.dataset.rowKey))).toEqual(['ART-002','ART-006','ART-010']);
+    await expect(recordRows(grid(page))).toHaveCount(3);
+    expect(await recordKeys(grid(page))).toEqual(['ART-002','ART-006','ART-010']);
     await select(page,'Identidad de familia').selectOption({label:'Herramientas [FAM-001]'});
-    expect(await grid(page).locator('[data-row-key]').evaluateAll(rows=>rows.map(row=>row.dataset.rowKey))).toEqual(['ART-001','ART-005','ART-009']);
-    await select(page,'Estado').selectOption({label:'Inactivo'});await expect(grid(page)).toContainText('Sin registros coincidentes');
+    expect(await recordKeys(grid(page))).toEqual(['ART-001','ART-005','ART-009']);
+    await select(page,'Estado').selectOption({label:'Inactivo'});await expect(grid(page)).toContainText('Sin registros coincidentes');await expect(recordRows(grid(page))).toHaveCount(0);
     await select(page,'Estado').selectOption({label:'Todos'});
     await select(page,'Identidad de familia').selectOption({label:'Todos'});
     await grid(page).getByRole('textbox',{name:'Buscar registros',exact:true}).fill('');
     await select(page,'Ordenación').selectOption({label:'Descripción de familia ascendente'});
-    expect(await grid(page).locator('[data-row-key]').evaluateAll(rows=>rows.map(row=>row.dataset.rowKey))).toEqual(['ART-003','ART-007','ART-011','ART-001','ART-002']);
+    expect(await recordKeys(grid(page))).toEqual(['ART-003','ART-007','ART-011','ART-001','ART-002']);
     await row(page,'ART-001').getByRole('button').click();
     await expect(page.getByTestId('catalog-detail')).toContainText('9007199254740993.1250');
     await expect(page.getByTestId('catalog-detail')).toContainText('18446744073709551615');
@@ -96,7 +98,7 @@ test('CLI-001 draft is retained while only applied accepted saves update the lis
     await catalog(page,'Clientes');await row(page,'CLI-001').getByRole('button').click();await name.fill('Cliente aceptado');
     await page.getByRole('button',{name:'Guardar (simulado)',exact:true}).click();
     await catalog(page,'Clientes');await expect(row(page,'CLI-001')).toContainText('Cliente aceptado');await expect(row(page,'CLI-001')).toContainText('Inactivo');
-    await select(page,'Estado').selectOption({label:'Inactivo'});await expect(grid(page).locator('tbody tr')).toHaveCount(2);
+    await select(page,'Estado').selectOption({label:'Inactivo'});await expect(recordRows(grid(page))).toHaveCount(2);
     await page.locator('[data-aur-menu=primary]').getByRole('button',{name:'Inicio',exact:true}).click();
     await expect(page.getByTestId('indicator-customers')).toContainText('Activo: 4');
     await page.reload();await catalog(page,'Clientes');await expect(row(page,'CLI-001')).toContainText('Taller del Norte');
@@ -104,7 +106,8 @@ test('CLI-001 draft is retained while only applied accepted saves update the lis
 test('catalog queries and exact regional values survive ES/EN/FR and theme availability contexts',async({page})=>{
     await catalog(page,'Artículos');await include(page,'ART-001');await row(page,'ART-001').getByRole('button').click();
     const detail=page.getByTestId('catalog-detail');
-    await expect(detail.getByRole('textbox').first()).toBeVisible();
+    await expect(detail.getByRole('textbox')).toHaveCount(7);
+    await expect(detail.getByRole('textbox',{name:'Precio',exact:true})).toBeVisible();
     for(const control of await detail.getByRole('textbox').all())await expect(control).not.toBeEditable();
     for(const [language,label,search] of [['en','Idioma','Search records'],['fr','Language','Rechercher des fiches'],['es','Langue','Buscar registros']]) {
         await page.getByRole('combobox',{name:label,exact:true}).selectOption(language);
