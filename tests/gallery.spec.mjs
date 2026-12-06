@@ -22,7 +22,7 @@ test('publication gallery uses only fixed fictional fixtures across six installe
             await expect(page.locator('aur-showcase-custom-panel').first()).toBeVisible();
             await expect(page.locator('aur-showcase-custom-form')).toBeVisible();
             await expect(page.locator('showcase-context-shell')).toBeVisible();
-            await expect(page.locator('aur-default-navigation')).toBeVisible();
+            await expect(page.locator('[data-aur-menu=primary]')).toBeVisible();
         } else {
             await expect(page.locator('aur-showcase-custom-panel')).toHaveCount(0);
             await expect(page.locator('aur-showcase-custom-form')).toHaveCount(0);

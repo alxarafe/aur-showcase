@@ -1,0 +1,97 @@
+import { test, expect } from '@playwright/test';
+const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
+const picker = page => page.getByRole('combobox', { name: 'Tema visual', exact: true });
+const context = page => page.getByRole('combobox', { name: 'Configuración de temas', exact: true });
+const primary = page => page.locator('[data-aur-menu=primary]');
+const secondary = page => page.locator('[data-aur-menu=secondary]');
+const name = page => page.locator('aur-form').getByRole('textbox', { name: 'Nombre', exact: true });
+const snapshot = page => page.getByTestId('document').textContent();
+const faults = new WeakMap();
+test.beforeEach(async ({ page }) => {
+    const errors = []; faults.set(page, errors);
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+});
+test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
+test('three typed menus retain hierarchical destinations, current selection, overflow keyboard access and form across six shells', async ({ page }) => {
+    await page.goto('/');
+    await name(page).fill('Documento conservado');
+    const original = await snapshot(page); const node = await name(page).elementHandle();
+    await primary(page).locator('summary').click();
+    await primary(page).getByRole('button', { name: 'Pedidos (simulación)', exact: true }).click();
+    for (const id of themes) {
+        await picker(page).selectOption(id);
+        await expect(page.getByTestId('simulated-screen')).toContainText('Destino simulado');
+        await expect(primary(page).getByRole('button', { name: 'Pedidos (simulación)', exact: true })).toHaveAttribute('aria-current', 'page');
+        await expect(primary(page).locator('details')).toHaveAttribute('open', '');
+        expect(await snapshot(page)).toBe(original);
+        await expect(page.locator('[data-aur-menu]')).toHaveCount(3);
+        await expect(page.locator('aur-default-navigation button,aur-theme-navigation button')).toHaveCount(0);
+    }
+    await secondary(page).getByRole('button', { name: 'Diagnóstico de revisión', exact: true }).click();
+    await expect(page.getByTestId('state')).toHaveText('dirty');
+    await secondary(page).getByRole('button', { name: 'Ejemplos regionales', exact: true }).click();
+    await expect(page.getByRole('table')).toBeVisible();
+    const more = page.getByRole('button', { name: 'Más menús', exact: true });
+    await more.click();
+    const account = page.locator('[data-aur-menu=account]');
+    await account.locator('summary').click();
+    await expect(account.getByRole('button', { name: 'Salir (simulación no disponible)', exact: true })).toBeDisabled();
+    await account.getByRole('button', { name: 'Perfil (simulación)', exact: true }).click();
+    await expect(page.getByTestId('simulated-screen')).toContainText('Perfil (simulación)');
+    await account.getByRole('button', { name: 'Perfil (simulación)', exact: true }).focus();
+    await page.keyboard.press('Escape');
+    await expect(more).toBeFocused(); await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await primary(page).getByRole('button', { name: 'Clientes', exact: true }).click();
+    await expect(name(page)).toHaveValue('Documento conservado');
+    expect(await name(page).evaluate((element, old) => element === old, node)).toBe(true);
+});
+test('context policies retain document, navigation and draft; forbidden and unknown requests never activate Default', async ({ page }) => {
+    await page.goto('/');
+    await name(page).fill('Política sin reinicio');
+    const node = await name(page).elementHandle(); const original = await snapshot(page);
+    await secondary(page).getByRole('button', { name: 'Diagnóstico de revisión', exact: true }).click();
+    await context(page).selectOption('white-label');
+    await expect(picker(page)).toHaveCount(0);
+    await expect(page.getByTestId('active-theme')).toHaveText('showcase-custom');
+    await expect(page.getByTestId('state')).toHaveText('dirty');
+    expect(await snapshot(page)).toBe(original);
+    await context(page).selectOption('restricted');
+    await expect(picker(page).locator('option')).toHaveCount(3);
+    await expect(picker(page)).toHaveValue('cyberpunk');
+    for (const id of ['default','vintage','unknown']) {
+        await picker(page).evaluate((select, id) => {
+            select.add(new Option('Injected test request', id)); select.value = id;
+            select.dispatchEvent(new Event('change', { bubbles:true }));
+        }, id);
+        await expect(page.getByTestId('active-theme')).toHaveText('cyberpunk');
+        await expect(picker(page)).toHaveValue('cyberpunk');
+        await expect(page.getByTestId('events')).toContainText('theme-rejected');
+        expect(await snapshot(page)).toBe(original);
+    }
+    await picker(page).selectOption('alternative');
+    await context(page).selectOption('white-label');
+    await context(page).selectOption('restricted');
+    await expect(picker(page)).toHaveValue('alternative');
+    await context(page).selectOption('development');
+    // Remove test-injected options before checking the real rendered inventory.
+    await picker(page).evaluate(select => [...select.options].filter(o => o.textContent === 'Injected test request').forEach(o => o.remove()));
+    await expect(picker(page).locator('option')).toHaveCount(6);
+    await primary(page).getByRole('button', { name: 'Clientes', exact: true }).click();
+    await expect(name(page)).toHaveValue('Política sin reinicio');
+    expect(await name(page).evaluate((element, old) => element === old, node)).toBe(true);
+});
+test('startup contexts validate optional preference and never persist it', async ({ page }) => {
+    for (const [query, expected, visible] of [
+        ['themeContext=white-label&theme=default','showcase-custom',false],
+        ['themeContext=restricted&theme=unknown','cyberpunk',true],
+        ['themeContext=restricted&theme=alternative','alternative',true],
+        ['theme=cyberpunk','cyberpunk',true],
+    ]) {
+        await page.goto('/?' + query);
+        await expect(page.locator('aur-form')).toHaveClass('theme-' + expected);
+        await expect(picker(page)).toHaveCount(visible ? 1 : 0);
+    }
+    await page.goto('/'); await expect(picker(page)).toHaveValue('default');
+    expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local:0, session:0 });
+});

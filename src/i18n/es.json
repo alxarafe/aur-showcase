@@ -82,5 +82,19 @@
   "brand": "AUR / ESPACIO VISUAL",
   "source": "Procedencia AUR",
   "revision": "Revisión documental",
-  "type": "Tipo"
+  "type": "Tipo",
+  "primaryMenu": "Menú principal",
+  "secondaryMenu": "Herramientas de revisión",
+  "accountMenu": "Menú de cuenta (simulación)",
+  "businessMenu": "Pantallas empresariales (simulación)",
+  "ordersDemo": "Pedidos (simulación)",
+  "productsDemo": "Productos (simulación)",
+  "accountOptions": "Opciones de cuenta (simulación)",
+  "profileDemo": "Perfil (simulación)",
+  "signOutDemo": "Salir (simulación no disponible)",
+  "futureScreen": "Destino simulado para una futura pantalla. No implementa operaciones empresariales, autenticación ni persistencia.",
+  "themeContext": "Configuración de temas",
+  "development": "Desarrollo",
+  "whiteLabel": "Marca blanca",
+  "restricted": "Selección restringida"
 }

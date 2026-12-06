@@ -4,8 +4,11 @@ import {
     DocumentSession, createDocumentState, bindDocumentEditor, applyDocumentFieldIntent,
     applyDocumentCollectionIntent, updateFormInteraction, formPathKey,
     type FormFieldContexts, type FormViewState, type FormFieldEdit, type DetailGridEdit,
-    type DetailGridChange, type ValuePath, type ThemeNavigationItem,
+    type DetailGridChange, type ValuePath, type MenuSelection,
 } from '@alxarafe/aur';
+import { SHOWCASE_THEMES } from './themes/presentations';
+import { THEME_CHOICES, THEME_POLICIES, themeContext, effectiveThemePolicy, activateAllowedTheme } from './themes/selection-policy';
+import { showcaseMenus, MENU_PLACEMENTS, menuDestination } from './navigation/menus';
 import { ShowcaseText } from './i18n/catalogs';
 import { regionalSamples } from './i18n/regional';
 import inventory from '../package-inventory.json';
@@ -45,11 +48,26 @@ export class App {
         ...context, label: this.t('addresses'), columns: context.columns.map(column => ({ ...column, label: this.t(column.id) })),
     }])));
     readonly theme = inject(ThemeService);
-    readonly themes = [
-        { id: 'default', label: 'Default' }, { id: 'alternative', label: 'Alternative' },
-        { id: 'cyberpunk', label: 'Cyberpunk' }, { id: 'vintage', label: 'Vintage' },
-        { id: 'high-contrast', label: 'High Contrast' }, { id: 'showcase-custom', label: 'Showcase Custom' },
-    ];
+    readonly registeredThemes = SHOWCASE_THEMES.map(theme => theme.id);
+    readonly context = signal(themeContext(new URLSearchParams(location.search).get('themeContext')));
+    readonly preference = signal<string | undefined>(new URLSearchParams(location.search).get('theme') ?? undefined);
+    readonly policy = computed(() => effectiveThemePolicy(THEME_POLICIES[this.context()], this.registeredThemes, this.preference()));
+    readonly themes = computed(() => THEME_CHOICES.filter(theme => this.policy().available.includes(theme.id)));
+    readonly menuPlacements = MENU_PLACEMENTS;
+    readonly menus = computed(() => showcaseMenus(this.t, this.screen()));
+    readonly simulated = computed(() => ({ 'orders-demo': 'ordersDemo', 'products-demo': 'productsDemo', 'profile-demo': 'profileDemo' }[this.screen()]));
+    changeContext(value: string): void {
+        const context = themeContext(value);
+        this.context.set(context);
+        this.activateTheme(this.policy().selected);
+    }
+    selectMenu(selection: MenuSelection): void {
+        const destination = menuDestination(this.menus(), selection);
+        if (destination) { this.screen.set(destination); this.log('navigation', destination); }
+    }
+    private activateTheme(id: string): boolean {
+        return activateAllowedTheme(this.policy(), this.registeredThemes, id, value => this.theme.activate(value));
+    }
     readonly session = new DocumentSession(createDocumentState(initialDocument));
     private readonly tick = signal(0);
     readonly view = signal<FormViewState>({});
@@ -69,6 +87,7 @@ export class App {
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     private focusAttempt = 0;
     constructor() {
+        this.activateTheme(this.policy().selected);
         effect(() => {
             const document = this.root.nativeElement.ownerDocument;
             document.documentElement.lang = this.i18n.language();
@@ -106,20 +125,14 @@ export class App {
     readonly contexts = computed<FormFieldContexts>(() => Object.fromEntries(Object.entries(this.binding().contexts).map(([id, context]) => [id, {
         ...context, label: this.t(id), help: this.t(id + 'Help'),
     }])));
-    readonly navigation = computed<readonly ThemeNavigationItem[]>(() => [
-        { id: 'clientes', label: this.t('clients'), current: this.screen() === 'clientes' },
-        { id: 'diagnostico', label: this.t('diagnostics'), current: this.screen() === 'diagnostico' },
-        { id: 'regional', label: this.t('regional'), current: this.screen() === 'regional' },
-    ]);
     log(kind: string, detail: string): void {
         this.events.update((items) => [{ time: new Date().toLocaleTimeString('es-ES'), kind, detail }, ...items].slice(0, 30));
     }
-    navigate(id: string): void {
-        if (!['clientes', 'diagnostico', 'regional'].includes(id)) return;
-        this.screen.set(id); this.log('navigation', id);
-    }
     changeTheme(id: string): void {
-        if (this.theme.activate(id)) this.log('theme', id);
+        if (this.activateTheme(id)) {
+            if (this.policy().preference) this.preference.set(id);
+            this.log('theme', id);
+        } else this.log('theme-rejected', id);
     }
     edit(intent: FormFieldEdit): void {
         if (this.session.locked) return;

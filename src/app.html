@@ -1,5 +1,5 @@
 <aur-theme-shell [heading]="heading" [content]="content" [footer]="footer"
-    [navigation]="navigation()" (navigationSelected)="navigate($event.itemId)" />
+    [menus]="menus()" [menuPlacements]="menuPlacements" (menuSelected)="selectMenu($event)" />
 <ng-template #heading>
     <div class="app-heading">
         <div><p class="eyebrow">{{ t('brand') }}</p><h1>{{ t('clients') }}</h1><p class="subtitle">{{ t('subtitle') }}</p></div>
@@ -13,14 +13,24 @@
                 @for (item of locales; track item) { <option [value]="item">{{ item }}</option> }
             </select>
         </label>
-        <label class="theme-picker">{{ t('theme') }}<select [attr.aria-label]="t('theme')" [value]="theme.current().id" (change)="changeTheme($any($event.target).value)">
-                @for (item of themes; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+        <label class="theme-picker">{{ t('themeContext') }}
+            <select [attr.aria-label]="t('themeContext')" [value]="context()" (change)="changeContext($any($event.target).value)">
+                <option value="development">{{ t('development') }}</option><option value="white-label">{{ t('whiteLabel') }}</option><option value="restricted">{{ t('restricted') }}</option>
             </select>
         </label>
+        @if (policy().selector) {
+        <label class="theme-picker">{{ t('theme') }}<select [attr.aria-label]="t('theme')" [value]="theme.current().id" (change)="changeTheme($any($event.target).value); $any($event.target).value = theme.current().id">
+                @for (item of themes(); track item.id) { <option [value]="item.id" [selected]="theme.current().id === item.id">{{ item.label }}</option> }
+            </select>
+        </label>
+        }
     </div>
 </ng-template>
 <ng-template #content>
     <div class="page-content">
+        @if (simulated(); as title) {
+            <section data-testid="simulated-screen" [attr.aria-label]="t(title)"><h2>{{ t(title) }}</h2><p>{{ t('futureScreen') }}</p></section>
+        }
         <section class="workspace" [hidden]="screen() !== 'clientes'" [attr.aria-label]="t('editing')">
             <header class="workspace-title"><div><p class="eyebrow">{{ t('fixture') }}</p><h2>{{ t('explore') }}</h2></div>
                 <span class="state-pill" data-testid="dirty">{{ state().dirty ? t('dirty') : t('clean') }}</span>

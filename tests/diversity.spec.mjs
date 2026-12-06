@@ -6,7 +6,7 @@ const field = (page) => form(page).locator('aur-form-field[data-aur-field="activ
 const name = (page) => form(page).getByRole('textbox', { name: 'Nombre', exact: true });
 const active = async (page) => JSON.parse(await page.getByTestId('document').textContent()).properties.active.input;
 const events = (page) => page.getByTestId('events').textContent();
-const action = (page, label) => page.getByRole('navigation', { name: 'Secciones de la aplicación' }).getByRole('button', { name: label, exact: true });
+const action = (page, label) => page.getByRole('navigation').getByRole('button', { name: label, exact: true });
 const faults = new WeakMap();
 test.beforeEach(async ({ page }) => {
     const errors = []; faults.set(page, errors);
@@ -33,9 +33,18 @@ test('sidebar, horizontal command bar and contextual navigation keep both action
         if (id === 'cyberpunk') {
             await expect(page.locator('[data-shell-layout="command-bar"]')).toBeVisible();
             const first = await action(page, 'Clientes').boundingBox();
-            const second = await action(page, 'Diagnóstico de revisión').boundingBox();
-            expect(Math.abs(first.y - second.y)).toBeLessThan(3);
-            expect(second.x).toBeGreaterThan(first.x);
+            const second = await page.locator('[data-aur-menu=primary] summary').boundingBox();
+            if (info.project.name === 'desktop') {
+                expect(Math.abs(first.y - second.y)).toBeLessThan(3);
+                expect(second.x).toBeGreaterThan(first.x);
+            } else {
+                // The longer typed hierarchy label may wrap on a narrow command bar.
+                for (const box of [first, second]) {
+                    expect(box.x).toBeGreaterThanOrEqual(0);
+                    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+                }
+                expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+            }
         }
         if (id === 'showcase-custom') {
             const summary = page.getByText('Secciones de la ficha', { exact: true });
