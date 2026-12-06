@@ -2,7 +2,7 @@
     [menus]="menus()" [menuPlacements]="menuPlacements" (menuSelected)="selectMenu($event)" />
 <ng-template #heading>
     <div class="app-heading">
-        <div><p class="eyebrow">{{ t('brand') }}</p><h1>{{ t('clients') }}</h1><p class="subtitle">{{ t('subtitle') }}</p></div>
+        <div><p class="eyebrow">{{ t('brand') }}</p><h1>{{ screenTitle() }}</h1><p class="subtitle">{{ t('subtitle') }}</p></div>
         <label class="theme-picker">{{ t('language') }}
             <select [attr.aria-label]="t('language')" [value]="i18n.language()" (change)="changeLanguage($any($event.target).value)">
                 @for (item of languages; track item.id) { <option [value]="item.id" [selected]="i18n.language() === item.id">{{ item.label }}</option> }
@@ -28,6 +28,7 @@
 </ng-template>
 <ng-template #content>
     <div class="page-content">
+        <showcase-orders [hidden]="screen() !== 'orders'" [listRequest]="ordersRequest()" />
         <section [hidden]="screen() !== 'inicio'" [attr.aria-label]="t('home')" data-testid="home">
             <h2>{{ t('home') }}</h2><p>{{ t('businessSimulation') }}</p>
             <dl class="metrics">@for (item of indicators(); track item.id) {
@@ -45,18 +46,15 @@
             <header class="workspace-title"><div><p class="eyebrow">{{ t('fixture') }}</p><h2>{{ t('explore') }}</h2></div>
                 <span class="state-pill" data-testid="dirty">{{ state().dirty ? t('dirty') : t('clean') }}</span>
             </header>
-            <p class="simulation-note">{{ t('simulation') }}</p><button type="button" (click)="navigate('customers')">{{ t('backToCustomers') }}</button>
+            <p class="simulation-note">{{ t('simulation') }}</p>
             <aur-theme-panel>
-                <aur-form [definition]="translatedDefinition()" [layout]="translatedLayout()" [contexts]="contexts()"
+                <aur-form (actionSelected)="editorAction($event)" [definition]="translatedDefinition()" [layout]="translatedLayout()" [contexts]="contexts()"
                     [collectionContexts]="collectionContexts()" [viewState]="view()"
                     (viewStateChange)="view.set($event)" (fieldEdit)="edit($event)"
                     (collectionEdit)="cell($event)" (collectionChange)="structural($event)"
                     (fieldTouched)="touch($event.path)" (collectionTouched)="touch($event.path)" />
             </aur-theme-panel>
-            <div class="save-bar"><div class="save-buttons">
-                <button class="primary" type="button" (click)="save()" [disabled]="saving() || confirming()">{{ saving() ? t('saving') : t('save') }}</button>
-                <button type="button" (click)="discard()" [disabled]="saving() || confirming() || !state().dirty">{{ t('discard') }}</button>
-            </div><p role="status" data-testid="save-message">{{ t(message()) }}</p></div>
+            <div class="save-bar"><p role="status" data-testid="save-message">{{ t(message()) }}</p></div>
             <aur-feedback-summary [feedback]="binding().feedback" [label]="t('review')" [labelPath]="labelPath" [reveal]="reveal" />
         </section>
         <section class="regional" [hidden]="screen() !== 'regional'" [attr.aria-label]="t('regional')">

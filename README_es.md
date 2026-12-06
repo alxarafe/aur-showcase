@@ -364,3 +364,79 @@ No cambian el commit AUR instalado, manifiestos, versiones, lockfiles ni pins Do
 La verificación del 2026-12-06 se ejecutó exclusivamente en Docker. Las comprobaciones focalizadas cubrieron normalización, descripciones duplicadas, valores exactos, selección por rango, páginas de cinco, aislamiento de selecciones, navegación a maestros, borradores y guardados aceptados/rechazados. El `./bin/check` final superó restauración/instalación APF y exports públicos, 20 pruebas Node y compilación; pasaron directamente 46 de los 48 casos de navegador. Los otros dos correspondían a la misma aserción legacy de recarga en escritorio/móvil: ahora se abre Inicio, por lo que la prueba debe reabrir CLI-001 antes de comprobar la semilla restaurada. Solo cambió ese paso de navegación de la prueba; su reejecución focalizada pasó 2/2 sobre la compilación de aplicación sin cambios. Quedan cubiertos los 48 casos sin repetir toda la batería. Se conserva el informe completo original en `artifacts/browser-results.json` y el de los casos corregidos en `artifacts/app-001a-reload-results.json`. Se inspeccionaron capturas de Inicio/artículos, incluido el desplazamiento horizontal de la tabla móvil. Persiste el aviso no fatal de Node sobre módulos sin tipo declarado. No se evaluaron otros navegadores/versiones Angular ni certificación completa de accesibilidad.
 
 La auditoría existente `./bin/audit` pasó sobre los 94 archivos versionados; también pasó `git diff --check`. Todas las fuentes, pruebas y documentación necesarias están versionadas; las evidencias generadas y los archivos APF privados siguen excluidos de Git.
+
+## Pedidos y documentos relacionados (AUR-SHOWCASE-APP-001B)
+
+Esta entrega sustituye las afirmaciones de APP-001A «sin pedidos» y «solo CLI-001 editable». Ventas → Pedidos incorpora `ListGrid` público con búsqueda por número/identidad/descripción del cliente, filtro de estado, ordenación estable por número/fecha, páginas de cinco y selección múltiple/por rango controlada. Hay seis pedidos deterministas en memoria. PED-001 abre el editor; los demás son exclusivamente de consulta. Se conservan los cuatro maestros, CLI-001, seis temas, políticas, ES/EN/FR y formatos regionales.
+
+Existen exactamente dos sesiones editables fijas: la `DocumentSession` original de CLI-001 y la de PED-001 en `OrderWorkspace`. Reabrir PED-001 reutiliza esa sesión y el mismo `FormComposition` retenido. La cabecera contiene número, identidad del cliente, fecha, estado y observaciones. La colección pública del formulario renderiza `DetailGrid` con identidad del artículo, cantidad, precio unitario, descuento porcentual e importe calculado de solo lectura. Los selectores proceden de `BusinessStore` y muestran identidad y descripción; el documento almacena las identidades. Cambiar de artículo no sobrescribe un precio negociado. Las filas nuevas reciben claves locales monótonas; las intenciones públicas de alta/baja/movimiento de AUR conservan las identidades supervivientes. No se introduce un gestor documental general.
+
+`src/orders/decimal.ts` emplea coeficientes `BigInt` con signo y contadores enteros acotados de escala. Las magnitudes empresariales nunca pasan por `Number`. La cantidad debe ser positiva (mínimo 0.0001), el precio no negativo y el descuento estar entre 0 y 100; el contrato público `validateField` admite entradas decimales con escala matemática normalizada máxima de cuatro y precisión máxima de 38 (sin notación exponencial). Cálculo y validación comparten `ORDER_DECIMAL_RULES`; los ceros fraccionarios finales no consumen escala matemática y se conserva la grafía documental original. Cada línea calcula `cantidad × precio × (100 − descuento) / 100` y redondea una vez, por mitades hacia arriba, a dos decimales monetarios. El total suma exactamente esos importes redondeados. Por ejemplo, `2 × 10.1250 × 90% = 18.23`; dos líneas independientes de 0.0050 redondeadas suman 0.02. Se conservan magnitudes superiores al rango seguro de Number. Se pueden previsualizar borradores decimales sintácticamente válidos sin sustituir sus entradas documentales sin pérdida; una operación incompleta/inválida o una colección vacía muestra total no disponible, nunca un cero supuesto. Importe y total son proyecciones derivadas, no campos editables/almacenados. El formato público de AUR presenta monedas/fechas regionalmente y se muestra también el total canónico exacto.
+
+El plan declarativo de AUR valida cabecera y líneas, incluida la pertenencia de identidades de cliente/artículo. Una comprobación del showcase exige al menos una línea. `FeedbackSummary` ordena los errores según cabecera/fila/columna del layout y utiliza las APIs públicas de revelado para expandir pestañas y enfocar errores. La edición ordinaria no solicita navegación al error. Las acciones de edición/estructura/guardado se protegen mientras la sesión está bloqueada; el modo de respuesta se captura al enviar. El rechazo simulado añade feedback semántico al número y conserva el borrador. Solo una aceptación aplicada actualiza PED-001 en `BusinessStore.orders`; cambiar el número puede mover el registro a otra página ordenada. El descarte explícito usa `requestDiscard` y confirmación; solo si se permite vuelve a la última base aceptada. Recargar restaura todas las semillas.
+
+| Catálogo semilla independiente | Registros | Relaciones por identidad |
+| --- | --- | --- |
+| Pedidos | 6 | Clientes y artículos de líneas |
+| Albaranes | 3 | `order_ids[]`, `invoice_ids[]` |
+| Facturas | 3 | `order_ids[]`, `delivery_ids[]`, total semilla independiente |
+
+PED-001 tiene dos albaranes y dos facturas. ALB-001 referencia PED-001/PED-002 y FAC-001/FAC-002; FAC-002 referencia ALB-001/ALB-002. Los listados relacionados se montan en las pestañas Albaranes y Facturas mediante plantillas `FormSlot` públicas. Seleccionar una fila abre consulta de solo lectura con enlaces explícitos por identidad en ambos sentidos. Volver a PED-001 conserva borrador, claves de líneas reordenadas, pestaña activa y nodo del formulario. Otros pedidos semilla pueden consultarse sin crear sesiones. Fechas e importes de los documentos relacionados son datos independientes: editar/guardar el pedido no genera, modifica, reconcilia ni reparte albaranes/facturas. No hay backend, persistencia, informes ni procesamiento fiscal.
+
+Implementación: `src/orders/model.ts` (documentos/relaciones), `definition.ts` (formulario/esquema públicos), `decimal.ts` (aritmética exacta), `workspace.ts/html` (editor fijo, listado y consulta). Las pruebas anteriores ahora delimitan explícitamente el formulario CLI-001 y sus grids, porque también existe el formulario/listado retenido del pedido. Las ramas de menú Maestros y Ventas se identifican por separado. Estas adaptaciones conservan las aserciones funcionales anteriores. No se modifican fuentes AUR/ARP, contratos públicos, dependencias, versiones, lockfiles, distribución ni pins Docker/CI.
+
+Verificación inicial de APP-001B (2026-12-06, solo Docker, anterior a las correcciones arquitectónicas): tras las pruebas focalizadas se ejecutó un `./bin/check` completo. Pasaron restauración/instalación APF y exports públicos, las 24 pruebas Node y la compilación. En esa ejecución pasaron 56/58 casos de navegador; los dos fallos correspondían a capturar la referencia de la prueba de relaciones antes de que el DOM reflejara la reordenación ya realizada. Después solo cambió la sincronización de esa prueba: espera las claves reordenadas antes de capturar la referencia. Su reejecución escritorio/móvil pasó 2/2 sobre la compilación de aplicación sin cambios, cubriendo los 58 casos sin repetir el comando completo. En aquella fase se generaron los informes completo y focalizado en `artifacts/browser-results.json` y `artifacts/app-001b-relations-results.json`. Ese resultado inicial no constituye una sola ejecución completa verde de 58 pruebas; las ejecuciones posteriores pueden sustituir los informes generados. Persiste el aviso no fatal de Node sobre módulos sin tipo declarado. Se inspeccionaron capturas del editor de líneas, incluido el desplazamiento horizontal móvil. Otros navegadores/versiones Angular, certificación completa de accesibilidad y corrección contable/fiscal de producción quedan fuera de esta entrega simulada.
+
+En la entrega inicial, `./bin/audit` pasó sobre los 101 archivos versionados; pasó `git diff --check`. Todas las fuentes, pruebas y documentación necesarias están versionadas; las evidencias generadas y los archivos APF privados siguen excluidos de Git.
+
+## Aceptación arquitectónica de APP-001B (AUR-AUDIT-ARCH-001)
+
+Los ocho commits correctivos locales de `8aa86f6` a `aff1161` completan la
+revisión del consumidor. La evidencia de entrega anterior es histórica. La fuente
+AUR instalada sigue siendo `61c02f85b083c1bd4f13641a48d147957ef71639`; no cambian
+versiones, inventario, lockfiles, pins Docker ni contratos públicos del runtime.
+
+- Cálculo decimal y validación pública comparten la regla de admisión. Las
+  consultas de solo lectura usan `FormComposition`; las relaciones emplean
+  proyecciones públicas de listados y guardar/descartar usa acciones declarativas
+  sin sustituir las protecciones de sesión.
+- Se delimita el CSS del consumidor y se sustituyen selectores privados por tokens
+  públicos donde existe soporte. Las excepciones de rejillas, menús, formularios
+  y estados inválidos son temporales explícitas; el runtime necesita puertos de
+  presentación interna sustituibles.
+- Las consultas inmediatas solo reinician la página ante cambios efectivos.
+  Reaplicar la consulta actual conserva página y selección. Véase la
+  [política de consultas](docs/list-query-policy.md).
+- Se separan plantillas y estilos de componentes; encabezado principal y título
+  del navegador siguen la pantalla y el idioma activos. Las pruebas funcionales
+  de navegador usan controles accesibles e identidades estables cuando es posible.
+  Véanse los [límites de pruebas](docs/browser-test-boundaries.md).
+
+Evidencia de aceptación (2026-12-06, commit de aplicación revisado `aff1161`):
+la ejecución completa Docker comunicada supera **58/58** casos de navegador
+(Chromium escritorio/móvil, 2,3 minutos). El comando secuencial `bin/check` llega
+a Playwright solo después de comprobar paquetes, superar las pruebas Node y
+compilar producción. La batería unitaria contiene 29 casos previstos (20 de
+APP-001A, cinco de pedidos y cuatro de estado de listados); no se ha aportado por
+separado el recuento TAP final exacto. Pasan `git diff --check` y la auditoría de
+publicación: 111 archivos versionados, 16 imágenes curadas de galería, aislamiento
+de dependencias, metadatos Apache-2.0 y ausencia de patrones detectados de
+credenciales/rutas privadas. La revisión del diff acumulado de `b08ede7` a
+`aff1161` no identifica cambios bloqueantes del consumidor.
+
+La revisión manual de las 34 capturas PNG generadas aportadas, de escritorio y
+móvil, abarca los seis temas, Inicio, catálogos, líneas de pedido, ejemplos
+regionales y feedback. No se identifica un bloqueo visual para el demostrador
+simulado. Quedan como trabajo de presentación las acciones de apariencia nativa,
+la división de etiquetas de selección, el scroll horizontal de rejillas, la altura
+de navegación móvil, los bordes anidados, los encabezados repetidos y los
+diagnósticos de valores exactos visibles. No se sustituye la galería curada. Las
+capturas no constituyen una referencia de comparación píxel a píxel, certificación
+WCAG ni prueba de preparación para un ERP comercial. Las evidencias generadas
+siguen fuera de Git.
+
+La siguiente evolución arquitectónica corresponde a AUR (puertos de presencia,
+menús, formularios, rejillas, feedback y acciones). Los 265 iconos SVG propuestos
+por separado no forman parte de esta entrega. No se añaden backend, persistencia
+ni semántica contable. Esta documentación registra la aceptación del código
+revisado, no afirma que ya se haya publicado, fusionado o liberado.

@@ -1,0 +1,30 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+button, select {
+    font: inherit;
+    max-width: 100%;
+}
+
+pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+code {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+dl {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    gap: .5rem;
+}
+
+dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}

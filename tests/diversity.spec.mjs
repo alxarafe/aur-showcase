@@ -2,7 +2,7 @@ import { openFixture, openCustomerRow } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
 const theme = (page) => page.getByRole('combobox', { name: 'Tema visual', exact: true });
-const form = (page) => page.locator('aur-form');
+const form = (page) => page.locator('section.workspace aur-form');
 const field = (page) => form(page).locator('aur-form-field[data-aur-field="active"]');
 const name = (page) => form(page).getByRole('textbox', { name: 'Nombre', exact: true });
 const active = async (page) => JSON.parse(await page.getByTestId('document').textContent()).properties.active.input;
@@ -34,7 +34,7 @@ test('sidebar, horizontal command bar and contextual navigation keep both action
         if (id === 'cyberpunk') {
             await expect(page.locator('[data-shell-layout="command-bar"]')).toBeVisible();
             const first = await action(page, 'Clientes').boundingBox();
-            const second = await page.locator('[data-aur-menu=primary] summary').boundingBox();
+            const second = await page.locator('[data-aur-menu-item=business] > details > summary').boundingBox();
             if (info.project.name === 'desktop') {
                 expect(Math.abs(first.y - second.y)).toBeLessThan(3);
                 expect(second.x).toBeGreaterThan(first.x);

@@ -1,35 +1,16 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { ListGrid, AurFormattedValue, type ListGridContext, type ListQuery, type ListQueryChange, type ListPageChange, type ListSelectionChange, type ListSelectionRangeChange, type GridColumn } from '@alxarafe/aur';
+import { ListGrid, FormComposition, FormSlot, AurFormatter, type ListGridContext, type ListQuery, type ListQueryChange, type ListPageChange, type ListSelectionChange, type ListSelectionRangeChange, type GridColumn } from '@alxarafe/aur';
 import { ShowcaseText } from '../i18n/catalogs';
 import { BusinessStore } from './store';
+import { consultation } from './consultation';
 import { EMPTY_QUERY, catalogPage, related, type CatalogId, type CatalogQuery, type Article, type Customer } from './catalogs';
+import { applyListQuery, requestedPageOffset, selectListKey, selectListRange } from './list-state';
 interface View { readonly query: CatalogQuery; readonly selected: readonly string[]; readonly detail?: string; }
 @Component({
-    selector:'showcase-catalog', imports:[ListGrid, AurFormattedValue],
-    template:`<section [attr.aria-label]="t(catalog())" data-testid="catalog-workspace">
-        <h2>{{ t(catalog()) }}</h2><p>{{ t('businessSimulation') }}</p>
-        <p data-testid="selected-records">{{ t('selectedRecords') }}: {{ view().selected.join(', ') || '—' }}</p>
-        <aur-list-grid [context]="grid()" [query]="query()" [paging]="page()" [selectedKeys]="view().selected" [regionalCounts]="true"
-            (queryChange)="queryChange($event)" (queryApply)="apply($event)" (pageChange)="pageChange($event)"
-            (selectionChange)="select($event)" (selectionRangeChange)="range($event)" (rowSelected)="open($event)" />
-        @if (detail(); as row) {
-            <section data-testid="catalog-detail" [attr.aria-label]="t('recordDetail')">
-                <h3>{{ t('recordDetail') }} · {{ row.id }}</h3><p>{{ t('readOnlyRecord') }}</p>
-                <dl><dt>{{ t('recordId') }}</dt><dd>{{ row.id }}</dd><dt>{{ t('description') }}</dt><dd>{{ row.description }}</dd>
-                    <dt>{{ t('recordStatus') }}</dt><dd>{{ row.active ? t('enabled') : t('inactive') }}</dd>
-                    @if (article(); as item) {
-                        <dt>{{ t('families') }}</dt><dd><button type="button" (click)="master('families',item.familia_id)">{{ item.familia_id }} · {{ relations()['familyDescription'] }}</button></dd>
-                        <dt>{{ t('suppliers') }}</dt><dd><button type="button" (click)="master('suppliers',item.proveedor_id)">{{ item.proveedor_id }} · {{ relations()['supplierDescription'] }}</button></dd>
-                        <dt>{{ t('price') }}</dt><dd><aur-formatted-value [value]="item.price" [format]="money" /><code>{{ item.price }}</code></dd>
-                        <dt>{{ t('stock') }}</dt><dd><aur-formatted-value [value]="item.stock" [format]="integer" /><code>{{ item.stock }}</code></dd>
-                    }
-                    @if (customer(); as item) { <dt>{{ t('credit') }}</dt><dd><aur-formatted-value [value]="item.credit" [format]="money" /></dd> }
-                    @if (email(); as value) { <dt>{{ t('email') }}</dt><dd>{{ value }}</dd> }
-                </dl><button type="button" (click)="update({ detail:undefined })">{{ t('closeRecord') }}</button>
-            </section>
-        }
-    </section>`,
-    styles:[`:host{display:block;min-width:0}[hidden]{display:none!important}dl{display:grid;grid-template-columns:minmax(5rem,1fr) minmax(0,3fr);gap:.5rem}dd{margin:0;overflow-wrap:anywhere}code{display:block;overflow-wrap:anywhere}button{font:inherit;max-width:100%;white-space:normal}`],
+    selector: 'showcase-catalog',
+    imports: [ListGrid, FormComposition, FormSlot],
+    templateUrl: './catalog-workspace.html',
+    styleUrl: './catalog-workspace.css',
 })
 export class CatalogWorkspace {
     readonly catalog = input.required<CatalogId>();
@@ -47,6 +28,27 @@ export class CatalogWorkspace {
     readonly customer = computed(() => this.catalog() === 'customers' ? this.detail() as Customer | undefined : undefined);
     readonly email = computed(() => { const row = this.detail(); return row && 'email' in row ? String(row.email) : undefined; });
     readonly relations = computed(() => this.detail() ? related(this.store.data(),this.detail()!) : {});
+    private readonly formatter=inject(AurFormatter);
+    readonly recordForm=computed(()=>{
+        const row=this.detail();if(!row)return undefined;
+        const t=this.t, item=this.article(), customer=this.customer(), email=this.email();
+        const fields=[{id:'recordId',label:t('recordId'),value:row.id},{id:'description',label:t('description'),value:row.description},{id:'recordStatus',label:t('recordStatus'),value:t(row.active?'enabled':'inactive')}];
+        const actions=[{id:'close',label:t('closeRecord'),enabled:true}];
+        if(item){
+            const family=`${item.familia_id} · ${this.relations()['familyDescription']}`, supplier=`${item.proveedor_id} · ${this.relations()['supplierDescription']}`;
+            fields.push({id:'family',label:t('families'),value:family},{id:'supplier',label:t('suppliers'),value:supplier},{id:'price',label:t('price'),value:this.formatter.format(item.price,this.money)},{id:'stock',label:t('stock'),value:this.formatter.format(item.stock,this.integer)});
+            actions.push({id:'family',label:family,enabled:true},{id:'supplier',label:supplier,enabled:true});
+        }
+        if(customer)fields.push({id:'credit',label:t('credit'),value:this.formatter.format(customer.credit,this.money)});
+        if(email)fields.push({id:'email',label:t('email'),value:email});
+        return consultation('catalog-consult',t('recordDetail'),fields,actions,item?[{id:'exact',label:t('exact')}]:[]);
+    });
+    recordAction(id:string):void {
+        const item=this.article();
+        if(id==='close')this.update({detail:undefined});
+        else if(id==='family'&&item)this.master('families',item.familia_id);
+        else if(id==='supplier'&&item)this.master('suppliers',item.proveedor_id);
+    }
     readonly query = computed<ListQuery>(() => {
         const q = this.view().query, t = this.t;
         const choice = (value:string,label:string) => ({ value,label });
@@ -73,27 +75,23 @@ export class CatalogWorkspace {
     update(patch: Partial<View>, id=this.catalog()): void { this.views.update(views=>({...views,[id]:{...views[id],...patch}})); }
     queryChange(change: ListQueryChange): void { this.apply([change]); }
     apply(changes: readonly ListQueryChange[]): void {
-        const inputs = this.query().inputs;
-        const query = { ...this.view().query,offset:0 };
-        for(const change of changes) {
-            const control = inputs.find(input=>input.id===change.id);
-            if(!control || (control.choices && !control.choices.some(choice=>choice.value===change.value))) continue;
-            (query as unknown as Record<string,string|number>)[change.id]=change.value;
-        }
-        this.update({query});
+        const current=this.view().query;
+        const query=applyListQuery(current,this.query().inputs,changes);
+        if(query!==current)this.update({query});
     }
     pageChange(change: ListPageChange): void {
-        const page=this.page();
-        if(change.pageSize!==page.pageSize || (change.direction==='next'?!page.next:!page.previous)) return;
-        this.update({query:{...this.view().query,offset:change.direction==='next'?page.offset+page.pageSize:page.offset-page.pageSize}});
+        const offset=requestedPageOffset(this.page(),change);
+        if(offset!==undefined)this.update({query:{...this.view().query,offset}});
     }
     select(change: ListSelectionChange): void {
-        if(!this.page().rows.some(row=>row.id===change.key)) return;
-        this.update({selected:change.selected?[...new Set([...this.view().selected,change.key])]:this.view().selected.filter(key=>key!==change.key)});
+        const current=this.view().selected;
+        const selected=selectListKey(current,this.page().rows,change);
+        if(selected!==current)this.update({selected});
     }
     range(change: ListSelectionRangeChange): void {
-        const visible=new Set(this.page().rows.map(row=>row.id));
-        this.update({selected:[...new Set([...this.view().selected,...change.keys.filter(key=>visible.has(key))])]});
+        const current=this.view().selected;
+        const selected=selectListRange(current,this.page().rows,change);
+        if(selected!==current)this.update({selected});
     }
     open(id:string): void {
         if(!this.store.data()[this.catalog()].some(row=>row.id===id)) return;

@@ -9,6 +9,7 @@ import {
 import { SHOWCASE_THEMES } from './themes/presentations';
 import { THEME_CHOICES, THEME_POLICIES, themeContext, effectiveThemePolicy, activateAllowedTheme } from './themes/selection-policy';
 import { showcaseMenus, MENU_PLACEMENTS, menuDestination } from './navigation/menus';
+import { OrderWorkspace } from './orders/workspace';
 import { BusinessStore } from './business/store';
 import { CatalogWorkspace } from './business/catalog-workspace';
 import { CATALOG_IDS, type CatalogId } from './business/catalogs';
@@ -23,7 +24,7 @@ import { contactFeedback } from './clientes/contact-validation';
 import { focusSubmissionErrors } from './save-feedback';
 import { simulatedSave, type AdapterMode } from './clientes/adapter';
 @Component({
-    selector: 'aur-showcase', imports: [CatalogWorkspace, ThemeShellOutlet, ThemePanelOutlet, FormComposition, FeedbackSummary, AurFormattedValue],
+    selector: 'aur-showcase', imports: [OrderWorkspace, CatalogWorkspace, ThemeShellOutlet, ThemePanelOutlet, FormComposition, FeedbackSummary, AurFormattedValue],
     templateUrl: './app.html',
 })
 export class App {
@@ -42,7 +43,16 @@ export class App {
     changeLanguage(language: string): void {
         this.i18n.setLanguage(language);
     }
-    readonly translatedDefinition = computed(() => ({ ...definition, label: this.t('form') }));
+    readonly translatedDefinition = computed(() => ({ ...definition, label: this.t('form'), actions:[
+        {id:'save',label:this.t(this.saving()?'saving':'save'),enabled:!this.saving()&&!this.confirming()},
+        {id:'discard',label:this.t('discard'),enabled:!this.saving()&&!this.confirming()&&this.state().dirty},
+        {id:'back',label:this.t('backToCustomers'),enabled:true},
+    ] }));
+    editorAction(id:string):void {
+        if(id==='save')void this.save();
+        else if(id==='discard'&&this.state().dirty)void this.discard();
+        else if(id==='back')this.navigate('customers');
+    }
     readonly translatedLayout = computed(() => ({ ...layout, tabs: layout.tabs.map(tab => ({ ...tab,
         label: this.t(tab.id === 'addresses' ? 'addressesTab' : tab.id),
         sections: tab.sections.map(section => ({ ...section, label: this.t(tab.id === 'addresses' ? 'addressesTab' : tab.id),
@@ -69,7 +79,8 @@ export class App {
         if (destination) this.navigate(destination);
     }
     navigate(destination: string): void {
-        if (CATALOG_IDS.includes(destination as CatalogId)) { this.catalog.set(destination as CatalogId); this.screen.set('catalog'); }
+        if (destination === 'orders') { this.ordersRequest.update(n=>n+1); this.screen.set('orders'); }
+        else if (CATALOG_IDS.includes(destination as CatalogId)) { this.catalog.set(destination as CatalogId); this.screen.set('catalog'); }
         else if (['inicio','clientes','diagnostico','regional','profile-demo'].includes(destination)) this.screen.set(destination);
         else return;
         this.log('navigation', destination);
@@ -81,9 +92,21 @@ export class App {
     private readonly tick = signal(0);
     readonly view = signal<FormViewState>({});
     readonly screen = signal('inicio');
+    readonly ordersRequest=signal(0);
     readonly business = inject(BusinessStore);
     readonly catalogIds = CATALOG_IDS;
     readonly catalog = signal<CatalogId>('customers');
+    readonly screenTitle = computed(() => {
+        switch (this.screen()) {
+            case 'catalog': return this.t(this.catalog());
+            case 'clientes': return this.t('editing');
+            case 'orders': return this.t('orders');
+            case 'diagnostico': return this.t('diagnostics');
+            case 'regional': return this.t('regional');
+            case 'profile-demo': return this.t('profileDemo');
+            default: return this.t('home');
+        }
+    });
     readonly indicators = computed(() => CATALOG_IDS.map(id => ({ id, total:String(this.business.data()[id].length), active:String(this.business.data()[id].filter(row=>row.active).length) })));
     readonly integerFormat = { kind:'integer' } as const;
     readonly adapterMode = signal<AdapterMode>('accept');
@@ -105,7 +128,7 @@ export class App {
         effect(() => {
             const document = this.root.nativeElement.ownerDocument;
             document.documentElement.lang = this.i18n.language();
-            document.title = `AUR · ${this.t('clients')}`;
+            document.title = `AUR · ${this.screenTitle()}`;
         });
         const unsubscribe = this.session.subscribe(() => this.tick.update((value) => value + 1));
         inject(DestroyRef).onDestroy(unsubscribe);
