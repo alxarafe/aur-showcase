@@ -1,8 +1,6 @@
-# AUR Showcase — revisión visual
+# AUR Showcase — aplicación simulada
 
-Aplicación de ejemplo Angular 22 independiente, local y bajo Apache-2.0. Usa siete paquetes APF
-instalados desde `.tgz`, nunca fuentes de AUR. No es una aplicación empresarial
-ni un nuevo motor de formularios. AUR no se modifica al ejecutar este proyecto.
+Aplicación empresarial simulada Angular 22 independiente, local y bajo Apache-2.0. Usa siete paquetes APF instalados desde `.tgz` y exclusivamente APIs públicas de AUR. Combina listados de maestros en memoria con la ficha Clientes existente; no es un ERP de producción ni un nuevo motor de formularios. AUR no se modifica al ejecutar este proyecto.
 
 ## Puesta en marcha
 
@@ -15,6 +13,8 @@ cd aur-showcase
 ./bin/check
 ./bin/dev
 ```
+
+La pantalla inicial es Inicio; usa **Editar CLI-001** (o Clientes → seleccionar CLI-001) para seguir el recorrido del formulario.
 
 Abre **http://localhost:4200** y termina con Ctrl+C. Puedes usar
 `AUR_SHOWCASE_PORT=4300 ./bin/dev`. Los cambios de `src/` se recargan mientras se
@@ -339,3 +339,28 @@ El registro continúa en `src/themes/presentations.ts`. `src/themes/selection-po
 Toda activación del consumidor pasa por `activateAllowedTheme` antes de llamar a `ThemeService.activate`. Las solicitudes desconocidas o no permitidas se rechazan y registran sin llamar a AUR, evitando que su fallback por ID desconocido active Default accidentalmente. Default permanece registrado como raíz técnica aunque no figure en el selector. Esta política frontend es de presentación: no es autorización, aislamiento de recursos entre tenants, multi-tenancy ni una frontera de seguridad. Todos los temas siguen cargados; no hay carga dinámica de paquetes, preferencias persistentes, autenticación ni modelo de resellers.
 
 Verificación (2026-12-06, solo Docker): el `./bin/check` final supera restauración/instalación APF y exports públicos, las 16 pruebas Node, compilación de producción y las 40 pruebas Chromium de escritorio/móvil. Se conservan los 34 casos de navegador anteriores; sus selectores legacy y aserciones geométricas responsive se adaptan a los menús tipados manteniendo comprobaciones funcionales, foco, borradores, valores exactos y validación. Los seis casos nuevos cubren jerarquía/destino actual, overflow/Escape/acciones deshabilitadas, los seis shells, políticas sin recrear el formulario, activaciones rechazadas, preferencias iniciales y ausencia de almacenamiento persistente. Pasan la auditoría de publicación existente y `git diff --check`. Las evidencias siguen excluidas en `artifacts/`; no se sustituyen las capturas curadas. Persiste el aviso no fatal de Node sobre módulos sin tipo declarado. No se certifican otros navegadores/versiones Angular, accesibilidad completa ni aprobación del diseño visual.
+
+## Aplicación empresarial simulada (AUR-SHOWCASE-APP-001A)
+
+Este apartado sustituye las descripciones anteriores del arranque y de los destinos empresariales simulados. Ahora se inicia en **Inicio**. Sus indicadores se derivan de los totales y registros activos de los catálogos en memoria; los accesos rápidos abren cada listado o el editor CLI-001 existente. El menú principal tipado incluye Inicio, Clientes y la jerarquía de maestros Proveedores, Familias y Artículos. Se conservan Diagnóstico, Formato regional, overflow de cuenta, los seis temas, ES/EN/FR y las tres políticas de disponibilidad. No se implementan pedidos.
+
+| Catálogo | Semillas deterministas | Interacción |
+| --- | --- | --- |
+| Clientes | 6, incluido CLI-001 / Taller del Norte | Listado y consulta; CLI-001 abre el editor existente |
+| Proveedores | 4 | Listado y consulta |
+| Familias | 4 identidades independientes | Listado y consulta; FAM-001 y FAM-002 se describen ambas como «Herramientas» |
+| Artículos | 12 | Listado y consulta; enlaces a los maestros de familia y proveedor relacionados |
+
+`src/business/catalogs.ts` contiene registros normalizados y deterministas y consultas locales de datos. Cada artículo almacena `familia_id` y `proveedor_id`, nunca copias de sus descripciones. Estas se resuelven para mostrar, buscar y ordenar. Los filtros de familia/proveedor usan identidad; sus opciones muestran descripción e ID para distinguir familias con igual descripción. La búsqueda compara identidad/descripción propias y descripciones relacionadas, sin distinguir mayúsculas y con normalización Unicode NFC. La ordenación descriptiva es léxica determinista, con desempate ascendente por ID inmutable incluso en orden descendente; no depende del formato regional. Todos los catálogos permiten búsqueda, filtro activo/inactivo/todos, orden por descripción/identidad y páginas de cinco registros. Artículos añade orden ascendente/descendente por descripción de familia y ascendente por descripción de proveedor. Se contemplan resultados vacíos y límites de página.
+
+`CatalogWorkspace` consume `ListGrid`, `ListGridContext`, `ListQuery` y los puertos públicos de selección/rango y paginación instalados. AUR renderiza controles de consulta, tabla, selección múltiple, rangos de teclado y paginación; el showcase solo suministra datos locales y acepta intenciones. No se introduce otro grid, renderizador de consultas ni motor de selección. Los cambios de consulta se aplican inmediatamente y se conserva la acción pública Aplicar. Cambiar búsqueda/filtros vuelve a la primera página. Cada catálogo conserva por separado consulta, página, identidades seleccionadas y registro consultado; la selección se acumula entre páginas y no se comparte entre catálogos. Navegar a un maestro relacionado abre la identidad exacta sin alterar su consulta de listado previa. «Cerrar consulta» vuelve a mostrar solo el listado.
+
+La única `DocumentSession` sigue siendo la sesión existente de CLI-001. Navegar oculta el formulario sin recrearlo, conservando borradores, pestañas, feedback y comportamiento de guardado pendiente y descarte. Se vuelve mediante Clientes → seleccionar CLI-001 o Inicio → Editar CLI-001. Solo un **guardado aceptado y aplicado** proyecta código/nombre/estado/crédito sobre la identidad estable `CLI-001` del listado; los resultados rechazados, bloqueados u obsoletos no lo actualizan. Editar el código no cambia esa identidad inmutable. El resto de clientes y los demás catálogos son de consulta. No se crean espacios multidocumento ni sesiones editables adicionales.
+
+Precios, crédito y existencias se conservan como cadenas canónicas. `GridColumn.valueFormat`, `AurFormattedValue` y el formato público de contadores presentan los valores regionalmente, sin convertirlos a `Number` de JavaScript. ART-001 incluye deliberadamente precio `9007199254740993.1250` y existencias `18446744073709551615` para demostrar precisión y escala; su consulta también muestra esas cadenas exactas. Los indicadores se derivan de las pequeñas colecciones semilla y se actualizan tras aceptar un cambio de estado. Todos los cambios y preferencias permanecen en memoria; recargar restaura las semillas. No hay backend, persistencia real, carga dinámica, mensajería, gráficos, autenticación ni edición multidocumento. La disponibilidad de temas sigue siendo una política de presentación, no seguridad ni aislamiento entre tenants.
+
+No cambian el commit AUR instalado, manifiestos, versiones, lockfiles ni pins Docker/CI. La galería curada existente refleja entregas anteriores; las capturas nuevas de inspección de Inicio/artículos y los informes de navegador se generan únicamente en `artifacts/`, excluido de Git.
+
+La verificación del 2026-12-06 se ejecutó exclusivamente en Docker. Las comprobaciones focalizadas cubrieron normalización, descripciones duplicadas, valores exactos, selección por rango, páginas de cinco, aislamiento de selecciones, navegación a maestros, borradores y guardados aceptados/rechazados. El `./bin/check` final superó restauración/instalación APF y exports públicos, 20 pruebas Node y compilación; pasaron directamente 46 de los 48 casos de navegador. Los otros dos correspondían a la misma aserción legacy de recarga en escritorio/móvil: ahora se abre Inicio, por lo que la prueba debe reabrir CLI-001 antes de comprobar la semilla restaurada. Solo cambió ese paso de navegación de la prueba; su reejecución focalizada pasó 2/2 sobre la compilación de aplicación sin cambios. Quedan cubiertos los 48 casos sin repetir toda la batería. Se conserva el informe completo original en `artifacts/browser-results.json` y el de los casos corregidos en `artifacts/app-001a-reload-results.json`. Se inspeccionaron capturas de Inicio/artículos, incluido el desplazamiento horizontal de la tabla móvil. Persiste el aviso no fatal de Node sobre módulos sin tipo declarado. No se evaluaron otros navegadores/versiones Angular ni certificación completa de accesibilidad.
+
+La auditoría existente `./bin/audit` pasó sobre los 94 archivos versionados; también pasó `git diff --check`. Todas las fuentes, pruebas y documentación necesarias están versionadas; las evidencias generadas y los archivos APF privados siguen excluidos de Git.

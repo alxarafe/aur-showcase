@@ -1,3 +1,4 @@
+import { openFixture, openCustomerRow } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const form = (page) => page.locator('aur-form');
 const field = (page, name) => form(page).getByRole('textbox', { name, exact: true });
@@ -11,7 +12,7 @@ test.beforeEach(async ({ page }) => {
     page.on('pageerror', (e) => faults.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') faults.push(m.text()); });
     page.on('request', (req) => { if (['fetch', 'xhr'].includes(req.resourceType())) faults.push('Unexpected transport: ' + req.url()); });
-    await page.goto('/');
+    await page.goto('/'); await openFixture(page);
     await expect(field(page, 'Nombre')).toHaveValue('Taller del Norte');
 });
 test.afterEach(async ({ page }) => expect(errors.get(page)).toEqual([]));
@@ -48,7 +49,7 @@ test('installed APF form supports edits, tabs, stable address rows and simulated
     await expect(field(page, 'Fecha de alta')).toHaveValue('2026-04-20');
     await expect(field(page, 'Límite de crédito')).toHaveValue('900719925.10');
     // Accepted state is only an in-memory baseline, never persistent storage.
-    await page.reload();
+    await page.reload(); await openFixture(page);
     await expect(field(page, 'Nombre')).toHaveValue('Taller del Norte');
 });
 test('visible validation and public error navigation survive all six themes with draft and focus', async ({ page }, info) => {
@@ -96,7 +97,7 @@ test('discard confirmation and simulated rejection preserve consumer-owned state
     await expect(page.getByTestId('validation')).toHaveText('valid');
     await expect(page.locator('.package-list li')).toHaveCount(7);
     await page.getByRole('combobox', { name: 'Respuesta simulada' }).selectOption('reject');
-    await navigate(page, 'Clientes').click();
+    await navigate(page, 'Clientes').click(); await openCustomerRow(page);
     await save(page).click();
     await expect(page.getByTestId('save-message')).toContainText('Guardado rechazado');
     await expect(field(page, 'Nombre')).toHaveValue('Borrador conservado');

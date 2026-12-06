@@ -5,7 +5,7 @@
         <div><p class="eyebrow">{{ t('brand') }}</p><h1>{{ t('clients') }}</h1><p class="subtitle">{{ t('subtitle') }}</p></div>
         <label class="theme-picker">{{ t('language') }}
             <select [attr.aria-label]="t('language')" [value]="i18n.language()" (change)="changeLanguage($any($event.target).value)">
-                @for (item of languages; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+                @for (item of languages; track item.id) { <option [value]="item.id" [selected]="i18n.language() === item.id">{{ item.label }}</option> }
             </select>
         </label>
         <label class="theme-picker">{{ t('locale') }}
@@ -28,6 +28,16 @@
 </ng-template>
 <ng-template #content>
     <div class="page-content">
+        <section [hidden]="screen() !== 'inicio'" [attr.aria-label]="t('home')" data-testid="home">
+            <h2>{{ t('home') }}</h2><p>{{ t('businessSimulation') }}</p>
+            <dl class="metrics">@for (item of indicators(); track item.id) {
+                <div><dt>{{ t(item.id) }}</dt><dd [attr.data-testid]="'indicator-' + item.id"><aur-formatted-value [value]="item.total" [format]="integerFormat" /> · {{ t('enabled') }}: <aur-formatted-value [value]="item.active" [format]="integerFormat" /></dd></div>
+            }</dl>
+            <h3>{{ t('quickLinks') }}</h3>
+            @for (id of catalogIds; track id) { <button type="button" (click)="navigate(id)">{{ t('openCatalog') }} {{ t(id) }}</button> }
+            <button type="button" (click)="navigate('clientes')">{{ t('editFixture') }}</button>
+        </section>
+        <showcase-catalog [hidden]="screen() !== 'catalog'" [catalog]="catalog()" (catalogChange)="navigate($event)" (editCustomer)="navigate('clientes')" />
         @if (simulated(); as title) {
             <section data-testid="simulated-screen" [attr.aria-label]="t(title)"><h2>{{ t(title) }}</h2><p>{{ t('futureScreen') }}</p></section>
         }
@@ -35,7 +45,7 @@
             <header class="workspace-title"><div><p class="eyebrow">{{ t('fixture') }}</p><h2>{{ t('explore') }}</h2></div>
                 <span class="state-pill" data-testid="dirty">{{ state().dirty ? t('dirty') : t('clean') }}</span>
             </header>
-            <p class="simulation-note">{{ t('simulation') }}</p>
+            <p class="simulation-note">{{ t('simulation') }}</p><button type="button" (click)="navigate('customers')">{{ t('backToCustomers') }}</button>
             <aur-theme-panel>
                 <aur-form [definition]="translatedDefinition()" [layout]="translatedLayout()" [contexts]="contexts()"
                     [collectionContexts]="collectionContexts()" [viewState]="view()"

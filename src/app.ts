@@ -9,6 +9,9 @@ import {
 import { SHOWCASE_THEMES } from './themes/presentations';
 import { THEME_CHOICES, THEME_POLICIES, themeContext, effectiveThemePolicy, activateAllowedTheme } from './themes/selection-policy';
 import { showcaseMenus, MENU_PLACEMENTS, menuDestination } from './navigation/menus';
+import { BusinessStore } from './business/store';
+import { CatalogWorkspace } from './business/catalog-workspace';
+import { CATALOG_IDS, type CatalogId } from './business/catalogs';
 import { ShowcaseText } from './i18n/catalogs';
 import { regionalSamples } from './i18n/regional';
 import inventory from '../package-inventory.json';
@@ -20,7 +23,7 @@ import { contactFeedback } from './clientes/contact-validation';
 import { focusSubmissionErrors } from './save-feedback';
 import { simulatedSave, type AdapterMode } from './clientes/adapter';
 @Component({
-    selector: 'aur-showcase', imports: [ThemeShellOutlet, ThemePanelOutlet, FormComposition, FeedbackSummary, AurFormattedValue],
+    selector: 'aur-showcase', imports: [CatalogWorkspace, ThemeShellOutlet, ThemePanelOutlet, FormComposition, FeedbackSummary, AurFormattedValue],
     templateUrl: './app.html',
 })
 export class App {
@@ -54,8 +57,8 @@ export class App {
     readonly policy = computed(() => effectiveThemePolicy(THEME_POLICIES[this.context()], this.registeredThemes, this.preference()));
     readonly themes = computed(() => THEME_CHOICES.filter(theme => this.policy().available.includes(theme.id)));
     readonly menuPlacements = MENU_PLACEMENTS;
-    readonly menus = computed(() => showcaseMenus(this.t, this.screen()));
-    readonly simulated = computed(() => ({ 'orders-demo': 'ordersDemo', 'products-demo': 'productsDemo', 'profile-demo': 'profileDemo' }[this.screen()]));
+    readonly menus = computed(() => showcaseMenus(this.t, this.screen() === 'catalog' ? this.catalog() : this.screen()));
+    readonly simulated = computed(() => ({ 'profile-demo': 'profileDemo' }[this.screen()]));
     changeContext(value: string): void {
         const context = themeContext(value);
         this.context.set(context);
@@ -63,7 +66,13 @@ export class App {
     }
     selectMenu(selection: MenuSelection): void {
         const destination = menuDestination(this.menus(), selection);
-        if (destination) { this.screen.set(destination); this.log('navigation', destination); }
+        if (destination) this.navigate(destination);
+    }
+    navigate(destination: string): void {
+        if (CATALOG_IDS.includes(destination as CatalogId)) { this.catalog.set(destination as CatalogId); this.screen.set('catalog'); }
+        else if (['inicio','clientes','diagnostico','regional','profile-demo'].includes(destination)) this.screen.set(destination);
+        else return;
+        this.log('navigation', destination);
     }
     private activateTheme(id: string): boolean {
         return activateAllowedTheme(this.policy(), this.registeredThemes, id, value => this.theme.activate(value));
@@ -71,7 +80,12 @@ export class App {
     readonly session = new DocumentSession(createDocumentState(initialDocument));
     private readonly tick = signal(0);
     readonly view = signal<FormViewState>({});
-    readonly screen = signal('clientes');
+    readonly screen = signal('inicio');
+    readonly business = inject(BusinessStore);
+    readonly catalogIds = CATALOG_IDS;
+    readonly catalog = signal<CatalogId>('customers');
+    readonly indicators = computed(() => CATALOG_IDS.map(id => ({ id, total:String(this.business.data()[id].length), active:String(this.business.data()[id].filter(row=>row.active).length) })));
+    readonly integerFormat = { kind:'integer' } as const;
     readonly adapterMode = signal<AdapterMode>('accept');
     readonly message = signal('initial');
     readonly confirming = signal(false);
@@ -195,6 +209,7 @@ export class App {
         this.message.set('pending');
         const outcome = await simulatedSave(result.submission, this.adapterMode());
         const applied = this.session.resolve(result.submission, outcome);
+        if (applied && outcome.kind === 'accepted') this.business.acceptCustomer(outcome.document);
         this.log('save-result', applied ? outcome.kind : 'stale');
         this.message.set(outcome.kind === 'accepted'
             ? 'accepted'

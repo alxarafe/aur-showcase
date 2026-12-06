@@ -5,11 +5,12 @@ export const MENU_PLACEMENTS: readonly MenuPlacement[] = Object.freeze([
     // Account intentionally has no placement: AUR owns its accessible overflow.
 ]);
 export function showcaseMenus(t: (key: string) => string, screen: string): readonly MenuDefinition[] {
-    const destination = (id: string, key: string): MenuItem => ({ id, label: t(key), action: id, current: screen === id });
+    const destination = (id: string, key: string): MenuItem => ({ id, label: t(key), action: id, current: screen === id || (id === 'customers' && screen === 'clientes') });
     return [
-        { id: 'primary', kind: 'primary', label: t('primaryMenu'), items: [destination('clientes', 'clients'),
+        { id: 'primary', kind: 'primary', label: t('primaryMenu'), items: [destination('inicio','home'),
+            destination('customers','clients'),
             { id: 'business', label: t('businessMenu'), children: [
-                destination('orders-demo', 'ordersDemo'), destination('products-demo', 'productsDemo'),
+                destination('suppliers','suppliers'), destination('families','families'), destination('articles','articles'),
             ] }] },
         { id: 'secondary', kind: 'secondary', label: t('secondaryMenu'), items: [
             destination('diagnostico', 'diagnostics'), destination('regional', 'regional'),

@@ -1,3 +1,4 @@
+import { openFixture, openCustomerRow } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
 const picker = page => page.getByRole('combobox', { name: 'Tema visual', exact: true });
@@ -14,15 +15,15 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
 test('three typed menus retain hierarchical destinations, current selection, overflow keyboard access and form across six shells', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/'); await openFixture(page);
     await name(page).fill('Documento conservado');
     const original = await snapshot(page); const node = await name(page).elementHandle();
     await primary(page).locator('summary').click();
-    await primary(page).getByRole('button', { name: 'Pedidos (simulación)', exact: true }).click();
+    await primary(page).getByRole('button', { name: 'Artículos', exact: true }).click();
     for (const id of themes) {
         await picker(page).selectOption(id);
-        await expect(page.getByTestId('simulated-screen')).toContainText('Destino simulado');
-        await expect(primary(page).getByRole('button', { name: 'Pedidos (simulación)', exact: true })).toHaveAttribute('aria-current', 'page');
+        await expect(page.locator('aur-list-grid table')).toHaveAccessibleName('Artículos');
+        await expect(primary(page).getByRole('button', { name: 'Artículos', exact: true })).toHaveAttribute('aria-current', 'page');
         await expect(primary(page).locator('details')).toHaveAttribute('open', '');
         expect(await snapshot(page)).toBe(original);
         await expect(page.locator('[data-aur-menu]')).toHaveCount(3);
@@ -42,12 +43,12 @@ test('three typed menus retain hierarchical destinations, current selection, ove
     await account.getByRole('button', { name: 'Perfil (simulación)', exact: true }).focus();
     await page.keyboard.press('Escape');
     await expect(more).toBeFocused(); await expect(more).toHaveAttribute('aria-expanded', 'false');
-    await primary(page).getByRole('button', { name: 'Clientes', exact: true }).click();
+    await primary(page).getByRole('button', { name: 'Clientes', exact: true }).click(); await openCustomerRow(page);
     await expect(name(page)).toHaveValue('Documento conservado');
     expect(await name(page).evaluate((element, old) => element === old, node)).toBe(true);
 });
 test('context policies retain document, navigation and draft; forbidden and unknown requests never activate Default', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/'); await openFixture(page);
     await name(page).fill('Política sin reinicio');
     const node = await name(page).elementHandle(); const original = await snapshot(page);
     await secondary(page).getByRole('button', { name: 'Diagnóstico de revisión', exact: true }).click();
@@ -77,7 +78,7 @@ test('context policies retain document, navigation and draft; forbidden and unkn
     // Remove test-injected options before checking the real rendered inventory.
     await picker(page).evaluate(select => [...select.options].filter(o => o.textContent === 'Injected test request').forEach(o => o.remove()));
     await expect(picker(page).locator('option')).toHaveCount(6);
-    await primary(page).getByRole('button', { name: 'Clientes', exact: true }).click();
+    await primary(page).getByRole('button', { name: 'Clientes', exact: true }).click(); await openCustomerRow(page);
     await expect(name(page)).toHaveValue('Política sin reinicio');
     expect(await name(page).evaluate((element, old) => element === old, node)).toBe(true);
 });
@@ -92,6 +93,6 @@ test('startup contexts validate optional preference and never persist it', async
         await expect(page.locator('aur-form')).toHaveClass('theme-' + expected);
         await expect(picker(page)).toHaveCount(visible ? 1 : 0);
     }
-    await page.goto('/'); await expect(picker(page)).toHaveValue('default');
+    await page.goto('/'); await openFixture(page); await expect(picker(page)).toHaveValue('default');
     expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local:0, session:0 });
 });

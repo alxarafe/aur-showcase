@@ -1,3 +1,4 @@
+import { openFixture, openCustomerRow } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
 const theme = (page) => page.getByRole('combobox', { name: 'Tema visual', exact: true });
@@ -12,7 +13,7 @@ test.beforeEach(async ({ page }) => {
     const errors = []; faults.set(page, errors);
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-    await page.goto('/');
+    await page.goto('/'); await openFixture(page);
     await expect(name(page)).toHaveValue('Taller del Norte');
 });
 test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
@@ -55,7 +56,7 @@ test('sidebar, horizontal command bar and contextual navigation keep both action
         }
         await action(page, 'Diagnóstico de revisión').click();
         await expect(page.getByTestId('state')).toHaveText('dirty');
-        await action(page, 'Clientes').click();
+        await action(page, 'Clientes').click(); await openCustomerRow(page);
         await expect(name(page)).toHaveValue('Borrador de navegación');
         expect(await name(page).evaluate((el, old) => el === old, node)).toBe(true);
     }
