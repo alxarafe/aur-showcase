@@ -307,3 +307,35 @@ Este repositorio no tiene workflows CI versionados. Los digests Docker de Node y
 Adaptaciones de compatibilidad: el catálogo francés incorpora las dos nuevas etiquetas públicas de formulario (185 claves AUR). El control BOOLEAN segmentado local dirige la entrada inicial al radio seleccionado y conserva la navegación nativa posterior con flechas; conserva así el foco al cambiar de tema con la composición instalada, sin cambiar valores del documento.
 
 Verificación (2026-12-06, solo Docker): generación limpia con `bin/pack` de AUR fijado, importación de siete paquetes con peers estrictos, restauración con vendor vacío, instalación APF y comprobaciones de procedencia/exports/resolución única, 11 pruebas Node, compilación de producción y las 34 pruebas Chromium de escritorio/móvil superadas. También pasan `bin/audit` y `git diff --check`. La primera aceptación detectó las etiquetas francesas pendientes y la regresión de foco del radio seleccionado; se corrigieron y pasaron la prueba afectada y toda la batería de navegador sobre la compilación final. Evidencias en `artifacts/`, excluido de Git. Persiste el aviso de Node sobre módulos TypeScript sin tipo declarado, sin fallo. No se certifican otros navegadores, otras versiones Angular, accesibilidad completa ni aprobación del diseño visual.
+
+## Menús tipados y disponibilidad de temas (AUR-SHOWCASE-MENU-001)
+
+Este apartado sustituye las descripciones anteriores de navegación legacy y sus disposiciones en la galería. La referencia AUR sigue siendo `61c02f85b083c1bd4f13641a48d147957ef71639`; no cambian versiones, dependencias ni lockfile.
+
+`src/navigation/menus.ts` proporciona árboles públicos `MenuDefinition`/`MenuItem`, ubicaciones `MenuPlacement` y un resolvedor de acciones consumidor para `MenuSelection`. AUR gestiona admisión, renderizado, jerarquía, ubicaciones y overflow. No se proporciona una segunda navegación legacy.
+
+| Menú | Destinos | Región pública |
+| --- | --- | --- |
+| Principal (`primary`) | Clientes; jerarquía de Pedidos/Productos simulados | `navigation-before` |
+| Herramientas (`secondary`) | Diagnóstico; Formato regional | `topbar-actions` |
+| Cuenta (`account`) | Jerarquía de Perfil simulado; Salir simulado deshabilitado | Sin asignación: overflow de AUR |
+
+Los resúmenes nativos permiten desplegar los futuros destinos. Se identifican expresamente como simulaciones y no implementan operaciones empresariales, inicio de sesión ni gestión de cuentas. La selección usa identidades de menú y elemento, independientes del texto traducido. El consumidor rechaza elementos y antecesores deshabilitados, además de las comprobaciones de los controles AUR.
+
+Los shells derivados de Default muestran el menú principal junto al contenido. El shell local Cyberpunk proyecta la región en su barra horizontal; Showcase Custom la proyecta dentro de su región contextual plegable. Ambos conservan las herramientas en la cabecera. `ThemeShellOutlet` mantiene el contenido: cambiar de tema o destino no recrea `DocumentSession` ni el formulario Clientes. Se conservan el destino seleccionado y los despliegues jerárquicos. Cuenta permanece accesible mediante «Más menús» de AUR; Escape cierra el overflow y devuelve el foco al botón de apertura.
+
+Limitaciones reales de esta revisión: los menús tipados usan `MenuView`, propiedad del host, y no los overrides legacy `ThemeArtifact.Navigation`. El shell todavía debe declarar los bindings públicos de presentación legacy (AUR suministra un árbol vacío en modo tipado), sin renderizar navegación legacy. El shell decide las regiones de proyección; ese puerto legacy no permite elegir otro renderizador tipado. La jerarquía utiliza listas y details/summary nativos, no una barra ARIA de aplicación con navegación mediante flechas. Las ubicaciones inexistentes o no disponibles van al overflow obligatorio del host. Ese overflow está fuera del shell reemplazable y no es un popup distinto para cada tema. Las capturas versionadas muestran la navegación anterior y no constituyen aprobación visual de este cambio.
+
+El registro continúa en `src/themes/presentations.ts`. `src/themes/selection-policy.ts` separa disponibilidad contextual, tema inicial, visibilidad del selector y admisión de una preferencia en memoria:
+
+| Configuración | Temas disponibles | Tema inicial | Selector / preferencia |
+| --- | --- | --- | --- |
+| Desarrollo | Los seis | Default | Visible / en memoria |
+| Marca blanca | Showcase Custom (ejemplo corporativo) | Showcase Custom | Oculto / ignorada |
+| Selección restringida | Alternative, Cyberpunk, Showcase Custom | Cyberpunk | Visible / en memoria |
+
+«Configuración de temas» en la cabecera permite cambiar de contexto sin recargar. Ejemplos iniciales: `/?themeContext=white-label`, `/?themeContext=restricted`, `/?themeContext=restricted&theme=alternative`. `theme` es una preferencia inicial opcional: solo se acepta si está registrada, permitida y el contexto admite preferencias. Un contexto desconocido usa Desarrollo. Al cambiar de contexto se recupera la última preferencia aceptada si está permitida; en caso contrario se usa el tema inicial configurado. Recargar borra las elecciones en memoria; los parámetros URL siguen siendo entradas explícitas de arranque, no preferencias almacenadas.
+
+Toda activación del consumidor pasa por `activateAllowedTheme` antes de llamar a `ThemeService.activate`. Las solicitudes desconocidas o no permitidas se rechazan y registran sin llamar a AUR, evitando que su fallback por ID desconocido active Default accidentalmente. Default permanece registrado como raíz técnica aunque no figure en el selector. Esta política frontend es de presentación: no es autorización, aislamiento de recursos entre tenants, multi-tenancy ni una frontera de seguridad. Todos los temas siguen cargados; no hay carga dinámica de paquetes, preferencias persistentes, autenticación ni modelo de resellers.
+
+Verificación (2026-12-06, solo Docker): el `./bin/check` final supera restauración/instalación APF y exports públicos, las 16 pruebas Node, compilación de producción y las 40 pruebas Chromium de escritorio/móvil. Se conservan los 34 casos de navegador anteriores; sus selectores legacy y aserciones geométricas responsive se adaptan a los menús tipados manteniendo comprobaciones funcionales, foco, borradores, valores exactos y validación. Los seis casos nuevos cubren jerarquía/destino actual, overflow/Escape/acciones deshabilitadas, los seis shells, políticas sin recrear el formulario, activaciones rechazadas, preferencias iniciales y ausencia de almacenamiento persistente. Pasan la auditoría de publicación existente y `git diff --check`. Las evidencias siguen excluidas en `artifacts/`; no se sustituyen las capturas curadas. Persiste el aviso no fatal de Node sobre módulos sin tipo declarado. No se certifican otros navegadores/versiones Angular, accesibilidad completa ni aprobación del diseño visual.

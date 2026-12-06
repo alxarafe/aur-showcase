@@ -1,0 +1,36 @@
+import type { MenuDefinition, MenuItem, MenuPlacement, MenuSelection } from '@alxarafe/aur';
+export const MENU_PLACEMENTS: readonly MenuPlacement[] = Object.freeze([
+    { menuId: 'primary', region: 'navigation-before' },
+    { menuId: 'secondary', region: 'topbar-actions' },
+    // Account intentionally has no placement: AUR owns its accessible overflow.
+]);
+export function showcaseMenus(t: (key: string) => string, screen: string): readonly MenuDefinition[] {
+    const destination = (id: string, key: string): MenuItem => ({ id, label: t(key), action: id, current: screen === id });
+    return [
+        { id: 'primary', kind: 'primary', label: t('primaryMenu'), items: [destination('clientes', 'clients'),
+            { id: 'business', label: t('businessMenu'), children: [
+                destination('orders-demo', 'ordersDemo'), destination('products-demo', 'productsDemo'),
+            ] }] },
+        { id: 'secondary', kind: 'secondary', label: t('secondaryMenu'), items: [
+            destination('diagnostico', 'diagnostics'), destination('regional', 'regional'),
+        ] },
+        { id: 'account', kind: 'account', label: t('accountMenu'), items: [
+            { id: 'account-options', label: t('accountOptions'), children: [destination('profile-demo', 'profileDemo'),
+                { id: 'sign-out-demo', label: t('signOutDemo'), action: 'sign-out-demo', disabled: true }] },
+        ] },
+    ];
+}
+/** Resolve only current, enabled consumer actions; AUR owns hierarchy and rendering. */
+export function menuDestination(menus: readonly MenuDefinition[], selection: MenuSelection): string | undefined {
+    const find = (items: readonly MenuItem[]): string | undefined => {
+        for (const item of items) {
+            if (item.disabled) continue;
+            if (item.id === selection.itemId) return item.action;
+            const child = item.children && find(item.children);
+            if (child) return child;
+        }
+        return undefined;
+    };
+    const menu = menus.find(menu => menu.id === selection.menuId);
+    return menu && find(menu.items);
+}

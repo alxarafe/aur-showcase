@@ -82,5 +82,19 @@
   "brand": "AUR / ESPACE VISUEL",
   "source": "Provenance AUR",
   "revision": "Révision documentaire",
-  "type": "Type"
+  "type": "Type",
+  "primaryMenu": "Menu principal",
+  "secondaryMenu": "Outils de révision",
+  "accountMenu": "Menu du compte (simulation)",
+  "businessMenu": "Écrans métier (simulation)",
+  "ordersDemo": "Commandes (simulation)",
+  "productsDemo": "Produits (simulation)",
+  "accountOptions": "Options du compte (simulation)",
+  "profileDemo": "Profil (simulation)",
+  "signOutDemo": "Déconnexion (simulation indisponible)",
+  "futureScreen": "Destination simulée pour un futur écran. Aucune opération métier, authentification ou persistance.",
+  "themeContext": "Configuration des thèmes",
+  "development": "Développement",
+  "whiteLabel": "Marque blanche",
+  "restricted": "Sélection restreinte"
 }

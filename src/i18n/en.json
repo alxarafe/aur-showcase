@@ -82,5 +82,19 @@
   "brand": "AUR / VISUAL WORKSPACE",
   "source": "AUR provenance",
   "revision": "Document revision",
-  "type": "Type"
+  "type": "Type",
+  "primaryMenu": "Main menu",
+  "secondaryMenu": "Review tools",
+  "accountMenu": "Account menu (simulation)",
+  "businessMenu": "Business screens (simulation)",
+  "ordersDemo": "Orders (simulation)",
+  "productsDemo": "Products (simulation)",
+  "accountOptions": "Account options (simulation)",
+  "profileDemo": "Profile (simulation)",
+  "signOutDemo": "Sign out (unavailable simulation)",
+  "futureScreen": "Simulated destination for a future screen. No business operation, authentication or persistence is implemented.",
+  "themeContext": "Theme configuration",
+  "development": "Development",
+  "whiteLabel": "White label",
+  "restricted": "Restricted selection"
 }

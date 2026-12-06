@@ -361,3 +361,35 @@ No CI workflows are versioned in this repository. Docker Node and Playwright ima
 Compatibility adaptations: the consumer French catalog includes the two new public form labels (185 AUR keys total). The local segmented BOOLEAN control redirects initial entry to the selected radio, leaving subsequent arrow navigation native; this preserves hot-switch focus under the installed editor composition without changing document values.
 
 Validation (2026-12-06, Docker only): clean pinned upstream `bin/pack`, explicit seven-package import with strict peers, restoration into an empty vendor directory, installed APF/source/export/single-resolution checks, 11 Node tests, production build and all 34 Chromium desktop/mobile tests passed. `bin/audit` and `git diff --check` passed. The first acceptance exposed the missing French labels and selected-radio focus regression; both were corrected and the affected test plus the complete browser suite passed on the final build. Evidence remains under ignored `artifacts/` (installed-packages, browser-results, browser-report and publication-audit). Node emits the existing typeless-module warning in stripped TypeScript tests; it does not fail validation. No cross-browser, other Angular version, full accessibility or visual design approval is claimed.
+
+## Typed menus and theme availability (AUR-SHOWCASE-MENU-001)
+
+This section supersedes earlier legacy-navigation descriptions and gallery layouts. The installed AUR reference remains `61c02f85b083c1bd4f13641a48d147957ef71639`; package versions, dependencies and lockfile are unchanged.
+
+`src/navigation/menus.ts` supplies public `MenuDefinition`/`MenuItem` trees, `MenuPlacement` assignments and a consumer `MenuSelection` action resolver. AUR owns admission, rendering, hierarchy, placement and overflow. No parallel legacy navigation tree is supplied.
+
+| Menu | Destinations | Public placement |
+| --- | --- | --- |
+| Main (`primary`) | Clientes; hierarchical Orders/Products simulations | `navigation-before` |
+| Review tools (`secondary`) | Diagnostics; Regional examples | `topbar-actions` |
+| Account (`account`) | Hierarchical Profile simulation; disabled Sign out simulation | Unassigned: AUR overflow |
+
+Use the native hierarchy summaries to expand future destinations. These destinations explicitly identify themselves as simulations; they implement no business actions, login or account management. Menu identity and item identity determine action resolution, independently of translated labels. Disabled ancestors and items are rejected by the consumer resolver as well as by AUR's controls.
+
+Default-derived shells place the main menu beside the content. The local Cyberpunk shell projects that region into its horizontal command bar; Showcase Custom projects it inside its collapsible contextual region. Both keep review tools in the header. Main content is retained by `ThemeShellOutlet`; switching themes or destinations does not recreate `DocumentSession` or the Clientes form. Hierarchy expansion and selected destination survive hot switching. Account stays reachable through AUR's translated “More menus” control; Escape closes overflow and returns focus to its toggle.
+
+Real limits of this AUR revision: typed menus use the host-owned `MenuView`, not the legacy `ThemeArtifact.Navigation` overrides. Shells must still declare the public legacy presentation input/output bindings (AUR supplies an empty tree in typed mode); they render no legacy navigation. Shells control projection regions; they cannot select a different typed-menu renderer through that legacy port. Hierarchy uses native details/summary and lists, not an ARIA application menubar with arrow-key traversal. Missing/unavailable placements go to the mandatory host overflow rather than disappearing. That overflow is outside the replaceable shell and is not a per-theme popup. Existing curated screenshots illustrate the earlier navigation and are not visual approval of this change.
+
+Theme registration remains in `src/themes/presentations.ts`. `src/themes/selection-policy.ts` separately defines context availability, initial theme, selector visibility and whether an in-memory preference may apply:
+
+| Configuration | Available themes | Initial theme | Selector / preference |
+| --- | --- | --- | --- |
+| Development | All six | Default | Visible / in memory |
+| White label | Showcase Custom (corporate example) | Showcase Custom | Hidden / ignored |
+| Restricted selection | Alternative, Cyberpunk, Showcase Custom | Cyberpunk | Visible / in memory |
+
+Use “Theme configuration” in the header to demonstrate context changes without reloading. Direct startup examples: `/?themeContext=white-label`, `/?themeContext=restricted`, `/?themeContext=restricted&theme=alternative`. `theme` is an optional initial preference and is accepted only when known, available and enabled by the context. Unknown context names use Development. Switching contexts retains the last accepted preference when allowed; otherwise it selects the configured initial theme. Reloading clears in-memory choices; URL inputs remain explicit startup inputs, not stored preferences.
+
+Every consumer activation passes through `activateAllowedTheme` before calling `ThemeService.activate`. Unknown or unavailable requests are rejected and logged without calling AUR, so AUR's unknown-ID fallback cannot accidentally activate Default. Default remains registered as the technical fallback root even when it is absent from the selector. These frontend choices demonstrate presentation policy; they are not authorization, tenant resource isolation, multi-tenancy or a security boundary. All seven APF packages and six themes remain loaded; no dynamic package loading, persistent preference, authentication or reseller model is implemented.
+
+Validation (2026-12-06, Docker only): final `./bin/check` passed APF restoration/installation and public-export checks, all 16 Node tests, the production build and all 40 Chromium desktop/mobile tests. The 34 previous browser cases remain; their legacy menu selectors and responsive geometry assertions now target the typed menus, retaining functional, focus, draft, exact-value and validation checks. Six new browser cases cover hierarchy/current destination, overflow/Escape/disabled actions, all six shells, policy changes without form recreation, rejected activation requests, startup preference validation and absence of persistent storage. The existing publication audit and `git diff --check` pass. Artifacts remain ignored under `artifacts/`; curated gallery PNGs were not replaced. The existing Node typeless-module warning remains non-fatal. Other browsers/Angular versions, full accessibility certification and visual design approval are outside this verification.
