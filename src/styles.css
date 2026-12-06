@@ -9,34 +9,68 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 [hidden] { display: none !important; }
-button, input, select, textarea { font: inherit; }
-button, select { min-height: 2.75rem; }
-button { cursor: pointer; }
-button:disabled { cursor: default; opacity: .6; }
-button:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #3475de; outline-offset: 3px; }
+/* Style only native controls owned by Showcase; AUR owns its control presentation. */
+:where(.theme-picker > select, .diagnostics > label > select,
+       showcase-orders .order-editor > label > select, .page-content > section > button) {
+    font: inherit;
+    min-height: var(--aur-control-min-height, 2.75rem);
+}
+:where(.page-content > section > button) { cursor: pointer; }
+:where(.page-content > section > button):disabled { cursor: default; opacity: var(--aur-disabled-opacity, .6); }
+:where(.theme-picker > select, .diagnostics > label > select,
+       showcase-orders .order-editor > label > select, .page-content > section > button,
+       .diagnostics > details > summary, showcase-orders .order-editor > details > summary):focus-visible {
+    outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, var(--theme-focus, #3475de));
+    outline-offset: var(--aur-focus-offset, 3px);
+}
+@media (forced-colors: active) {
+    :where(.theme-picker > select, .diagnostics > label > select,
+           showcase-orders .order-editor > label > select, .page-content > section > button,
+           .diagnostics > details > summary, showcase-orders .order-editor > details > summary):focus-visible {
+        outline-color: Highlight;
+    }
+}
 .app-heading { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 1rem 0; }
-h1 { margin: .2rem 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.04em; }
-h2 { letter-spacing: -.025em; }
+.app-heading h1 { margin: .2rem 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.04em; }
+:where(.page-content > section > h2, .workspace-title h2, .diagnostics > h2,
+       showcase-catalog > section > h2, showcase-orders > section > h2) { letter-spacing: -.025em; }
 .eyebrow { font-size: .75rem; font-weight: 750; letter-spacing: .12em; margin: 0 0 .4rem; }
 .subtitle { margin: .25rem 0; opacity: .8; }
 .theme-picker { display: grid; gap: .4rem; min-width: 11rem; font-size: .875rem; }
-.theme-picker select, .diagnostics select { padding: .55rem .8rem; border: 1px solid #aebed4; border-radius: .45rem; color: #17243b; background: white; }
+.theme-picker > select, .diagnostics > label > select {
+    padding: var(--aur-control-padding, .55rem .8rem);
+    border: var(--aur-border-width, 1px) solid var(--aur-control-border, var(--aur-border, var(--theme-border, #aebed4)));
+    border-radius: var(--aur-radius, .45rem);
+    color: var(--aur-control-text, var(--aur-text, var(--theme-text, #17243b)));
+    background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, white)));
+}
 .page-content { max-width: 1120px; margin: auto; padding: clamp(.8rem, 3vw, 2rem); min-width: 0; }
 .workspace-title { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .workspace-title h2 { margin: .2rem 0; font-size: 1.65rem; }
 .state-pill { padding: .5rem .85rem; border: 1px solid currentColor; border-radius: 2rem; white-space: nowrap; font-size: .875rem; }
 .simulation-note { font-size: .875rem; margin: 1rem 0 1.5rem; opacity: .8; }
-.save-bar { margin: 1.25rem 0; border-top: 1px solid #aebed4; padding-top: 1rem; }
-.save-buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
-.save-buttons button { padding: .65rem 1rem; border: 1px solid currentColor; border-radius: .45rem; color: inherit; background: transparent; }
-.save-buttons .primary { color: white; background: #173c70; border-color: #173c70; font-weight: 650; }
+.save-bar { margin: 1.25rem 0; border-top: var(--aur-border-width, 1px) solid var(--aur-border, var(--theme-border, #aebed4)); padding-top: 1rem; }
 .save-bar p { font-size: .875rem; line-height: 1.5; }
-.diagnostics { padding: clamp(1rem, 3vw, 2rem); border: 2px dashed #7e94b4; background: #f5f8fc; color: #17243b; border-radius: .75rem; overflow-wrap: anywhere; }
+.diagnostics {
+    padding: clamp(1rem, 3vw, 2rem);
+    border: var(--aur-border-width, 2px) dashed var(--aur-border, var(--theme-border, #7e94b4));
+    background: var(--aur-surface-secondary, var(--theme-code, #f5f8fc));
+    color: var(--aur-text, var(--theme-text, #17243b));
+    border-radius: var(--aur-radius, .75rem);
+    overflow-wrap: anywhere;
+}
 .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; }
-.metrics div { padding: 1rem; background: white; border: 1px solid #d5deeb; border-radius: .5rem; }
-dt { font-size: .875rem; } dd { margin: .5rem 0 0; font-weight: 700; }
+.metrics > div {
+    padding: 1rem;
+    background: var(--aur-surface, var(--theme-surface, white));
+    border: var(--aur-border-width, 1px) solid var(--aur-border, var(--theme-border, #d5deeb));
+    border-radius: var(--aur-radius, .5rem);
+}
+.metrics dt { font-size: .875rem; } .metrics dd { margin: .5rem 0 0; font-weight: 700; }
 .event-log { padding-left: 1.5rem; } .event-log li { padding: .4rem; } .event-log time, .event-log strong { margin-right: .75rem; }
-details { margin: 1rem 0; } summary { cursor: pointer; padding: .5rem 0; } pre { font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+:where(.diagnostics > details, showcase-orders .order-editor > details) { margin: 1rem 0; }
+:where(.diagnostics > details > summary, showcase-orders .order-editor > details > summary) { cursor: pointer; padding: .5rem 0; }
+:where(.diagnostics > details > pre, showcase-orders .order-editor > details > pre) { font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .package-list { padding-left: 1rem; } .package-list li { margin: .8rem 0; } .package-list code { display: block; font-size: .875rem; }
 .app-footer { font-size: .875rem; text-align: center; margin: 1.5rem; }
 @media (max-width: 600px) { .app-heading, .workspace-title { flex-direction: column; align-items: flex-start; gap: .75rem; } .theme-picker { width: 100%; } .state-pill { white-space: normal; } }
@@ -57,10 +91,12 @@ details { margin: 1rem 0; } summary { cursor: pointer; padding: .5rem 0; } pre {
     .regional td::before { content: attr(data-label); display: block; font-size: .85em; margin-bottom: .35rem; }
 }
 
-/* Consumer catalog tables use ListGrid horizontal scrolling on narrow screens. */
+/* SC-05: existing temporary DOM-dependent grid sizing. Keep mobile scroll and
+   exact values usable until a public grid layout policy is available and tested.
+   Do not extend these selectors to new presentations. */
 showcase-catalog table { min-width:64rem; }
 showcase-catalog th, showcase-catalog td { white-space:nowrap; overflow-wrap:normal; word-break:normal; }
 
-/* Public sales grids keep their existing horizontal scroll on narrow screens. */
+/* Same SC-05 exception for sales lists and detail grids. */
 showcase-orders table { min-width:60rem; }
 showcase-orders th, showcase-orders td { white-space:nowrap; }

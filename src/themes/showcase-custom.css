@@ -30,19 +30,6 @@ aur-theme-shell.theme-showcase-custom .state-pill {
     color: #23332b;
 }
 
-aur-theme-shell.theme-showcase-custom .save-buttons button {
-    border-radius: 999px;
-    border-color: #245c4a;
-    background: #fffdf7;
-    font-weight: 650;
-}
-
-aur-theme-shell.theme-showcase-custom .save-buttons .primary {
-    border-color: #245c4a;
-    background: #245c4a;
-    color: #ffffff;
-}
-
 aur-theme-shell.theme-showcase-custom :focus-visible {
     outline: 3px solid var(--theme-focus);
     outline-offset: 3px;
