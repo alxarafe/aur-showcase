@@ -1,5 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideThemeRuntime, provideAurI18n } from '@alxarafe/ui-runtime';
+import { provideThemeRuntime, provideAurI18n } from '@alxarafe/aur';
 import { SHOWCASE_THEMES } from './themes/presentations';
 import { ACTIVE_CONTROL } from './themes/active-domain';
 import { catalogs } from './i18n/catalogs';

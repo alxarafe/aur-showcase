@@ -94,7 +94,7 @@ test('discard confirmation and simulated rejection preserve consumer-owned state
     await navigate(page, 'Diagnóstico de revisión').click();
     await expect(page.getByTestId('state')).toHaveText('dirty');
     await expect(page.getByTestId('validation')).toHaveText('valid');
-    await expect(page.locator('.package-list li')).toHaveCount(6);
+    await expect(page.locator('.package-list li')).toHaveCount(7);
     await page.getByRole('combobox', { name: 'Respuesta simulada' }).selectOption('reject');
     await navigate(page, 'Clientes').click();
     await save(page).click();

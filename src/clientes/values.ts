@@ -1,4 +1,4 @@
-import type { DocumentField, DocumentObject, DocumentRow, FieldValue } from '@alxarafe/ui-runtime';
+import type { DocumentField, DocumentObject, DocumentRow, FieldValue } from '@alxarafe/aur';
 const field = (value: FieldValue, equality: DocumentField['equality'] = { type: 'exact' }): DocumentField => ({
     kind: 'field', equality, input: { kind: 'value', value },
 });

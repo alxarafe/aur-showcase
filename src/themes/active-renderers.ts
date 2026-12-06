@@ -1,6 +1,6 @@
 import { Component, Directive, DestroyRef, Injector, afterNextRender, computed, inject, input, output } from '@angular/core';
-import { AurI18n } from '@alxarafe/ui-runtime';
-import type { FieldRenderer, FieldRendererContext, FieldValue } from '@alxarafe/ui-runtime';
+import { AurI18n } from '@alxarafe/aur';
+import type { FieldRenderer, FieldRendererContext, FieldValue } from '@alxarafe/aur';
 
 import { activeBlocked, activeIntention } from './active-events';
 
@@ -58,10 +58,10 @@ export class ActiveSwitch extends ActiveRenderer {}
         <div class="segments">
             <label [class.selected]="context().value === true"><input type="radio" [name]="context().id"
                 [id]="context().id + (context().value === true ? '' : '-other')"
-                [checked]="context().value === true" [disabled]="blocked()" (change)="change($event, true)" /> {{ text('yes') }}</label>
+                [checked]="context().value === true" [disabled]="blocked()" (focus)="selectedFocus($event)" (change)="change($event, true)" /> {{ text('yes') }}</label>
             <label [class.selected]="context().value === false"><input type="radio" [name]="context().id"
                 [id]="context().id + (context().value === false ? '' : '-other')"
-                [checked]="context().value === false" [disabled]="blocked()" (change)="change($event, false)" /> {{ text('no') }}</label>
+                [checked]="context().value === false" [disabled]="blocked()" (focus)="selectedFocus($event)" (change)="change($event, false)" /> {{ text('no') }}</label>
         </div></fieldset>`,
     styles: [common, `fieldset{border:0;margin:0;padding:0!important;background:transparent!important}legend{padding:0 0 .4rem;font-weight:650}
         .segments{display:inline-flex;max-width:100%;padding:.3rem;border:1px solid #7d9887;border-radius:2rem;background:#e6eee6;gap:.2rem}
@@ -69,4 +69,17 @@ export class ActiveSwitch extends ActiveRenderer {}
         input{position:absolute;width:1px;height:1px;opacity:0}label.selected{background:#245c4a;color:white;font-weight:700}
         label:has(input:focus-visible){outline:3px solid #a44a1f;outline-offset:2px}fieldset:disabled{opacity:.55}`],
 })
-export class ActiveSegmented extends ActiveRenderer {}
+export class ActiveSegmented extends ActiveRenderer {
+    private entered = false;
+    selectedFocus(event: FocusEvent): void {
+        if (this.entered) return;
+        this.entered = true;
+        const control = event.target as HTMLInputElement;
+        // AUR focuses the first input in a renderer. Enter this radio group at
+        // its selected choice on initial entry; later arrow navigation stays native.
+        queueMicrotask(() => {
+            if (!control.isConnected || control.ownerDocument.activeElement !== control || control.checked) return;
+            control.closest('fieldset')?.querySelector<HTMLInputElement>('input:checked')?.focus({ preventScroll: true });
+        });
+    }
+}

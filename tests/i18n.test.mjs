@@ -2,7 +2,7 @@ import '@angular/compiler';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { AurI18n, AUR_EN_CATALOG, AUR_ES_CATALOG, formatAurValue } from '@alxarafe/ui-runtime';
+import { AurI18n, AUR_EN_CATALOG, AUR_ES_CATALOG, formatAurValue } from '@alxarafe/aur';
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
 const app = Object.fromEntries(['en', 'es', 'fr'].map(language => [language, json(`src/i18n/${language}.json`)]));
 const french = json('src/i18n/aur-fr.json');
@@ -26,7 +26,7 @@ test('consumer French covers the installed public inventory, parameters and plur
     parity(app.en, app.es); parity(app.en, app.fr);
     const controls = json('src/i18n/controls.json');
     parity(controls.en, controls.es); parity(controls.en, controls.fr);
-    assert.equal(json('package-inventory.json').aurSource.commit, '78155e8d1461c25ebd92ef0183ebdc07b93489d8');
+    assert.equal(json('package-inventory.json').aurSource.commit, '61c02f85b083c1bd4f13641a48d147957ef71639');
     console.log(`Catalogs: Showcase ${keys(app.en).length} × 3; consumer French AUR ${keys(french).length}; controls 4 × 3.`);
 });
 test('independent language/locale, complete French and controlled partial catalog fallback', () => {
@@ -73,7 +73,7 @@ test('regional formatting preserves exact integers, decimal scale, percent meani
 });
 
 test('public rowLabel opt-in resolves AUR-API-003 without changing generated identity or document state', async () => {
-    const { DocumentSession, createDocumentState, bindDocumentEditor } = await import('@alxarafe/ui-runtime');
+    const { DocumentSession, createDocumentState, bindDocumentEditor } = await import('@alxarafe/aur');
     const document = { kind: 'object', properties: { addresses: {
         kind: 'collection', ordered: true, allowAdd: true, allowRemove: true, allowReorder: false, rows: [{ key: 'stable-key', value: { kind: 'object', properties: {} } }],
     } } };

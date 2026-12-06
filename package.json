@@ -17,7 +17,8 @@
     "@alxarafe/ui-theme-alternative": "file:vendor/alxarafe-ui-theme-alternative-0.1.0-alpha.3.tgz",
     "@alxarafe/ui-theme-cyberpunk": "file:vendor/alxarafe-ui-theme-cyberpunk-0.1.0-alpha.3.tgz",
     "@alxarafe/ui-theme-vintage": "file:vendor/alxarafe-ui-theme-vintage-0.1.0-alpha.3.tgz",
-    "@alxarafe/ui-theme-high-contrast": "file:vendor/alxarafe-ui-theme-high-contrast-0.1.0-alpha.3.tgz"
+    "@alxarafe/ui-theme-high-contrast": "file:vendor/alxarafe-ui-theme-high-contrast-0.1.0-alpha.3.tgz",
+    "@alxarafe/aur": "file:vendor/alxarafe-aur-0.1.0-alpha.1.tgz"
   },
   "devDependencies": {
     "@angular/build": "22.2.6",

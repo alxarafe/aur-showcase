@@ -1,4 +1,4 @@
-import type { FormLayout, LayoutTab } from '@alxarafe/ui-runtime';
+import type { FormLayout, LayoutTab } from '@alxarafe/aur';
 import { path } from './fields';
 const tab = (id: string, label: string, names: readonly string[], collections: readonly string[] = []): LayoutTab => ({
     id, label, actions: [],

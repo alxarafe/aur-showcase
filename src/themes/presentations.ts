@@ -1,4 +1,4 @@
-import { ThemeArtifact, type ThemeDefinition } from '@alxarafe/ui-runtime';
+import { ThemeArtifact, type ThemeDefinition } from '@alxarafe/aur';
 import { DEFAULT_THEME } from '@alxarafe/ui-theme-default';
 import { ALTERNATIVE_THEME } from '@alxarafe/ui-theme-alternative';
 import { CYBERPUNK_THEME } from '@alxarafe/ui-theme-cyberpunk';

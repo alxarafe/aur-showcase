@@ -2,11 +2,12 @@
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 mode="${1:?mode required}"
-archives="${AUR_ARTIFACTS_DIR:-$(dirname "$root")/angular-ui-runtime/artifacts}"
+archives="${AUR_ARTIFACTS_DIR:-$(dirname "$root")/angular-ui-runtime/artifacts/exports/current}"
 mounts=()
 if [[ -d "$archives" ]]; then mounts+=(--mount "type=bind,src=$archives,dst=/archives,readonly"); fi
 if [[ "$mode" == import || "$mode" == fetch ]]; then
   exec docker run --rm --init --user "$(id -u):$(id -g)" --env HOME=/tmp \
+    --env "AUR_FACADE_VERSION=${AUR_FACADE_VERSION:-0.1.0-alpha.1}" \
     --env "AUR_RUNTIME_VERSION=${AUR_RUNTIME_VERSION:-0.3.0-alpha.3}" \
     --env "AUR_THEME_VERSION=${AUR_THEME_VERSION:-0.1.0-alpha.3}" \
     --mount "type=bind,src=$root,dst=/project" "${mounts[@]}" \

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { AurI18n, type AurCatalog } from '@alxarafe/ui-runtime';
+import { AurI18n, type AurCatalog } from '@alxarafe/aur';
 import en from './en.json';
 import es from './es.json';
 import fr from './fr.json';
