@@ -25,6 +25,24 @@ test('decimal multiplication, percentage and half-up per-line rounding never los
     row.value.properties.quantity.input={kind:'raw',text:'not-a-number'};assert.equal(amount(row),null);
     assert.equal(lineAmount('+2','+1.50','+0'),'3.00');
 });
+test('calculation admission matches normalized document decimal validation',()=>{
+    assert.equal(lineAmount('1.000000','1.25000','0.00000'),'1.25');
+    assert.equal(lineAmount('1','0'.repeat(40)+'1.25000','-0.00000'),'1.25');
+    assert.equal(lineAmount('1','9'.repeat(38)+'.1','0'),null);
+    assert.equal(lineAmount('1','0'.repeat(4096)+'1','0'),null);
+    assert.equal(lineAmount('1','1.23456','0'),null);
+    const session=new DocumentSession(createDocumentState(orderDocument(ORDER_SEEDS[0]))),plan=orderPlan(SEEDS);
+    for(const [name,value] of [['quantity','1.00000'],['price','1.25000'],['discount','0.00000']]){
+        applyDocumentCollectionIntent(session,{collectionId:'lines',collectionPath:path('lines'),key:'line-1-a',field:name,path:[...path('lines'),{kind:'row',key:'line-1-a'},{kind:'property',name}],input:{kind:'raw',text:value}});
+    }
+    assert.equal(orderTotal(session.state.current),'21.25');
+    const ready=session.submit(plan);assert.equal(ready.kind,'ready');
+    assert.equal(orderTotal(ready.submission.document),'21.25');
+    assert(session.resolve(ready.submission,{kind:'accepted',document:ready.submission.document,checksConfirmed:true}));
+    assert.equal(orderTotal(session.state.current),'21.25');
+    assert.equal(committedOrder('PED-001',session.state.current).lines[0].price,'1.25000');
+    assert.equal(session.state.dirty,false);
+});
 test('independent many-to-many relation seeds are referentially valid and bidirectional',()=>{
     assert(DELIVERY_SEEDS.filter(row=>row.order_ids.includes('PED-001')).length>1);
     assert(INVOICE_SEEDS.filter(row=>row.order_ids.includes('PED-001')).length>1);
