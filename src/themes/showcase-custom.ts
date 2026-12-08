@@ -10,6 +10,7 @@ import { ShowcasePresence, ShowcaseFeedbackMessages, ShowcaseFeedbackSummary } f
 import { SHOWCASE_EDITORS } from './editor-presentation';
 import { ShowcaseFormBody, ShowcaseFormSection, ShowcaseFormActions, ShowcaseListFrame, ShowcaseDetailFrame } from './form-frames';
 import { ShowcaseListQuery, ShowcaseListPagination, ShowcaseListBody } from './list-presentations';
+import { ShowcaseDetailActions, ShowcaseDetailBody } from './detail-presentations';
 
 @Component({
     selector: 'aur-showcase-custom-panel',
@@ -45,6 +46,9 @@ export const SHOWCASE_CUSTOM_THEME: ThemeDefinition = Object.freeze({
         listPagination: ShowcaseListPagination,
         listGridBody: ShowcaseListBody,
         detailGrid: ShowcaseDetailFrame,
+        detailRowActions: ShowcaseDetailActions,
+        detailCollectionActions: ShowcaseDetailActions,
+        detailGridBody: ShowcaseDetailBody,
         formTabs: ShowcaseFormTabs,
         formGroup: ShowcaseFormGroup,
         formText: ShowcaseFormText,
