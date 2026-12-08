@@ -1,3 +1,4 @@
+import { menu } from './menu-locators.mjs';
 import { test,expect } from '@playwright/test';
 import { recordRows, recordRow, recordKeys } from './grid-locators.mjs';
 const area=page=>page.locator('showcase-orders');
@@ -123,6 +124,6 @@ test('accepted/rejected save, protected discard and theme/language changes retai
     await page.getByRole('combobox',{name:'Language',exact:true}).selectOption('es');
     for(const context of ['white-label','restricted','development']){await page.getByRole('combobox',{name:'Configuración de temas',exact:true}).selectOption(context);await expect(field(page,'Número de pedido')).toHaveValue('NO DESCARTAR');}
     page.once('dialog',dialog=>dialog.accept());await area(page).getByRole('button',{name:'Descartar cambios del pedido',exact:true}).click();await expect(field(page,'Número de pedido')).toHaveValue('PED-ACEPTADO');
-    await page.locator('[data-aur-menu=primary]').getByRole('button',{name:'Clientes',exact:true}).click();await recordRow(page.locator('showcase-catalog'),'CLI-001').getByRole('button').click();await expect(client).toHaveValue('CLI independiente');
+    await menu(page, 'primary').getByRole('button',{name:'Clientes',exact:true}).click();await recordRow(page.locator('showcase-catalog'),'CLI-001').getByRole('button').click();await expect(client).toHaveValue('CLI independiente');
     await page.reload();await open(page);await expect(field(page,'Número de pedido')).toHaveValue('PED-2026-001');
 });

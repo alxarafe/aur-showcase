@@ -1,3 +1,4 @@
+import { menu } from './menu-locators.mjs';
 import { test, expect } from '@playwright/test';
 import { recordRows, recordRow, recordKeys } from './grid-locators.mjs';
 const grid=page=>page.locator('showcase-catalog aur-list-grid');
@@ -88,18 +89,18 @@ test('CLI-001 draft is retained while only applied accepted saves update the lis
     await catalog(page,'Clientes');await expect(row(page,'CLI-001')).toContainText('Taller del Norte');
     await row(page,'CLI-001').getByRole('button').click();await expect(name).toHaveValue('Cliente comprometido');
     expect(await name.evaluate((el,old)=>el===old,node)).toBe(true);
-    await page.locator('[data-aur-menu=secondary]').getByRole('button',{name:'Diagnóstico de revisión',exact:true}).click();
+    await menu(page, 'secondary').getByRole('button',{name:'Diagnóstico de revisión',exact:true}).click();
     await page.getByRole('combobox',{name:'Respuesta simulada',exact:true}).selectOption('reject');
     await catalog(page,'Clientes');await row(page,'CLI-001').getByRole('button').click();
     await page.getByRole('button',{name:'Guardar (simulado)',exact:true}).click();await expect(page.getByTestId('save-message')).toContainText('Guardado rechazado');
     await catalog(page,'Clientes');await expect(row(page,'CLI-001')).toContainText('Taller del Norte');
-    await page.locator('[data-aur-menu=secondary]').getByRole('button',{name:'Diagnóstico de revisión',exact:true}).click();
+    await menu(page, 'secondary').getByRole('button',{name:'Diagnóstico de revisión',exact:true}).click();
     await page.getByRole('combobox',{name:'Respuesta simulada',exact:true}).selectOption('accept');
     await catalog(page,'Clientes');await row(page,'CLI-001').getByRole('button').click();await name.fill('Cliente aceptado');
     await page.getByRole('button',{name:'Guardar (simulado)',exact:true}).click();
     await catalog(page,'Clientes');await expect(row(page,'CLI-001')).toContainText('Cliente aceptado');await expect(row(page,'CLI-001')).toContainText('Inactivo');
     await select(page,'Estado').selectOption({label:'Inactivo'});await expect(recordRows(grid(page))).toHaveCount(2);
-    await page.locator('[data-aur-menu=primary]').getByRole('button',{name:'Inicio',exact:true}).click();
+    await menu(page, 'primary').getByRole('button',{name:'Inicio',exact:true}).click();
     await expect(page.getByTestId('indicator-customers')).toContainText('Activo: 4');
     await page.reload();await catalog(page,'Clientes');await expect(row(page,'CLI-001')).toContainText('Taller del Norte');
 });

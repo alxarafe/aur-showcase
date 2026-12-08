@@ -1,3 +1,4 @@
+import { menu } from './menu-locators.mjs';
 import { openFixture, openCustomerRow } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -23,7 +24,7 @@ test('publication gallery uses only fixed fictional fixtures across six installe
             await expect(page.locator('aur-showcase-custom-panel').first()).toBeVisible();
             await expect(page.locator('section.workspace aur-showcase-custom-form')).toBeVisible();
             await expect(page.locator('showcase-context-shell')).toBeVisible();
-            await expect(page.locator('[data-aur-menu=primary]')).toBeVisible();
+            await expect(menu(page, 'primary')).toBeVisible();
         } else {
             await expect(page.locator('aur-showcase-custom-panel')).toHaveCount(0);
             await expect(page.locator('section.workspace aur-showcase-custom-form')).toHaveCount(0);

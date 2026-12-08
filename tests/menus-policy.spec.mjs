@@ -1,10 +1,11 @@
+import { menu, menus, menuGroup } from './menu-locators.mjs';
 import { openFixture, openCustomerRow } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
 const picker = page => page.getByRole('combobox', { name: 'Tema visual', exact: true });
 const context = page => page.getByRole('combobox', { name: 'Configuración de temas', exact: true });
-const primary = page => page.locator('[data-aur-menu=primary]');
-const secondary = page => page.locator('[data-aur-menu=secondary]');
+const primary = page => menu(page, 'primary');
+const secondary = page => menu(page, 'secondary');
 const name = page => page.locator('section.workspace aur-form').getByRole('textbox', { name: 'Nombre', exact: true });
 const snapshot = page => page.getByTestId('document').textContent();
 const faults = new WeakMap();
@@ -18,15 +19,15 @@ test('three typed menus retain hierarchical destinations, current selection, ove
     await page.goto('/'); await openFixture(page);
     await name(page).fill('Documento conservado');
     const original = await snapshot(page); const node = await name(page).elementHandle();
-    await primary(page).locator('[data-aur-menu-item=business] > details > summary').click();
+    await menuGroup(primary(page), 'business').locator('summary').first().click();
     await primary(page).getByRole('button', { name: 'Artículos', exact: true }).click();
     for (const id of themes) {
         await picker(page).selectOption(id);
         await expect(page.locator('showcase-catalog aur-list-grid table')).toHaveAccessibleName('Artículos');
         await expect(primary(page).getByRole('button', { name: 'Artículos', exact: true })).toHaveAttribute('aria-current', 'page');
-        await expect(primary(page).locator('[data-aur-menu-item=business] > details')).toHaveAttribute('open', '');
+        await expect(menuGroup(primary(page), 'business')).toHaveAttribute('open', '');
         expect(await snapshot(page)).toBe(original);
-        await expect(page.locator('[data-aur-menu]')).toHaveCount(3);
+        await expect(menus(page)).toHaveCount(3);
         await expect(page.locator('aur-default-navigation button,aur-theme-navigation button')).toHaveCount(0);
     }
     await secondary(page).getByRole('button', { name: 'Diagnóstico de revisión', exact: true }).click();
@@ -35,7 +36,7 @@ test('three typed menus retain hierarchical destinations, current selection, ove
     await expect(page.getByRole('table')).toBeVisible();
     const more = page.getByRole('button', { name: 'Más menús', exact: true });
     await more.click();
-    const account = page.locator('[data-aur-menu=account]');
+    const account = menu(page, 'account');
     await account.locator('summary').click();
     await expect(account.getByRole('button', { name: 'Salir (simulación no disponible)', exact: true })).toBeDisabled();
     await account.getByRole('button', { name: 'Perfil (simulación)', exact: true }).click();

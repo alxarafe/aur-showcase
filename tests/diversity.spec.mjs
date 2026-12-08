@@ -1,3 +1,4 @@
+import { menu, menuGroup } from './menu-locators.mjs';
 import { openFixture, openCustomerRow } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
@@ -34,7 +35,7 @@ test('sidebar, horizontal command bar and contextual navigation keep both action
         if (id === 'cyberpunk') {
             await expect(page.locator('[data-shell-layout="command-bar"]')).toBeVisible();
             const first = await action(page, 'Clientes').boundingBox();
-            const second = await page.locator('[data-aur-menu-item=business] > details > summary').boundingBox();
+            const second = await menuGroup(menu(page, 'primary'), 'business').locator('summary').first().boundingBox();
             if (info.project.name === 'desktop') {
                 expect(Math.abs(first.y - second.y)).toBeLessThan(3);
                 expect(second.x).toBeGreaterThan(first.x);

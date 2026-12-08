@@ -9,18 +9,16 @@ showcase-cyber-shell, showcase-context-shell { display:block; min-width:0; }
 .showcase-cyber-shell .command-bar { padding:.5rem clamp(1rem,5vw,4rem); background:#071e2b; border-bottom:2px solid #70fff0; }
 .showcase-cyber-nav { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; }
 .showcase-cyber-nav .nav-caption { color:#70fff0; font-size:.875rem; letter-spacing:.12em; }
-.showcase-cyber-nav aur-menu-view {
-    flex:1; min-width:0;
-    --aur-control-text:#d5fff9;
-    --aur-focus-color:#70fff0;
-    --aur-focus-width:3px;
-    --aur-focus-offset:3px;
+/* The shell owns the region wrapper; all menu controls and their lists belong
+   to the local public menu presentation, not to the runtime's retained outlet. */
+.showcase-cyber-nav .showcase-nav-content { flex:1; min-width:0; max-width:100%; }
+.theme-cyberpunk showcase-menu, .theme-cyberpunk showcase-menu-overflow {
+    --showcase-menu-ink:#d5fff9; --showcase-menu-border:#446e7b;
+    --showcase-menu-surface:#153140; --showcase-menu-current:#087d75; --showcase-menu-current-ink:white;
+    --aur-focus-color:#70fff0; --aur-focus-width:3px; --aur-focus-offset:3px;
 }
-/* SC-06 / MENU-001: temporary menu structure and button/link decoration.
-   No public orientation or complete menu-control surface port exists yet.
-   Preserve horizontal navigation and its visual identity until that port exists. */
-.showcase-cyber-nav ul { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
-.showcase-cyber-nav aur-menu-view button, .showcase-cyber-nav aur-menu-view a { border:1px solid #446e7b; background:#153140; }
+.theme-cyberpunk .showcase-menu .showcase-menu-root { display:flex; flex-wrap:wrap; align-items:flex-start; gap:.4rem; }
+.theme-cyberpunk .showcase-menu[data-showcase-menu='account'] .showcase-menu-root { display:grid; }
 .showcase-cyber-shell .eyebrow { color:#70fff0; }
 .showcase-cyber-shell .state-pill { border-radius:.3rem; color:#70fff0; }
 .showcase-cyber-shell .page-content { max-width:1240px; }
@@ -46,7 +44,12 @@ showcase-cyber-shell, showcase-context-shell { display:block; min-width:0; }
 @media (forced-colors:active) {
     .showcase-context-nav > summary:focus-visible { outline-color:Highlight; }
 }
-.showcase-context-nav aur-menu-view { display:block; padding:.25rem; --aur-control-text:#245c4a; }
+/* Style the actual consumer-owned menu rather than its runtime container. */
+.theme-showcase-custom showcase-menu, .theme-showcase-custom showcase-menu-overflow {
+    --showcase-menu-ink:#245c4a; --showcase-menu-border:#9d8f77;
+    --showcase-menu-surface:#fffdf7; --showcase-menu-current:#245c4a; --showcase-menu-current-ink:white;
+}
+.showcase-context-nav .showcase-menu { padding:.25rem; }
 .showcase-context-shell .page-content { padding-top:0; }
 .showcase-context-shell footer, .showcase-cyber-shell footer { padding:1rem; }
 @media (max-width:600px) {

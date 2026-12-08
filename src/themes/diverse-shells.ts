@@ -9,7 +9,7 @@ import { ShowcaseText } from '../i18n/catalogs';
         <header><ng-content select="[aur-shell-heading]" /><ng-content select='[aur-theme-region="topbar-actions"]' /></header>
         <div class="command-bar showcase-cyber-nav" data-navigation-layout="horizontal">
             <span class="nav-caption" aria-hidden="true">{{ t('command') }}</span>
-            <ng-content select='[aur-theme-region="navigation-before"]' />
+            <div class="showcase-nav-content"><ng-content select='[aur-theme-region="navigation-before"]' /></div>
         </div>
         <main><ng-content select="[aur-shell-content]" /></main>
         <footer><ng-content select="[aur-shell-footer]" /></footer><ng-content />
