@@ -41,7 +41,8 @@ pinned Docker tooling:
 ```bash
 # Run from the directory containing the aur-showcase checkout.
 git clone https://github.com/alxarafe/angular-ui-runtime.git angular-ui-runtime
-git -C angular-ui-runtime checkout --detach 61c02f85b083c1bd4f13641a48d147957ef71639
+AUR_COMMIT=$(sed -n 's/^ *"commit": "\([0-9a-f]\{40\}\)",$/\1/p' aur-showcase/package-inventory.json)
+git -C angular-ui-runtime checkout --detach "$AUR_COMMIT"
 (cd angular-ui-runtime && ./bin/pack)
 cd aur-showcase
 ./bin/fetch-packages
@@ -49,7 +50,7 @@ cd aur-showcase
 ./bin/dev
 ```
 
-AUR source: [`61c02f85b083c1bd4f13641a48d147957ef71639`](https://github.com/alxarafe/angular-ui-runtime/commit/61c02f85b083c1bd4f13641a48d147957ef71639).
+The exact AUR source revision is `aurSource.commit` in `package-inventory.json`.
 Use a clean detached checkout, not a floating main branch, a source ZIP without
 Git metadata, or uncommitted changes. Theme conformance records include the
 commit, tree fingerprint and clean status, which this consumer verifies. No host
@@ -84,6 +85,7 @@ and runs Chromium desktop/mobile tests. Outputs:
 - `artifacts/installed-packages.json`: actual installed APF evidence.
 - `artifacts/browser-results.json` and `artifacts/browser-report/index.html`.
 - `artifacts/desktop-*.png` and `artifacts/mobile-*.png`: six-theme review captures.
+- `artifacts/conformance-gallery/`: comparable Default/Custom business surfaces (20 PNGs).
 - `artifacts/site/`: the checked production application.
 
 All generated outputs and Docker npm caches are disposable. No host dependency
@@ -101,7 +103,7 @@ project's `artifacts/site/` build output.
 | `src/clientes/validation.ts` | Public `ObjectValidationPlan` and local scalar/collection validation rules |
 | `src/clientes/contact-validation.ts` | Consumer-owned email/phone syntax constraints projected into public AUR feedback |
 | `src/clientes/adapter.ts` | Asynchronous simulated acceptance/rejection; no transport or storage |
-| `src/themes/showcase-custom.ts` | Local `ThemeDefinition`, panel and form-presentation replacements for the sixth theme |
+| `src/themes/showcase-custom.ts` | Local `ThemeDefinition`, panel, component and editor registrations for the sixth theme |
 | `src/themes/showcase-custom.css` | Scoped Showcase Custom variables, layout, controls, focus and responsive styles |
 | `src/app.ts` | Application lifetime, event forwarding, confirmation and diagnostics; no field-specific rendering |
 
@@ -123,39 +125,42 @@ collection cells. Theme changes retain the same session and view state.
 
 ## Showcase Custom theme
 
-The sixth theme is implemented entirely inside this repository. It does not add,
-patch or republish an AUR package.
+Showcase Custom is an independently authored **partial theme composition** in
+this repository, using only the installed AUR public APIs. It does not patch
+or republish AUR. The effective definition in `src/themes/presentations.ts`
+combines `SHOWCASE_CUSTOM_THEME` with a contextual shell and the Activo control.
 
-- **Definition.** `src/themes/showcase-custom.ts` exports
-  `SHOWCASE_CUSTOM_THEME`, a public `ThemeDefinition` with
-  `id: 'showcase-custom'`, `cssClass: 'theme-showcase-custom'` and the component
-  replacements described below. The local panel and form presentation are
-  standalone Angular components, as required by the public contracts.
-- **Registration.** `src/themes/presentations.ts` composes the six public theme
-  definitions. `src/main.ts` passes them and the single Activo optional-control
-  definition to `provideThemeRuntime`. The selector
-  entries in `src/app.ts` are presentation labels only; activation is delegated
-  to the public `ThemeService.activate(id)`.
-- **Component replacement.** `overrides` uses the public `ThemeArtifact.Panel`
-  port for the content panel. `components.form` supplies
-  `ShowcaseCustomFormPresentation` through the public `FormPresentation` port.
-  `ThemePanelOutlet` and the runtime form frame resolve these components through
-  `ThemeResolver`; application fields, validation and session ownership stay in
-  `src/app.ts` and `src/clientes/`.
-- **Composition and fallback.** The base custom definition supplies the panel
-  and form frame. The local composition additionally supplies a contextual shell,
-  navigation wrapper and segmented Activo control. Other field artifacts retain
-  Default fallback. Cyberpunk uses a different local command-bar shell and a
-  switch; Default keeps its reference shell/checkbox. No AUR source is imported.
-- **Styles.** `src/themes/showcase-custom.css` is imported by `src/styles.css`.
-  AUR applies the declared `cssClass` to the shell and form hosts; the local CSS
-  scopes its palette, panel, form frame, tabs, fields, focus ring and responsive
-  rules to that class instead of styling `body` or unrelated controls. The custom
-  panel and form components keep the same projected content, labels, feedback and
-  keyboard behavior as the fallback theme.
-- **State.** Theme selection only changes the resolved presentation. The
-  `DocumentSession`, `FormViewState`, pending edits, errors and focused workflow
-  remain application-owned, so drafts and validation survive every switch.
+| Public catalogue | AUR | Custom registrations |
+| --- | ---: | ---: |
+| Component presentations | 20 | 20 |
+| Value editor keys | 13 | 13 (one context-driven implementation) |
+| Theme artifacts | 14 | 2 (Shell and Panel) |
+| Official semantic icons | 53 | 0 (Default fallback) |
+| Semantic CSS tokens | 48 | Optional, not mandatory registrations |
+
+- The component ports cover forms, tabs, groups, passive text, list and detail
+  grids, menus, presence and feedback. The editor delegates attachments through
+  the public outlet; a registered editor does not replace every field artifact.
+- The remaining 12 artifacts and official icons resolve through Default when
+  requested. Default stays registered as the technical fallback, including in
+  white-label mode. The local Cyberpunk composition supplies a command-bar
+  shell, tabs, menus and switch; Custom supplies contextual navigation and a
+  segmented Activo control. Both local shells support this application's typed
+  menus, not the general legacy navigation tree.
+- `src/main.ts` registers the six definitions with `provideThemeRuntime`.
+  `activateAllowedTheme` enforces consumer selection policy before calling
+  `ThemeService.activate`; availability is not a security boundary.
+- Styles belong to the consumer's own renderers and use public tokens where
+  appropriate. `showcase-owned-heading` explicitly opts local headings into
+  Custom styling. SC-05 is a documented temporary exception for grid sizing
+  in fallback bodies only; do not extend it to consumer-owned bodies.
+- The application retains the document sessions, business rules and query
+  policy. AUR retains validation, exact-value semantics, admitted intentions,
+  retained projection and logical focus/reveal. Themes own presentation only.
+
+See the [current conformance guide](docs/theme-conformance.md) and
+[architectural audit](docs/theme-conformance-architectural-audit.md) for all
+seven customization levels, evidence, and remaining limitations.
 
 ## Simulation, review and limitations
 
@@ -265,7 +270,8 @@ Default, Cyberpunk and Showcase Custom demonstrate a reference sidebar, horizont
 command bar and contextual navigation respectively. Activo is a checkbox, switch
 or segmented native radio group; all edit the **same real boolean document slot**.
 The same field catalogue, paths, layout, validation and DocumentSession apply to
-all six themes. The i18n task updates APF bytes and provenance without changing versions.
+all six themes. The i18n task was an earlier APF delivery; the current pin is in
+`package-inventory.json`.
 
 A bare FieldBoolean override does not control documentInput editing. This showcase
 uses the existing public optional-control/DocumentControl bridge, with one shared
@@ -441,6 +447,9 @@ Initial APP-001B verification (2026-12-06, Docker only, before architectural cor
 At the initial delivery, `./bin/audit` passed for all 101 versioned files; `git diff --check` passed. All required source, test and documentation files are versioned; generated evidence and private APF archives remain ignored.
 
 ## APP-001B architectural acceptance (AUR-AUDIT-ARCH-001)
+
+Historical acceptance; the current distribution and presentation boundaries are
+recorded in [CONFORMANCE-001](docs/theme-conformance.md).
 
 The eight local corrective commits from `8aa86f6` through `aff1161` complete the
 consumer-side review. The original delivery evidence above is historical. The

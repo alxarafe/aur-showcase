@@ -9,8 +9,9 @@ The catalog and sales tests use accessible menu destinations and field identitie
 Record counts and order use the current `data-row-key` marker via the test-only
 adapter in `tests/grid-locators.mjs`. The row key is part of the public grid model;
 the DOM attribute is not asserted to be a public presentation contract. The
-adapter is a temporary boundary until replaceable grid presentations supply a
-supported, representation-neutral way to address records. It must not be used by
+adapter remains test-only: replaceable grid bodies now exist, but the marker is
+not a universal representation-neutral locator contract. Custom deliberately
+maintains it on its own list body. It must not be used by
 application code. Named grid regions and existing accessible control roles also
 remain expectations of the installed representation, not of all future themes.
 
@@ -23,6 +24,8 @@ specific shell/control assertions in the gallery and diversity tests.
 The customer and i18n suites retain some native table/row locators, including
 checks of retained DOM node identity after row operations or language changes.
 The menu policy suite still checks the current disclosure structure and retained
-open state. Revisit these remaining structural assumptions with FORM, GRID and
-MENU presentation work; do not remove their behavioral or visual assertions.
+open state. FORM, GRID and MENU presentations are now independently registered in Custom.
+Retain these representation-specific assertions where intentional; distinguish
+logical editor focus from native node/caret retention across implementation
+replacement. See [current conformance](theme-conformance.md).
 A passed browser suite is not visual acceptance or WCAG certification.

@@ -1,3 +1,4 @@
+import { menu, menuGroup } from './menu-locators.mjs';
 import { openFixture, openCustomerRow } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
@@ -158,16 +159,16 @@ test('document title and language follow presentation without changing the docum
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
         expect(await page.getByTestId('document').textContent()).toBe(document);
     };
-    const primary = page.locator('[data-aur-menu=primary]');
+    const primary = menu(page, 'primary');
     await navigate(page, 'Inicio');
     await checkTitle('Inicio');
     await primary.getByRole('button', { name: 'Clientes', exact: true }).click();
     await checkTitle('Clientes');
-    const business = primary.locator('[data-aur-menu-item=business] > details');
+    const business = menuGroup(primary, 'business');
     if (!await business.evaluate(element => element.open)) await business.locator('summary').click();
     await primary.getByRole('button', { name: 'Artículos', exact: true }).click();
     await checkTitle('Artículos');
-    const sales = primary.locator('[data-aur-menu-item=sales] > details');
+    const sales = menuGroup(primary, 'sales');
     if (!await sales.evaluate(element => element.open)) await sales.locator('summary').click();
     await primary.getByRole('button', { name: 'Pedidos', exact: true }).click();
     await checkTitle('Pedidos');

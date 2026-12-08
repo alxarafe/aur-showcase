@@ -13,9 +13,9 @@ aur-theme-shell.theme-showcase-custom {
     --aur-focus-offset: 3px;
 }
 
-aur-theme-shell.theme-showcase-custom h1,
-aur-theme-shell.theme-showcase-custom h2,
-aur-theme-shell.theme-showcase-custom h3 {
+/* Explicit opt-in on consumer-owned headings. Keep the original specificity
+   without styling headings in projected or fallback content. */
+aur-theme-shell.theme-showcase-custom :is(h1, h2, h3):where(.showcase-owned-heading) {
     color: #1b3f32;
     font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
 }
@@ -86,11 +86,9 @@ aur-form.theme-showcase-custom {
     color: var(--aur-text, var(--theme-text, #23332b));
 }
 
-/* SC-06 / FORM-001: temporary structure-specific tab/group styling.
-   Retain the external theme's visual identity until a public form presentation
-   port can own these structures. Do not copy these selectors to other themes. */
+/* Only the consumer-owned markup of the registered form presentations. */
 
-aur-form.theme-showcase-custom [role='tablist'] {
+.theme-showcase-custom .showcase-form-tablist {
     gap: 0.4rem;
     padding: 0.35rem;
     border: 1px solid #c9bda7;
@@ -98,7 +96,7 @@ aur-form.theme-showcase-custom [role='tablist'] {
     background: #f1e6d4;
 }
 
-aur-form.theme-showcase-custom [role='tab'] {
+.theme-showcase-custom .showcase-form-tab {
     margin: 0;
     border: 1px solid transparent;
     border-radius: 999px;
@@ -106,7 +104,7 @@ aur-form.theme-showcase-custom [role='tab'] {
     color: #34483e;
 }
 
-aur-form.theme-showcase-custom [role='tab'][aria-selected='true'] {
+.theme-showcase-custom .showcase-form-tab[aria-selected='true'] {
     border-color: #245c4a;
     border-bottom-width: 1px;
     background: #245c4a;
@@ -114,24 +112,17 @@ aur-form.theme-showcase-custom [role='tab'][aria-selected='true'] {
     font-weight: 700;
 }
 
-aur-form.theme-showcase-custom fieldset {
+.theme-showcase-custom .showcase-form-group {
     border: 1px solid #d3c6b0;
     border-radius: 0.9rem;
     padding: 0.75rem 1rem 1rem;
     background: rgba(255, 253, 247, 0.7);
 }
 
-aur-form.theme-showcase-custom legend {
+.theme-showcase-custom .showcase-group-label {
     padding: 0 0.4rem;
     color: #1b3f32;
     font-weight: 700;
-}
-
-/* SC-06: invalid-control outline has no equivalent public state token.
-   Keep the existing visual cue until an appropriate public port exists. */
-aur-form.theme-showcase-custom [aria-invalid='true'] {
-    border-color: #a4262c;
-    box-shadow: 0 0 0 1px rgba(164, 38, 44, 0.25);
 }
 
 @media (max-width: 680px) {
@@ -146,7 +137,7 @@ aur-form.theme-showcase-custom [aria-invalid='true'] {
         border-left-width: 0.25rem;
     }
 
-    aur-form.theme-showcase-custom [role='tablist'] {
+    .theme-showcase-custom .showcase-form-tablist {
         border-radius: 1rem;
     }
 }

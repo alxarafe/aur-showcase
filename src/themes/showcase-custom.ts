@@ -4,6 +4,13 @@ import {
     type FormPresentationContext,
     type ThemeDefinition,
 } from '@alxarafe/aur';
+import { ShowcaseFormTabs, ShowcaseFormGroup, ShowcaseFormText } from './form-presentations';
+import { ShowcaseMenu, ShowcaseMenuOverflow } from './menu-presentations';
+import { ShowcasePresence, ShowcaseFeedbackMessages, ShowcaseFeedbackSummary } from './presence-feedback-presentations';
+import { SHOWCASE_EDITORS } from './editor-presentation';
+import { ShowcaseFormBody, ShowcaseFormSection, ShowcaseFormActions, ShowcaseListFrame, ShowcaseDetailFrame } from './form-frames';
+import { ShowcaseListQuery, ShowcaseListPagination, ShowcaseListBody } from './list-presentations';
+import { ShowcaseDetailActions, ShowcaseDetailBody } from './detail-presentations';
 
 @Component({
     selector: 'aur-showcase-custom-panel',
@@ -28,7 +35,27 @@ export const SHOWCASE_CUSTOM_THEME: ThemeDefinition = Object.freeze({
     overrides: Object.freeze({
         [ThemeArtifact.Panel]: ShowcaseCustomPanel,
     }),
+    editors: SHOWCASE_EDITORS,
     components: Object.freeze({
         form: ShowcaseCustomFormPresentation,
+        formBody: ShowcaseFormBody,
+        formSection: ShowcaseFormSection,
+        formActions: ShowcaseFormActions,
+        listGrid: ShowcaseListFrame,
+        listQuery: ShowcaseListQuery,
+        listPagination: ShowcaseListPagination,
+        listGridBody: ShowcaseListBody,
+        detailGrid: ShowcaseDetailFrame,
+        detailRowActions: ShowcaseDetailActions,
+        detailCollectionActions: ShowcaseDetailActions,
+        detailGridBody: ShowcaseDetailBody,
+        formTabs: ShowcaseFormTabs,
+        formGroup: ShowcaseFormGroup,
+        formText: ShowcaseFormText,
+        menu: ShowcaseMenu,
+        menuOverflow: ShowcaseMenuOverflow,
+        presence: ShowcasePresence,
+        feedbackMessages: ShowcaseFeedbackMessages,
+        feedbackSummary: ShowcaseFeedbackSummary,
     }),
 });

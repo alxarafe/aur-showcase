@@ -1,5 +1,8 @@
 # Real presentation diversity — AUR-SHOWCASE-DIVERSITY-001
 
+Historical increment record. For current registrations, exception dispositions
+and acceptance status, see [theme conformance](theme-conformance.md).
+
 This report preserves the original diversity increment. The later
 [i18n delivery](i18n-delivery.md) updates the APF distribution, adds a third
 navigation action and resolves localization. Current acceptance evidence and

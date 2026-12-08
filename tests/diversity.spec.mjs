@@ -1,3 +1,4 @@
+import { menu, menuGroup } from './menu-locators.mjs';
 import { openFixture, openCustomerRow } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
@@ -21,8 +22,13 @@ test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
 test('sidebar, horizontal command bar and contextual navigation keep both actions and the retained form', async ({ page }, info) => {
     await name(page).fill('Borrador de navegación');
     const node = await name(page).elementHandle();
+    const nameField = form(page).locator('aur-form-field[data-aur-field="name"]');
+    const fieldNode = await nameField.elementHandle();
     for (const id of themes) {
         await theme(page).selectOption(id);
+        await expect(nameField.locator('showcase-editor')).toHaveCount(id === 'showcase-custom' ? 1 : 0);
+        const currentEditor = await name(page).elementHandle();
+        expect(await name(page).evaluate((el, old) => el === old, node)).toBe(id !== 'showcase-custom');
         if (id === 'default') {
             await expect(page.locator('aur-default-shell')).toBeVisible();
             if (info.project.name === 'desktop') {
@@ -34,7 +40,7 @@ test('sidebar, horizontal command bar and contextual navigation keep both action
         if (id === 'cyberpunk') {
             await expect(page.locator('[data-shell-layout="command-bar"]')).toBeVisible();
             const first = await action(page, 'Clientes').boundingBox();
-            const second = await page.locator('[data-aur-menu-item=business] > details > summary').boundingBox();
+            const second = await menuGroup(menu(page, 'primary'), 'business').locator('summary').first().boundingBox();
             if (info.project.name === 'desktop') {
                 expect(Math.abs(first.y - second.y)).toBeLessThan(3);
                 expect(second.x).toBeGreaterThan(first.x);
@@ -58,7 +64,8 @@ test('sidebar, horizontal command bar and contextual navigation keep both action
         await expect(page.getByTestId('state')).toHaveText('dirty');
         await action(page, 'Clientes').click(); await openCustomerRow(page);
         await expect(name(page)).toHaveValue('Borrador de navegación');
-        expect(await name(page).evaluate((el, old) => el === old, node)).toBe(true);
+        expect(await name(page).evaluate((el, old) => el === old, currentEditor)).toBe(true);
+        expect(await nameField.evaluate((el, old) => el === old, fieldNode)).toBe(true);
     }
 });
 test('checkbox, switch and segmented radios edit the real document, preserve focus and never emit on theme rendering', async ({ page }) => {

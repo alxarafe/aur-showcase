@@ -1,0 +1,115 @@
+import { test, expect } from '@playwright/test';
+import { openFixture } from './navigation.mjs';
+
+const form = page => page.locator('section.workspace aur-form');
+const field = (page, id) => form(page).locator(`aur-form-field[data-aur-field="${id}"]`);
+const textbox = (page, label) => form(page).getByRole('textbox', { name: label, exact: true });
+const picker = page => page.getByRole('combobox', { name: 'Tema visual', exact: true });
+const activate = (page, id) => picker(page).evaluate((select, value) => {
+    select.value = value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+}, id);
+const snapshot = page => page.getByTestId('document').textContent();
+const countEdits = async page => ((await page.getByTestId('events').textContent()).match(/field-edit/g) ?? []).length;
+const faults = new WeakMap();
+test.beforeEach(async ({ page }) => {
+    const errors = []; faults.set(page, errors);
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    await page.goto('/');
+    await openFixture(page);
+    await expect(textbox(page, 'Nombre')).toHaveValue('Taller del Norte');
+});
+test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
+
+test('external editor preserves exact text, invalid styling, logical focus and the retained field across replacement', async ({ page }) => {
+    const credit = textbox(page, 'Límite de crédito');
+    const name = textbox(page, 'Nombre');
+    await name.fill('');
+    await credit.fill('1234.');
+    const document = await snapshot(page);
+    const edits = await countEdits(page);
+    const fieldNode = await field(page, 'credit').elementHandle();
+    const original = await credit.elementHandle();
+    await activate(page, 'showcase-custom');
+    await expect(field(page, 'credit').locator('showcase-editor [data-editor-key="field.DECIMAL"]')).toBeVisible();
+    await expect(credit).toBeFocused();
+    await expect(credit).toHaveValue('1234.');
+    expect(await credit.evaluate((node, old) => node === old, original)).toBe(false);
+    expect(await field(page, 'credit').evaluate((node, old) => node === old, fieldNode)).toBe(true);
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    await expect(name).toHaveCSS('border-top-color', 'rgb(164, 38, 44)');
+    const description = await name.getAttribute('aria-describedby');
+    expect(description).toContain('cliente-name-help');
+    const invalidEditor = await name.elementHandle();
+    await name.fill('Client corrected');
+    await expect(name).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(name).not.toHaveCSS('border-top-color', 'rgb(164, 38, 44)');
+    expect(await name.evaluate((node, old) => node === old, invalidEditor)).toBe(true);
+    // Rendering/replacement must not emit an additional edit or coerce the unfinished decimal.
+    expect(await countEdits(page)).toBe(edits + 1);
+    expect(JSON.parse(await snapshot(page)).properties.credit).toEqual(JSON.parse(document).properties.credit);
+    await credit.focus();
+    await credit.evaluate(input => input.setSelectionRange(2, 4));
+    const custom = await credit.elementHandle();
+    const beforeLanguage = await snapshot(page);
+    await page.getByRole('combobox', { name: 'Idioma', exact: true }).evaluate(select => {
+        select.value = 'fr'; select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const translated = textbox(page, 'Plafond de crédit');
+    await expect(translated).toBeFocused();
+    await expect(translated).toHaveValue('1234.');
+    expect(await translated.evaluate((node, old) => node === old, custom)).toBe(true);
+    expect(await translated.evaluate(node => [node.selectionStart, node.selectionEnd])).toEqual([2, 4]);
+    expect(await snapshot(page)).toBe(beforeLanguage);
+    await page.getByRole('combobox', { name: 'Thème visuel', exact: true }).evaluate(select => {
+        select.value = 'default'; select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await expect(translated).toBeFocused();
+    await expect(translated).toHaveValue('1234.');
+    expect(await translated.evaluate((node, old) => node === old, custom)).toBe(false);
+    expect(await field(page, 'credit').evaluate((node, old) => node === old, fieldNode)).toBe(true);
+    expect(await snapshot(page)).toBe(beforeLanguage);
+});
+
+test('external editor delegates the selected optional renderer and preserves exact fallback, draft and native date assistance', async ({ page }) => {
+    await picker(page).selectOption('showcase-custom');
+    const active = field(page, 'active');
+    const editor = active.locator('showcase-editor [data-editor-key="optional-control"]');
+    await expect(editor).toBeVisible();
+    await expect(editor.locator('showcase-active-segmented')).toBeVisible();
+    await active.getByRole('button', { name: 'Omitir Activo', exact: true }).click();
+    const exact = active.getByLabel('Valor exacto de Activo', { exact: true });
+    await expect(exact).toBeVisible();
+    await expect(editor.locator('showcase-active-segmented')).toHaveCount(0);
+    expect(JSON.parse(await snapshot(page)).properties.active.input).toEqual({ kind: 'absent' });
+    await exact.selectOption('0');
+    await expect(editor.getByRole('radio', { name: 'No', exact: true })).toBeChecked();
+    const draft = active.getByRole('textbox', { name: 'Borrador de Activo', exact: true });
+    await draft.fill('not-a-boolean');
+    await expect.poll(async () => JSON.parse(await snapshot(page)).properties.active.input).toEqual({ kind: 'raw', text: 'not-a-boolean' });
+    const before = await snapshot(page);
+    await draft.focus();
+    await activate(page, 'default');
+    await expect(draft).toBeFocused();
+    await expect(draft).toHaveValue('not-a-boolean');
+    await activate(page, 'showcase-custom');
+    await expect(draft).toBeFocused();
+    await expect(draft).toHaveValue('not-a-boolean');
+    expect(await snapshot(page)).toBe(before);
+    await exact.selectOption('1');
+    await expect(editor.getByRole('radio', { name: 'Sí', exact: true })).toBeChecked();
+    const date = field(page, 'joined').locator('input[type="date"]');
+    await expect(date).toBeVisible();
+    await date.fill('2026-03-19');
+    await expect(textbox(page, 'Fecha de alta')).toHaveValue('2026-03-19');
+    const dateDocument = await snapshot(page);
+    await date.focus();
+    await activate(page, 'default');
+    await expect(date).toBeFocused();
+    await expect(date).toHaveValue('2026-03-19');
+    await activate(page, 'showcase-custom');
+    await expect(date).toBeFocused();
+    expect(await snapshot(page)).toBe(dateDocument);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

@@ -1,12 +1,12 @@
 <section [hidden]="route().kind !== 'list'" class="sales-lists" data-testid="orders-list">
-    <h2>{{ t('orders') }}</h2><p>{{ t('businessSimulation') }}</p>
+    <h2 class="showcase-owned-heading">{{ t('orders') }}</h2><p>{{ t('businessSimulation') }}</p>
     <p data-testid="orders-selected">{{ t('selectedRecords') }}: {{ selected().join(', ') || '—' }}</p>
     <aur-list-grid [context]="list()" [query]="listQuery()" [paging]="page()" [selectedKeys]="selected()" [regionalCounts]="true"
         (queryChange)="query([$event])" (queryApply)="query($event)" (pageChange)="pageChange($event)"
         (selectionChange)="selection($event)" (selectionRangeChange)="range($event)" (rowSelected)="open($event)" />
 </section>
 <section [hidden]="route().kind !== 'order' || route().id !== 'PED-001'" class="order-editor" data-testid="order-editor">
-    <h2>{{ t('orderEditor') }} · PED-001</h2><p>{{ t('businessSimulation') }}</p>
+    <h2 class="showcase-owned-heading">{{ t('orderEditor') }} · PED-001</h2><p>{{ t('businessSimulation') }}</p>
     <p data-testid="order-dirty">{{ state().dirty ? t('dirty') : t('clean') }}</p>
     <aur-form #orderForm [definition]="definition()" (actionSelected)="editorAction($event)" [layout]="layout()" [contexts]="binding().contexts" [collectionContexts]="collections()" [viewState]="view()"
         (viewStateChange)="view.set($event)" (fieldEdit)="edit($event)" (collectionEdit)="cell($event)" (collectionChange)="structural($event)"
@@ -21,7 +21,7 @@
     <details><summary>{{ t('document') }}</summary><pre data-testid="order-document">{{ encode(state().current) }}</pre></details>
 </section>
 @if (consultationRecord(); as record) {
-    <section data-testid="sales-consult"><h2>{{ record.label }} · {{ record.id }}</h2><p>{{ t('relatedReadOnly') }}</p>
+    <section data-testid="sales-consult"><h2 class="showcase-owned-heading">{{ record.label }} · {{ record.id }}</h2><p>{{ t('relatedReadOnly') }}</p>
         <aur-form [definition]="record.definition" [contexts]="record.contexts" [layout]="record.layout" [readOnly]="true" (actionSelected)="consultationAction($event)">
             <ng-template aurFormSlot="order">@for (grid of record.grids; track grid.kind) { @if (grid.kind === 'order') { <aur-list-grid [context]="grid.context" (rowSelected)="relatedOpen(grid.kind,$event)" /> } }</ng-template>
             <ng-template aurFormSlot="delivery">@for (grid of record.grids; track grid.kind) { @if (grid.kind === 'delivery') { <aur-list-grid [context]="grid.context" (rowSelected)="relatedOpen(grid.kind,$event)" /> } }</ng-template>
