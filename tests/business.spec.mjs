@@ -47,6 +47,17 @@ test('seed indicators, five-row pages and independent additive selections surviv
         await page.getByRole('combobox',{name:'Tema visual',exact:true}).selectOption(id);
         await expect(row(page,'CLI-006').getByRole('checkbox')).toBeChecked();
         await expect(page.getByTestId('selected-records')).toContainText('CLI-001, CLI-006');
+        const table = grid(page).getByRole('table');
+        await expect(table).toHaveCSS('min-width', '1024px');
+        const heading = table.getByRole('columnheader').first();
+        await expect(heading).toHaveCSS('white-space', 'nowrap');
+        await expect(heading).toHaveCSS('overflow-wrap', 'normal');
+        await expect(heading).toHaveCSS('word-break', 'normal');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        if (info.project.name === 'mobile') {
+            const region = grid(page).getByRole('region', { name: 'Clientes', exact: true });
+            expect(await region.evaluate(node => node.scrollWidth > node.clientWidth + 1)).toBe(true);
+        }
     }
     await grid(page).getByRole('button',{name:'Página anterior',exact:true}).click();await expect(row(page,'CLI-001').getByRole('checkbox')).toBeChecked();
     await catalog(page,'Proveedores');await expect(row(page,'PRO-001').getByRole('checkbox')).toBeChecked();

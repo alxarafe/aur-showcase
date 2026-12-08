@@ -1,0 +1,386 @@
+# Theme architecture audit — CONFORMANCE-001G4B
+
+Status: **STATIC REVIEW COMPLETE — execution evidence and acceptance decisions pending.**
+Verdict: **CONDITIONAL PASS for the combined source review; no release or
+whole-milestone acceptance.** Sections 1–7 preserve the initial consumer-only
+review; section 8 supersedes its provisional upstream findings and gate.
+
+## 1. Scope and provenance
+
+- Showcase snapshot: `9975be3d852d1f6f6de7fbb67e099ec7a657032a`
+  (Git archive comment, not an independently verified Git object).
+- Pinned AUR source: `db2cf1abd224fcde615732040aef65c7af4af23f`.
+- Pinned source tree SHA-256:
+  `776fb7996552d34386f2465522cf3180a49d1568828e9b63c3d7afd6b25ea066`.
+- Source: `package-inventory.json`, `package.json`, lockfile, consumer source,
+  test sources and milestone documentation at the supplied snapshot.
+- The archive excludes the seven vendor archives, installed packages, upstream
+  source and ignored execution evidence. Docker is unavailable in the audit
+  environment. No Node, Angular or browser test was executed. Historical test
+  claims are not fresh results. No package or public contract was changed.
+
+Evidence grades: **S** = directly supported by consumer static source;
+**P** = partial evidence or test source exists but execution or upstream
+inspection remains necessary; **N** = not demonstrated by this snapshot.
+Line references below refer to the audited base, not subsequent edits.
+
+## 2. Seven personalization levels
+
+| Level | Evidence at this snapshot | Grade |
+| --- | --- | --- |
+| No explicit theme configuration | The app always calls `provideThemeRuntime(SHOWCASE_THEMES, [ACTIVE_CONTROL])` (`src/main.ts:7`); default startup selection is explicit. No-provider behavior is an upstream requirement. | N |
+| CSS customization over Default | Consumer-owned controls and inherited tokens in `src/styles.css`; no dedicated Default-only consumer configuration. | P |
+| CSS-only theme | Installed alternatives are imported, but their actual definitions and styles are absent. A CSS-only theme cannot be inferred merely from its name or appearance. | N |
+| Single renderer replacement | Activo registers one optional control per selected definition (`src/themes/presentations.ts:15–29`); this is not proof of an isolated arbitrary editor or artifact replacement. | P |
+| Navigation-only replacement | Local `menu` and `menuOverflow` ports exist; Cyberpunk also replaces the shell, tabs and Activo, so it is a combined example, not navigation-only evidence. | P |
+| Combined partial replacement | Cyberpunk composes the installed definition with local shell, tabs, menus and switch; definitions are spread without mutating imports. | S / execution P |
+| Independent theme | Custom supplies 20 named component registrations, a map over `EDITOR_KEYS`, shell, panel and Activo. Remaining artifact and fallback resolution and CSS independence require upstream review. | P |
+
+All six displayed configurations share one explicit runtime provider in this
+application. `src/themes/selection-policy.ts` constrains availability, initial
+selection and preference; white-label mode still registers Default. It is not
+a test of loading only one theme or excluding Default from the dependency graph.
+
+## 3. Named component registrations
+
+All 20 entries below are present in `src/themes/showcase-custom.ts:39–60`.
+This verifies registration, not that every runtime outlet resolves them in all
+contexts. Focused test sources are evidence of intended coverage only.
+
+| Port | Local implementation | Consumer probe (`tests/*.spec.mjs`) |
+| --- | --- | --- |
+| form | ShowcaseCustomFormPresentation | form-presentations, diversity |
+| formBody | ShowcaseFormBody | form-frames |
+| formSection | ShowcaseFormSection | form-frames |
+| formActions | ShowcaseFormActions | form-frames, conformance-gallery |
+| listGrid | ShowcaseListFrame | form-frames |
+| listQuery | ShowcaseListQuery | list-presentations |
+| listPagination | ShowcaseListPagination | list-presentations |
+| listGridBody | ShowcaseListBody | list-presentations, conformance-gallery |
+| detailGrid | ShowcaseDetailFrame | form-frames |
+| detailRowActions | ShowcaseDetailActions | detail-presentations |
+| detailCollectionActions | ShowcaseDetailActions | detail-presentations |
+| detailGridBody | ShowcaseDetailBody | detail-presentations, conformance-gallery |
+| formTabs | ShowcaseFormTabs | form-presentations |
+| formGroup | ShowcaseFormGroup | form-presentations |
+| formText | ShowcaseFormText | form-presentations (field help) |
+| menu | ShowcaseMenu | menu-presentations |
+| menuOverflow | ShowcaseMenuOverflow | menu-presentations |
+| presence | ShowcasePresence | presence-feedback-presentations |
+| feedbackMessages | ShowcaseFeedbackMessages | presence-feedback-presentations |
+| feedbackSummary | ShowcaseFeedbackSummary | presence-feedback-presentations |
+
+The shared detail action implementation is legitimate reuse of a common
+contract, not a second runtime. Projection is used for retained form content,
+list query controls, overflow and grid frames. `AurDetailGridPlacement`
+receives opaque supplied placements rather than reconstructed editor factories
+(`src/themes/detail-presentations.ts:69–84`).
+
+### Editors, artifacts and auxiliary surfaces
+
+- `src/themes/editor-presentation.ts:291–293` maps every imported `EDITOR_KEYS`
+  entry to `ShowcaseEditor`. The documented count is thirteen; the actual key
+  inventory is not present in the archive and must be checked upstream. The
+  generic implementation handles context-selected surfaces and renderer
+  attachments, not thirteen separate state owners. Registration coverage must
+  not be confused with exercised fixtures or all supported states per key.
+- `src/themes/showcase-custom.ts:35–38` and `src/themes/presentations.ts:26–29`
+  explicitly replace Panel and Shell and add the Activo optional control.
+  They do not declare all remaining `ThemeArtifact` overrides. The documented
+  eleven field artifacts and any additional artifacts require upstream inventory
+  and resolution review; no claim that all use Default or are all exercised.
+- `src/themes/diverse-shells.ts:5–43` implements typed-menu projection. The
+  legacy navigation inputs are accepted but not rendered as a legacy navigation
+  tree. This is a bounded typed-menu consumer implementation, not evidence of
+  legacy navigation conformance. The menu port uses native controls and public
+  context, not `DefaultNavigation`.
+- `src/themes/form-presentations.ts:94–109` implements both field-help and
+  non-help (including empty-form) text. The field-help test checks the actual
+  component and the retained description anchor. Empty-form routing in every
+  relevant scope remains unverified. These surfaces must not be listed as
+  missing local registrations.
+- Local glyphs (section expansion and scroll cue) are decorative and hidden
+  from assistive technology. No general icon registry override or exhaustive
+  auxiliary-artifact test is demonstrated. Inventory actual upstream contracts
+  before treating that as a missing port.
+
+## 4. Runtime boundary and fallback classification
+
+| Surface | Classification | Evidence / qualification |
+| --- | --- | --- |
+| Custom named components, shell, panel, Activo | Own implementation | Registrations above; no Default component import in these local renderers. |
+| Custom value editor | Own implementation / legitimate shared infrastructure | Public `AurEditorRendererOutlet`, role focus and reconciliation (`editor-presentation.ts:230–293`). The renderer attachment is selected by the host. |
+| Unregistered artifact and optional-control routes | Intended public fallback, actual resolution pending | Custom definition is intentionally sparse in `overrides`. Audit resolution for each omitted key, including lossless nonboolean states. |
+| Default technical fallback | Deliberate shared infrastructure | `selection-policy.ts` requires registered Default, including white-label mode. `package-inventory.json` records Default dependency of facade and peer of installed alternative themes. |
+| Installed official themes | Undetermined internal implementation | Their source, CSS and APF bytes are absent. A package peer is not evidence of private DOM dependency or a defect. |
+| Global grid sizing | Known residual DOM coupling | SC-05; see finding F-01. |
+| QA DOM markers | Test-only instrumentation | `tests/grid-locators.mjs`, `tests/menu-locators.mjs`, `docs/browser-test-boundaries.md`. Do not promote test selectors to production API. |
+
+Static scan of `src` found no `angular-ui-runtime/`, `projects/ui-runtime` or
+`packages/themes` private source references and no non-inventoried quoted
+`@alxarafe/` imports. `scripts/verify.mjs` additionally checks installed APF,
+archive hashes, lock integrity, public exports and runtime/Angular resolution
+when run through Docker. It has not been executed in this audit. Public package
+imports alone cannot prove absence of internal dependencies within packages.
+
+## 5. Functional invariants
+
+| Invariant | Evidence | Grade |
+| --- | --- | --- |
+| Canonical exactness / no theme-owned arithmetic | Local editor sends observations; list displays `cell.text`, detail forwards placements; arithmetic stays in application `src/orders/decimal.ts`. `editor-presentations`, `orders`, `i18n` probes. | S / P |
+| absent/null/empty/raw/value | Activo admits only booleans; presence and editor use supplied context. `diversity`, `presence-feedback-presentations`, `editor-presentations` probes. Full upstream fallback matrix pending. | P |
+| Single intent / blocked operations | Menu requests, editor observations, list selection and detail actions use host callbacks; list reconciles native checkbox and cancels modified activation (`list-presentations.ts:148–184`). Active guards and form/detail action state. Runtime admission and synthetic event matrix pending. | P |
+| Retired callbacks | No consumer-local callback epoch implementation is required; host admission is the intended boundary. No exhaustive stale-renderer callback test can be established here. | N |
+| Permission and read-only | Context-driven availability and application guards (`app.ts:174–180`); consumer business tests and active-event probes. Not an authorization/security boundary. | P |
+| Focus and reveal | Logical roles/IDs, local node lookup, public renderer focus, retained placements; customer, grid, editor and feedback probes. Different native editor implementations need not preserve selection/caret. | P |
+| Locale and language | Explicit independent i18n provider, app translations, canonical formatting and `i18n` probes. | P |
+| Accessibility | Native controls, labels, focus, description references, semantic tables and disclosures; manual assistive-technology review not supplied. | P |
+| Isolation and theme switching | Session owned by App/order workspace, not a renderer; `app.ts:127–172`, customer/order/diversity probes. Multiple independently configured runtime injectors not demonstrated here. | P |
+| No configuration | Explicit provider and activation in this consumer. | N |
+
+Static test inventory: 29 top-level unit test declarations and 44 top-level
+browser test declarations across desktop and mobile projects. This is not a
+pass count or guarantee of discovery/execution; use the actual runner reports.
+
+## 6. Findings and disposition
+
+| ID | Severity | Finding and next action |
+| --- | --- | --- |
+| F-01 | MEDIUM | SC-05 remains in `src/styles.css:94–102`: global descendant table/cell selectors affect installed and local grids. Explicitly documented temporary exception. Verify supported layout policy upstream and local body sizing before removing; do not regress scroll or exact values. |
+| F-02 | MEDIUM | `src/themes/showcase-custom.css:14–19` scopes generic h1/h2/h3 descendants under the public shell host. These can affect projected runtime/third-party headings. Prefer consumer-owned heading selectors or public tokens after visual comparison; no dependency on a specific Default class established. |
+| F-03 | MEDIUM | The typed-only shell scope (`diverse-shells.ts:18–43`) is deliberate for current usage, but legacy navigation compatibility cannot be generalized. Verify whether the public shell contract requires it for a general-purpose theme; do not silently claim coverage. |
+| F-04 | LOW | README's older composition summary (`README.md:146–152`) still describes a navigation wrapper and only a panel/form base; `docs/presentation-diversity.md` describes an earlier DefaultNavigation path. Update the current description during G4C; retain clearly historical documents. |
+| F-05 | INFO | Form text is locally registered; help is explicitly probed, empty-form resolution is not separately established in the inspected consumer tests. Verify upstream rather than reimplementing. |
+| F-06 | HIGH (acceptance evidence) | Upstream source/APF and fresh execution evidence unavailable. Cannot certify all seven levels, exact editor/artifact inventories, stale callbacks, injector isolation or official theme independence. This is a verification blocker, not a proven runtime defect. |
+
+No confirmed BLOCKER implementation defect was established by this static
+consumer audit. The unresolved evidence gate prevents whole-runtime PASS.
+The retained SC-05 exception must not be expanded or implicitly accepted as
+permanent. No corrections are authorized by this report.
+
+## 7. Completion gate
+
+1. Inspect the exact pinned AUR source snapshot and its public port inventory,
+   resolver, theme manifests/styles, conformance tests and evidence definitions.
+   Compare the seven personalization configurations, not just six visual themes.
+2. Verify public exports, package provenance, actual editor keys, artifact and
+   auxiliary inventories and fallbacks against the pinned seven APF archives.
+3. Reconcile upstream and consumer coverage, including empty-form text, stale
+   callbacks, no-configuration and isolated injectors; distinguish real gaps
+   from intentional shared infrastructure. Obtain targeted execution evidence
+   where missing, using repository Docker workflows only.
+4. Review findings and agree any separate corrective task before G4C. Do not
+   modify production code, existing tests, lockfiles, package pins or visual
+   references in this audit. Reserve the full acceptance cycle for phase H.
+
+A final architectural verdict requires closure of these evidence gates. This
+record is the consumer-side contribution to G4B, not approval to merge or publish.
+
+
+## 8. Pinned upstream reconciliation — G4B completion of static review
+
+### 8.1 Source identity and limitations
+
+The supplied runtime Git archive identifies commit
+`db2cf1abd224fcde615732040aef65c7af4af23f`, exactly the consumer pin. Its 631
+regular files were independently inventoried from their actual bytes using the
+ordered `{path, bytes, mode, sha256}` entries and compact JSON fingerprint
+algorithm in `scripts/verification-run.mjs:26–46`. Git archives do not preserve
+ordinary checkout write permission bits. Reconstructing the recorded group-writable
+checkout modes (0664 regular, 0775 executable, using the archive executable bit)
+produced exactly the pinned source fingerprint:
+
+`776fb7996552d34386f2465522cf3180a49d1568828e9b63c3d7afd6b25ea066`
+
+This is stronger evidence than the Git archive comment alone: file bytes, paths
+and reconstructed modes match the distribution's source fingerprint. It is not
+verification of a signed Git commit, generated APF bytes or an execution receipt.
+The accompanying G4B patch was inspected and applied to the supplied Showcase
+base for this review. Neither archive contains the seven installed package
+archives or execution receipts. No Docker executable is available in this audit
+environment; no Angular compilation, unit test or browser test was run here.
+All upstream paths in this section are relative to `angular-ui-runtime` unless
+explicitly marked Showcase. The earlier grades refer to the first review only.
+
+### 8.2 Seven configuration levels, reconciled
+
+| Level | Static source / existing verification source | Conclusion |
+| --- | --- | --- |
+| No additional configuration | `docs/contracts/theme-composition-v1.md:269–272`; `packages/aur/src/provide-aur.ts`; `packages/aur/tests/providers.test.mjs:47` | Supported with `provideAur()` or ordinary Default registration. Zero configuration does not mean omitting all Angular providers or CSS. |
+| CSS over Default | Composition contract, `tests/browser/specs/theme-base.spec.mjs:61` | Supported without registering a second theme; public tokens are the preferred independent boundary. |
+| CSS-only theme | `packages/themes/vintage/src/public-api.ts`, `tests/theme.test.mjs:59`, theme-base browser scenario | Vintage registers no overrides; valid deliberate Default fallback. |
+| Single renderer | Alternative supplies only `field.BOOLEAN`; `tests/theme.test.mjs:216`, theme-base STRING probe at line 102 | Artifact replacement is independent; a scalar artifact alone is not a controlled-editor replacement. |
+| Navigation only | Composition contract, `tests/theme.test.mjs:216`, `tests/browser/specs/theme-base.spec.mjs:148` | Legacy Navigation can be replaced without Shell; typed `menu` is a distinct optional port. |
+| Combined partial | Cyberpunk package; Showcase composed Cyberpunk and Custom; `whole-theme-fallback.spec.mjs` | Supported; independent per-key resolution, not theme inheritance. |
+| Complete external | `apps/testbed/src/whole-theme-conformance.ts`; `tests/browser/specs/whole-theme-conformance.spec.mjs` and `whole-theme-fallback.spec.mjs` | Complete external catalogue exists and is asserted by test source. It is not the same configuration as Showcase Custom. |
+
+All seven are supported by the inspected architecture and have relevant existing
+verification source. Execution at this exact pin has not been independently
+verified. The registry always requires a valid Default definition with all
+14 artifacts (`theme-runtime.ts:520–536`); independence means no visual reliance
+on Default on a fully replaced route, not removal of that technical registration.
+The facade explicitly imports packaged Default and reexports the same public
+runtime classes; it does not create a second runtime or registry.
+
+### 8.3 Authoritative inventories and actual resolution
+
+The four catalogs are independent. `ThemeArtifact` (`theme-definition.ts:11–27`)
+contains `shell`, `navigation`, `panel`, and eleven `field.*` keys: BOOLEAN,
+STRING, TEXT, INTEGER, DECIMAL, UUID, DATE, TIME, DATETIME, ENUM and BINARY.
+`editor-presentation.ts:11–26` defines those eleven editor keys plus
+`choice-selector` and `optional-control`. `ThemeComponents` (`form-definition.ts:146–169`)
+and the resolver enumerate exactly the twenty ports in section 3.
+`theme/icons.ts:10–64` defines 53 official icon names; namespaced external names
+are additionally supported. The 48 optional semantic tokens are a CSS catalogue,
+not extra mandatory registrations. Application optional controls have no fixed
+universal count.
+
+| Catalog | Packaged Default / runtime | Showcase Custom effective registration |
+| --- | --- | --- |
+| 14 artifacts | All fourteen registered; active → Default | Own Shell and Panel (2); Default Navigation and eleven field artifacts (12) |
+| 13 editors | All thirteen registered; active → Default → legacy neutral | All thirteen mapped to ShowcaseEditor; a renderer attachment can still mount a Default field artifact |
+| 20 components | 17 registered, 3 neutral frames; active → Default → neutral | All twenty explicitly registered; no component-key fallback in the definition |
+| 53 official icons | Complete registered catalogue; active → Default | No own icon map; all official icon resolutions fall back to Default if requested |
+| Optional controls | Per-domain active → Default, ordered compatible alternatives; may be unavailable | `showcase-active` has own boolean-only renderer; no obligation to cover other domains; host handles admissible exact fallback |
+
+The three neutral frames are `form`, `listGrid`, `detailGrid`, all using
+`DefaultFormPresentation` when not registered. Other neutral implementations
+are public runtime reference presentations reexported by packaged Default.
+See `packages/themes/default/src/public-api.ts` and
+`projects/ui-runtime/src/theme/theme-runtime.ts:552–691`. Selection and
+registration are injector-scoped, immutable snapshots; omissions are valid.
+No recursive theme inheritance, previous-theme fallback or private consumer
+registry was found.
+
+A complete editor registration is not equivalent to independent underlying
+renderer resolution: `document-input.ts:127,227–245` resolves `field.ENUM`
+for the delegated route; the public `AurEditorRendererOutlet` mounts the
+host's attachment. Legacy scalar field routes also have independent artifact
+selection. This is expected, not a second editing engine. The external testbed
+registers all artifacts, editors, components and official icons and verifies
+actual identities and mounting across both advanced and facade providers.
+Showcase Custom instead exercises extensive replacement plus intentional
+fallback; do not describe it as a complete external theme across every catalog.
+
+The optional official package source scan found imports only from Angular,
+public runtime or package-local files. Alternative replaces BOOLEAN, Cyberpunk
+Shell and Panel, Vintage none, High Contrast Panel. The peer dependency on
+Default is legitimate. There is one concrete cross-theme stylesheet dependency:
+`packages/themes/high-contrast/theme.css:16–19` styles anchors under
+`aur-default-navigation`. This is a scoped enhancement of its deliberate
+Default Navigation fallback, not proof of independently authored navigation.
+It would not apply to a different navigation implementation. No analogous
+Default DOM selector was found in the other three optional theme stylesheets.
+
+### 8.4 Passive text and retained runtime responsibilities
+
+`FormTextScope` includes field-help, empty-form, empty-tab, empty-section and
+empty-group (`projects/ui-runtime/src/form/form-text-presentation.ts:4–18`).
+The field outlet and composition route all five through the presentation outlet
+(`form-outlets.ts:127`, `form-composition.ts:119,163,281,348`); the outlet resolves
+`formText` independently. Default supplies the paragraph reference presentation;
+Showcase uses its own small/help or scoped paragraph presentation for all five.
+The historical fixed-leaf finding from G1 is therefore resolved structurally
+by G2 and adopted in Showcase. Existing upstream `form-text-presentation.test.mjs`
+and `form-text-conformance.spec.mjs` assert independent resolution and all five
+mounted leaves. The consumer's explicit help probe does not itself establish
+all empty scopes at execution time.
+
+Retained field IDs, accessible anchors, view ownership, overflow safety,
+validation, admission, session lifetime and focus/reveal are functional host
+responsibilities. These are not defects in presentation independence. Semantic
+icons are replaceable when requested through their public host; the contract does
+not promise that every existing button contains a semantic icon. A shared
+action renderer across all hosts is not an existing required contract.
+
+### 8.5 Invariants — reconciled source evidence, not execution results
+
+| Invariant | Upstream verification source / functional owner |
+| --- | --- |
+| Exact values, distinct absent/null/empty/raw/value | `editor-bindings.test.mjs`, `document-session.test.mjs`, `editor-presentation.test.mjs`, whole-theme conformance and fallback browser specs; canonical state stays outside presentation |
+| Single intent, permissions and protection | `editor-behavior.test.mjs`, `document-protection.test.mjs`, `grid.test.mjs`, `menu-presentation-gate.test.mjs`, detail action and list-body suites; gated host callbacks |
+| Retired callbacks | `editor-presentation-gate.ts`, `editor-presentation-outlet.ts`; `editor-presentation.test.mjs:331`, `presence-presentation-gate.test.mjs:135`, `menu-presentation-gate.test.mjs:216`, `feedback-summary-presentation.test.mjs:194`; whole-theme component/mixed omission probes |
+| Focus and reveal | `form-reveal.test.mjs`, `detail-grid-cell-focus.test.mjs`, retained role browser suite, whole-theme fallback specs; retained host identities and logical focus roles |
+| Language / locale | `i18n.test.mjs`, `i18n-components.test.mjs`, `value-format.test.mjs`, theme-base browser probe at line 195 |
+| Scoped theme selection | `theme.test.mjs:87`, facade `providers.test.mjs:115`; parent/child and sibling configurations retain original services with local selection |
+| Dynamic theme / default usage | `theme.test.mjs:59`, facade `providers.test.mjs:47,87`; theme-base and whole-theme browser suites |
+| Accessibility | Native control semantics, descriptions, retained focus, scoped overflow and browser assertions; manual assistive technology and contrast/reflow review remain distinct |
+
+Static architecture and relevant assertion sources are now available for every
+invariant listed in section 5. This supersedes its upstream N grades as source
+coverage, not as verified behavioral PASS. No claim is made about exhaustive
+combinations or unexercised consumer routes.
+
+### 8.6 Final static findings and disposition
+
+| ID | Status / severity | Disposition |
+| --- | --- | --- |
+| F-01 | OPEN / MEDIUM | SC-05 remains. Runtime has independent body ports and named scroll regions, but the inspected public token and grid contracts expose no generic minimum table width / no-wrap policy for all fallback bodies. Local body CSS can own Custom sizing; preserving equivalent official fallback sizing needs a separate scoped decision. Do not remove the workaround without validated equivalent usability. |
+| F-02 | OPEN / MEDIUM | Broad Custom heading selectors affect projected headings; narrow to owned markup or public tokens after visual regression review. |
+| F-03 | SCOPED / MEDIUM | Custom and Cyber shells accept legacy bindings but do not render a legacy tree. This is valid for their current typed-menu-only application; document that limit. A reusable general-purpose shell must support the legacy route too. |
+| F-04 | OPEN / LOW | Correct outdated consumer documentation in G4C. |
+| F-05 | RESOLVED IN SOURCE / INFO | All five passive form text scopes have a replaceable route; consumer registers the port. Execution remains part of acceptance evidence. |
+| F-06 | SOURCE GATE CLOSED; EXECUTION GATE OPEN / HIGH (evidence) | Source fingerprint, inventories, resolver and test coverage are reconciled. APF bytes, installed-package and fresh execution receipts are still unverified in this review. |
+| F-07 | OPEN / LOW | Official High Contrast styles its Default Navigation fallback using a concrete DOM selector; record as deliberate scoped presentation coupling, not an independent navigation implementation. Consider a public token in separate work only if required. |
+| F-08 | CLASSIFIED / INFO | Showcase Custom is not the whole-catalogue external fixture: 12 artifact keys and all 53 official icon keys fall back. This is not a missing mandatory port; it is a scope limitation if claiming complete independence in this consumer. |
+
+No confirmed BLOCKER or HIGH implementation defect was identified in the
+combined source review. The architectural verdict is CONDITIONAL PASS within
+its reviewed scope. This is not unconditional release acceptance. Do not
+silently mark the open CSS exceptions as permanent or expand them. A separate
+corrective task or explicit acceptance/defer decision is needed for F-01/F-02;
+F-03 is a documented consumer scope, not an obligation to change the runtime.
+The complete external testbed is distinct from the real ARP client. This audit
+does not re-audit or approve `arp-contract` or any PHP/MariaDB integration;
+upstream G1's broader consumer acceptance remains a separate evidence obligation.
+
+### 8.7 Remaining execution evidence and gate before G4C/H
+
+- Prefer existing accepted execution receipts matching the pinned source hash and
+  the actual seven package hashes. Review the manifest and reports, including
+  skipped/failed tests and the whole/fallback/form-text browser probes. Do not
+  treat a `test` or `pack` run as an accepted full `check` run.
+- Obtain Showcase's `artifacts/installed-packages.json` from the exact candidate
+  and its corresponding successful Docker check log if already available.
+  `scripts/verify.mjs` checks the actual seven archive hashes and lock integrities,
+  installed APF, public paths and single Angular/runtime resolution. If the
+  evidence is missing, `./bin/container check` is the supported focused consumer
+  command (provided the pinned archives are already in `vendor/`); do not change
+  pins or import a newer package distribution to make it pass.
+- If upstream targeted execution is necessary, run the existing named suites
+  using `./bin/test theme optional-themes-boundary form-text-presentation
+  editor-presentation presence-presentation-gate menu-presentation-gate
+  feedback-summary-presentation` on the exact pinned source. This does not
+  substitute for installed-APF browser or facade verification. Reuse matching
+  accepted browser evidence rather than performing repeated full cycles.
+- Keep phase H's integral `./bin/check` separate. Do not claim G4B execution
+  completion until matching evidence is supplied and the open findings have an
+  explicit disposition. This patch changes documentation only; no code, tests,
+  dependencies, versions, lockfiles, provenance pins or visual references.
+
+
+### 8.8 G4B-fix01 — Scoped SC-05 reduction (candidate)
+
+The supplied G4B consumer Docker receipt reports APF INSTALL PASS (seven
+archives, SHA-256, public exports, one Angular 22.2.5, no source imports or
+aliases), 29/29 unit tests and a successful production build. Its accompanying
+installed-package manifest identifies the audited runtime source and archive
+hashes. This closes the consumer installation/build/unit portion of F-06;
+upstream/browser and visual evidence are separate. The receipt precedes this
+candidate and is not proof of its execution.
+
+F-01 / SC-05 is reduced, not eliminated. The consumer-owned catalog and sales
+hosts now supply local CSS layout values to the independent list/detail body
+renderers, which style their own native markup. The existing global workaround
+excludes those two consumer-owned bodies without increasing selector specificity.
+Official fallback bodies retain the original widths and wrapping rules until an
+upstream public policy (or a validated equivalent) permits removing the exception.
+No AUR public token or private runtime interface is invented. Existing layout
+values are retained; no functional behavior or dependency pin changes.
+
+The business theme-cycle test and the comparative gallery now additionally
+assert computed minimum widths, no-wrap behavior and mobile scroll containment.
+Existing exactness, selection, focus and visual evidence checks are retained.
+Focused Docker/browser execution and visual comparison are pending for this
+candidate. F-01 remains OPEN / MEDIUM for official fallback bodies; F-02 remains
+outside this corrective patch. Full release acceptance is not claimed.

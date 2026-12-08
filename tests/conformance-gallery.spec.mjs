@@ -18,6 +18,15 @@ async function verifyScrollHint(body) {
     } else await expect(hint).toBeHidden();
 }
 
+async function verifySalesGridSizing(grid, project, region) {
+    const table = grid.getByRole('table');
+    await expect(table).toHaveCSS('min-width', '960px');
+    await expect(table.getByRole('columnheader').first()).toHaveCSS('white-space', 'nowrap');
+    if (project === 'mobile') {
+        expect(await region.evaluate(node => node.scrollWidth > node.clientWidth + 1)).toBe(true);
+    }
+}
+
 // Comparison evidence: identical fictional fixtures, language and viewport.
 // This supplements the six-theme publication gallery; it is not a visual baseline approval.
 test('capture comparable default and independent theme business surfaces', async ({ page }, info) => {
@@ -63,6 +72,7 @@ test('capture comparable default and independent theme business surfaces', async
         await destination.click();
         const list = page.getByTestId('orders-list').locator('aur-list-grid');
         await expect(recordRows(list)).toHaveCount(5);
+        await verifySalesGridSizing(list, info.project.name, list.getByRole('region', { name: 'Pedidos', exact: true }));
         await recordRow(list, 'PED-001').getByRole('checkbox').click();
         await expect(recordRow(list, 'PED-001').getByRole('checkbox')).toBeChecked();
         if (id === 'showcase-custom') await verifyScrollHint(list.locator('showcase-list-body:visible'));
@@ -73,11 +83,13 @@ test('capture comparable default and independent theme business surfaces', async
         const detail = form.locator('aur-detail-grid');
         await expect(detail.getByRole('textbox', { name: 'Precio unitario — line-1-a', exact: true })).toBeVisible();
         await expect(page.getByTestId('order-total-exact')).toHaveText('38.23');
+        await verifySalesGridSizing(detail, info.project.name, detail.getByRole('region', { name: 'Líneas del pedido', exact: true }));
         if (id === 'showcase-custom') await verifyScrollHint(detail.locator('showcase-detail-body:visible'));
         await capture('order-lines', detail);
         await form.getByRole('tab', { name: 'Albaranes', exact: true }).click();
         const related = form.locator('aur-list-grid').getByRole('region', { name: 'Albaranes', exact: true });
         await expect(recordRows(related)).toHaveCount(2);
+        await verifySalesGridSizing(related, info.project.name, related);
         if (id === 'showcase-custom') await verifyScrollHint(form.locator('showcase-list-body:visible'));
         await capture('related-records', related);
     }

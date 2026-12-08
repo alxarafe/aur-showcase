@@ -89,9 +89,12 @@ export class ShowcaseDetailActions implements DetailActionsPresentation {
     styles: [focusStyle, scrollHintStyles, `
         .detail-scroll { scrollbar-color: #9d8f77 #f1e6d4; overflow-x: auto; max-width: 100%; min-width: 0; padding: .3rem;
             border: 1px solid #c9bda7; border-radius: .65rem; background: #fffdf7; }
-        table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: start; }
+        table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: start; min-width: var(--showcase-grid-min-width, 0); }
         caption { text-align: start; font-weight: 650; padding: .65rem; overflow-wrap: anywhere; }
-        th, td { padding: var(--aur-cell-padding, .6rem); vertical-align: top; text-align: start;
+        th, td { white-space: var(--showcase-grid-white-space, inherit);
+            overflow-wrap: var(--showcase-grid-overflow-wrap, inherit);
+            word-break: var(--showcase-grid-word-break, inherit);
+            padding: var(--aur-cell-padding, .6rem); vertical-align: top; text-align: start;
             border-block-end: 1px solid #ded5c4; }
         th { background: #23332b; color: #fffdf7; }
         .cell { min-width: 9rem; }

@@ -91,12 +91,25 @@ body { margin: 0; }
     .regional td::before { content: attr(data-label); display: block; font-size: .85em; margin-bottom: .35rem; }
 }
 
-/* SC-05: existing temporary DOM-dependent grid sizing. Keep mobile scroll and
-   exact values usable until a public grid layout policy is available and tested.
-   Do not extend these selectors to new presentations. */
-showcase-catalog table { min-width:64rem; }
-showcase-catalog th, showcase-catalog td { white-space:nowrap; overflow-wrap:normal; word-break:normal; }
+/* Application-owned layout policy for the independent Showcase grid bodies.
+   These consumer-local properties are not AUR public tokens. */
+showcase-catalog {
+    --showcase-grid-min-width: 64rem;
+    --showcase-grid-white-space: nowrap;
+    --showcase-grid-overflow-wrap: normal;
+    --showcase-grid-word-break: normal;
+}
+showcase-orders {
+    --showcase-grid-min-width: 60rem;
+    --showcase-grid-white-space: nowrap;
+}
 
-/* Same SC-05 exception for sales lists and detail grids. */
-showcase-orders table { min-width:60rem; }
-showcase-orders th, showcase-orders td { white-space:nowrap; }
+/* SC-05: temporary fallback-only DOM-dependent sizing. The public AUR grid
+   contract has no equivalent sizing policy. Do not extend this exception.
+   The independent consumer bodies implement their own layout locally. */
+showcase-catalog table:where(:not(showcase-list-body *, showcase-detail-body *)) { min-width:64rem; }
+showcase-catalog :is(th, td):where(:not(showcase-list-body *, showcase-detail-body *)) {
+    white-space:nowrap; overflow-wrap:normal; word-break:normal;
+}
+showcase-orders table:where(:not(showcase-list-body *, showcase-detail-body *)) { min-width:60rem; }
+showcase-orders :is(th, td):where(:not(showcase-list-body *, showcase-detail-body *)) { white-space:nowrap; }
