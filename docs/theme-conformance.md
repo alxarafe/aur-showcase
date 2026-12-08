@@ -1,7 +1,8 @@
 # Theme conformance — current consumer guide (CONFORMANCE-001G4C)
 
-Status: documentation candidate after accepted G4B corrective increments.
-Final whole-milestone execution and publication review (H) remain pending.
+Status: consumer phase H accepted on 2026-12-08 at Showcase commit `4b4d827`.
+See the [final acceptance record](theme-conformance-architectural-audit.md#9-final-consumer-acceptance--conformance-001h-2026-12-08).
+Broader AUR architectural verification remains conditional on upstream evidence.
 This guide supersedes earlier incremental descriptions of current theme
 coverage, without rewriting their historical evidence.
 
@@ -93,30 +94,35 @@ certify accessibility, other browsers or commercial ERP readiness.
 
 ## Verification and release gate
 
-G4B focused evidence and dispositions are recorded in audit section 8.10.
-The focused runs do not establish a fresh integral upstream or consumer check.
-For phase H, preserve the pinned archives and use the repository Docker workflow:
+G4B focused evidence and dispositions are recorded in audit section 8.10;
+section 9 records phase H and supersedes the earlier pending consumer gate.
+The integral consumer run passed 29 Node tests, 90 Chromium desktop/mobile
+tests, all seven APF installation checks and the production build. Publication
+audit and `git diff --check` passed. The twenty comparison captures were
+reviewed: sixteen pixel-identical and four inspected differences, including
+three consistent with restored horizontal scroll positions. The curated
+reference PNGs remain unchanged.
+
+For subsequent consumer changes, preserve the pinned archives and use the
+repository Docker workflow:
 
 ```bash
 ./bin/check
 ./bin/audit
 ```
 
-Run the publication audit after the candidate documentation is tracked. Record
+Run the publication audit after candidate documentation is tracked. Record
 exact candidate commit, installed-package manifest, complete unit/build receipt,
 complete browser report (including skipped/flaky/unexpected counts), publication
 receipt and `git diff --check`. Inspect the six-theme and comparison galleries;
-keep generated evidence out of Git and do not replace the 16 curated PNGs by
-implication. Compare the 20 Default/Custom surfaces against matching earlier
-captures, recording differences rather than treating a passing gallery test as
-pixel equality. Before H, address the observed non-reproducible horizontal
-scroll capture position in a separately reviewed test-only correction, without
-weakening keyboard/overflow assertions. No release, merge, or push is implied.
+keep generated evidence out of Git. Do not equate passing gallery tests with
+pixel equality, or replace the 16 curated PNGs without explicit review.
 
 Upstream whole-theme, fallback, facade and all five passive-text execution
 receipts matching the exact runtime pin remain separate evidence obligations;
-consumer H does not substitute for them. If matching accepted receipts cannot
-be recovered, record that limitation rather than claiming upstream PASS.
+consumer H does not substitute for them. The consumer verdict is PASS, and the
+broader architectural verdict remains CONDITIONAL PASS. No release, merge, or
+push is implied.
 
 ## Incremental documentation
 

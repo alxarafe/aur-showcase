@@ -1,10 +1,11 @@
 # Theme architecture audit — CONFORMANCE-001G4B
 
-Status: **G4B corrective increments accepted; G4C documentation candidate; H pending.**
-Verdict: **CONDITIONAL PASS within the reviewed scope; no release or
-whole-milestone acceptance.** Sections 1–7 preserve the initial consumer-only
-review; section 8 supersedes its provisional upstream findings and gate.
-Section 8.10 is the current evidence and disposition record.
+Status: **Consumer phase H accepted (2026-12-08); upstream execution evidence remains open.**
+Verdict: **PASS for CONFORMANCE-001 in Showcase; CONDITIONAL PASS for the
+broader AUR architectural verification.** Sections 1–8 preserve the incremental
+review and earlier gates. Section 9 records the final consumer evidence,
+remaining limitations and acceptance scope. No merge or upstream release is
+asserted by this record.
 
 ## 1. Scope and provenance
 
@@ -448,3 +449,95 @@ G4C changes documentation only. The current [consumer guide](theme-conformance.m
 sets out the seven levels, scope, fallback debt and H checklist. The prior
 candidate paragraphs are historical evidence rather than current open-status
 statements. No code, tests, package pins or official screenshots are changed.
+
+
+## 9. Final consumer acceptance — CONFORMANCE-001H (2026-12-08)
+
+### 9.1 Candidate and provenance
+
+The maintainer's H evidence archive reports the validated Showcase commit
+`4b4d827` (short ID from the supplied Git log). The final increments recorded
+in that log are:
+
+| Commit | Increment |
+| --- | --- |
+| `9975be3` | G4A visual refinements |
+| `aa95d82` | G4B-fix01: isolate Custom grid sizing |
+| `af3f1a5` | G4B-fix02: isolate Showcase-owned headings |
+| `3156931` | G4C: consolidated documentation |
+| `4b4d827` | H-prep01: stabilize gallery scroll positions |
+
+The audited distribution remains the seven pinned APF archives from AUR
+`db2cf1abd224fcde615732040aef65c7af4af23f`, source-tree SHA-256
+`776fb7996552d34386f2465522cf3180a49d1568828e9b63c3d7afd6b25ea066`.
+The H evidence was reviewed from the supplied check log, installed-package
+manifest, browser JSON report and generated galleries. The maintainer then
+reran `./bin/audit` and reported a clean `git diff --check` and branch status.
+No independent Docker execution is claimed by this document review.
+
+### 9.2 Integral consumer checks
+
+| Evidence | Observed result |
+| --- | --- |
+| `./bin/check`: APF installation | PASS; seven real archives, SHA-256, public exports, one Angular 22.2.5, no source imports or aliases |
+| Node tests | 29 passed; 0 failed |
+| Production compilation | PASS; 732.56 kB raw, 143.57 kB estimated transfer |
+| Chromium desktop | 45 passed |
+| Chromium mobile | 45 passed |
+| Browser report totals | 90 expected, 0 unexpected, 0 skipped, 0 flaky |
+| Total tests in the integral consumer run | 119 passed |
+| H-prep01 focused validation | 12 passes across three repeated gallery runs, reported by maintainer; not added to the integral count |
+| `./bin/audit` after H | PASS; 138 tracked files, 16 curated gallery images, dependency isolation passed, Apache-2.0 metadata |
+| Publication pattern checks | No credential patterns, personal workstation paths, tracked temporary/private files or history credential patterns reported |
+| `git diff --check` and status | No errors or tracked/untracked changes reported on the feature branch |
+
+The publication audit is a pattern scan plus manual source/image review, not a
+proof of absence of every possible secret. Git author metadata remains present.
+Fixtures are fictional. Existing Node typeless-module notices are non-fatal.
+
+### 9.3 Visual acceptance
+
+The twenty H Default/Custom captures were compared with the corresponding
+G4B-fix02 captures. Sixteen are pixel-identical (including all ten Default
+captures). RGB comparisons count a pixel once if any channel differs.
+
+| Changed Custom capture | Differing pixels | Maximum RGB channel difference |
+| --- | ---: | ---: |
+| Desktop order lines | 135281 | 220 |
+| Mobile order lines | 36128 | 220 |
+| Mobile orders list | 15468 | 220 |
+| Desktop client feedback | 42 | 2 |
+
+The three grid differences are consistent with restoring the initial horizontal
+scroll position, the intended effect of H-prep01. Manual visual inspection
+found no blocking regression. The feedback difference is minor. This is a
+reviewed visual PASS, not a claim that all images are pixel-identical or that
+independent future captures are guaranteed deterministic. The six-theme
+publication gallery was inspected; curated reference PNGs were not replaced.
+
+### 9.4 Final dispositions and scope
+
+| Finding | Final consumer disposition |
+| --- | --- |
+| F-01 / SC-05 | DEFERRED: bounded fallback-only table sizing exception; requires a supported public alternative and separate validation. |
+| F-02 | RESOLVED: heading ownership isolated and tested. |
+| F-03 | SCOPED: consumer shells support typed menus, not the general legacy navigation tree. |
+| F-04 | RESOLVED: current consumer documentation consolidated; historical reports retained. |
+| F-05 | RESOLVED IN SOURCE: five passive form-text scopes are replaceable; exhaustive upstream execution receipts remain outstanding. |
+| F-06 | CONSUMER CLOSED: H executed successfully; exact-pin upstream whole-theme, fallback, facade and all passive-text execution receipts remain an open verification obligation. |
+| F-07 | DEFERRED: scoped official High Contrast fallback coupling, outside this consumer change. |
+| F-08 | CLASSIFIED: partial artifact/icon coverage is intentional; Custom is not the complete external-theme fixture. |
+
+**Consumer acceptance: PASS.** The reviewed Showcase milestone can proceed to
+merge review, with the limitations above explicitly retained. The final
+acceptance documentation changes no application code, tests, package pins or
+curated screenshots; rerun the publication audit on its tracked final commit.
+
+**Broader architectural verification: CONDITIONAL PASS.** Source inspection
+and consumer execution do not establish that every upstream suite passed at
+the exact AUR pin. Seven customization levels are architecturally supported;
+Showcase does not independently execute seven isolated configurations. No
+claim of complete independent Custom artifact/icon coverage, universal browser
+support, full accessibility certification, production ERP readiness or new
+AUR release is made. Recover matching upstream receipts or run the relevant
+upstream suites before upgrading that separate verdict.
