@@ -384,3 +384,28 @@ Existing exactness, selection, focus and visual evidence checks are retained.
 Focused Docker/browser execution and visual comparison are pending for this
 candidate. F-01 remains OPEN / MEDIUM for official fallback bodies; F-02 remains
 outside this corrective patch. Full release acceptance is not claimed.
+
+### 8.9 G4B-fix02 — Explicit ownership of heading styles (candidate)
+
+G4B-fix01 was accepted by the maintainer after the focused build, 18/18
+Chromium results (zero skipped, unexpected or flaky) and visual inspection of
+20 captures. Full pixel-by-pixel comparison with the preceding baseline was
+not available. F-01 remains a scoped fallback-only exception, not an eliminated
+finding.
+
+F-02: the Custom heading rule now requires an explicit consumer-owned class
+on h1/h2/h3. The application templates and local menu, form and feedback
+renderers opt in individually. The selector preserves the original specificity,
+color and font declarations, but no longer applies them to unmarked runtime,
+fallback or third-party headings merely because they occur inside the shell.
+The marker is private to Showcase; it introduces no AUR contract or DOM
+assumption about the projected content. Semantic heading levels, IDs and ARIA
+relationships are unchanged. Other themes do not activate this rule.
+
+The comparative gallery suite now checks actual local headings and a synthetic
+projected-content probe containing marked and unmarked h1/h2/h3 pairs. The
+probe verifies the computed color and font of both cases and is removed after
+the test. F-02 is corrected in source; focused Docker, Chromium and visual
+verification remain necessary before acceptance. F-01, F-03, F-06 and F-07
+retain their prior scope/disposition. This patch does not change AUR, package
+pins, public contracts, business logic or official visual references.

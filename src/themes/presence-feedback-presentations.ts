@@ -91,10 +91,10 @@ export class ShowcaseFeedbackMessages implements FeedbackMessagesPresentation {
 @Component({
     selector: 'showcase-feedback-summary',
     template: `<div class="review">
-        <h2>{{ context().heading }}</h2>
+        <h2 class="showcase-owned-heading">{{ context().heading }}</h2>
         @for (group of [context().errors, context().deferred]; track group.kind) {
             <section class="group" [class.errors]="group.kind === 'errors'" [attr.aria-label]="group.label">
-                <h3>{{ group.heading }}</h3>
+                <h3 class="showcase-owned-heading">{{ group.heading }}</h3>
                 @if (group.kind === 'errors') {
                     @if (context().firstInvalid; as first) {
                         <button #control class="first" type="button" data-summary-action="first-invalid"

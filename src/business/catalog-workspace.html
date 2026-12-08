@@ -1,5 +1,5 @@
 <section [attr.aria-label]="t(catalog())" data-testid="catalog-workspace">
-    <h2>{{ t(catalog()) }}</h2>
+    <h2 class="showcase-owned-heading">{{ t(catalog()) }}</h2>
     <p>{{ t('businessSimulation') }}</p>
     <p data-testid="selected-records">{{ t('selectedRecords') }}: {{ view().selected.join(', ') || '—' }}</p>
     <aur-list-grid
@@ -17,7 +17,7 @@
     />
     @if (detail(); as row) {
         <section data-testid="catalog-detail" [attr.aria-label]="t('recordDetail')">
-            <h3>{{ t('recordDetail') }} · {{ row.id }}</h3>
+            <h3 class="showcase-owned-heading">{{ t('recordDetail') }} · {{ row.id }}</h3>
             <p>{{ t('readOnlyRecord') }}</p>
             @if (recordForm(); as form) {
                 <aur-form

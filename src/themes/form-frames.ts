@@ -26,7 +26,7 @@ const buttons = `
 
 @Component({
     selector: 'showcase-form-body',
-    template: `<header class="showcase-form-heading"><h2 [id]="context().headingId">{{ context().label }}</h2></header><ng-content />`,
+    template: `<header class="showcase-form-heading"><h2 class="showcase-owned-heading" [id]="context().headingId">{{ context().label }}</h2></header><ng-content />`,
     styles: [':host { display: block; min-width: 0; } header { border-block-end: 1px solid #c9bda7; margin-block-end: 1rem; } h2 { overflow-wrap: anywhere; margin: 0 0 .65rem; }'],
 })
 export class ShowcaseFormBody implements FormBodyPresentation {
@@ -36,7 +36,7 @@ export class ShowcaseFormBody implements FormBodyPresentation {
 @Component({
     selector: 'showcase-form-section',
     template: `<section class="showcase-section" [attr.aria-labelledby]="context().headingId">
-        <h3 [id]="context().headingId">
+        <h3 class="showcase-owned-heading" [id]="context().headingId">
             @if (context().collapsible) {
                 <button #toggle type="button" class="showcase-section-toggle"
                     [attr.aria-expanded]="!context().collapsed" [attr.aria-controls]="context().contentId"

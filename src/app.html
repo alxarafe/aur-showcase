@@ -2,7 +2,7 @@
     [menus]="menus()" [menuPlacements]="menuPlacements" (menuSelected)="selectMenu($event)" />
 <ng-template #heading>
     <div class="app-heading">
-        <div><p class="eyebrow">{{ t('brand') }}</p><h1>{{ screenTitle() }}</h1><p class="subtitle">{{ t('subtitle') }}</p></div>
+        <div><p class="eyebrow">{{ t('brand') }}</p><h1 class="showcase-owned-heading">{{ screenTitle() }}</h1><p class="subtitle">{{ t('subtitle') }}</p></div>
         <label class="theme-picker">{{ t('language') }}
             <select [attr.aria-label]="t('language')" [value]="i18n.language()" (change)="changeLanguage($any($event.target).value)">
                 @for (item of languages; track item.id) { <option [value]="item.id" [selected]="i18n.language() === item.id">{{ item.label }}</option> }
@@ -30,20 +30,20 @@
     <div class="page-content">
         <showcase-orders [hidden]="screen() !== 'orders'" [listRequest]="ordersRequest()" />
         <section [hidden]="screen() !== 'inicio'" [attr.aria-label]="t('home')" data-testid="home">
-            <h2>{{ t('home') }}</h2><p>{{ t('businessSimulation') }}</p>
+            <h2 class="showcase-owned-heading">{{ t('home') }}</h2><p>{{ t('businessSimulation') }}</p>
             <dl class="metrics">@for (item of indicators(); track item.id) {
                 <div><dt>{{ t(item.id) }}</dt><dd [attr.data-testid]="'indicator-' + item.id"><aur-formatted-value [value]="item.total" [format]="integerFormat" /> · {{ t('enabled') }}: <aur-formatted-value [value]="item.active" [format]="integerFormat" /></dd></div>
             }</dl>
-            <h3>{{ t('quickLinks') }}</h3>
+            <h3 class="showcase-owned-heading">{{ t('quickLinks') }}</h3>
             @for (id of catalogIds; track id) { <button type="button" (click)="navigate(id)">{{ t('openCatalog') }} {{ t(id) }}</button> }
             <button type="button" (click)="navigate('clientes')">{{ t('editFixture') }}</button>
         </section>
         <showcase-catalog [hidden]="screen() !== 'catalog'" [catalog]="catalog()" (catalogChange)="navigate($event)" (editCustomer)="navigate('clientes')" />
         @if (simulated(); as title) {
-            <section data-testid="simulated-screen" [attr.aria-label]="t(title)"><h2>{{ t(title) }}</h2><p>{{ t('futureScreen') }}</p></section>
+            <section data-testid="simulated-screen" [attr.aria-label]="t(title)"><h2 class="showcase-owned-heading">{{ t(title) }}</h2><p>{{ t('futureScreen') }}</p></section>
         }
         <section class="workspace" [hidden]="screen() !== 'clientes'" [attr.aria-label]="t('editing')">
-            <header class="workspace-title"><div><p class="eyebrow">{{ t('fixture') }}</p><h2>{{ t('explore') }}</h2></div>
+            <header class="workspace-title"><div><p class="eyebrow">{{ t('fixture') }}</p><h2 class="showcase-owned-heading">{{ t('explore') }}</h2></div>
                 <span class="state-pill" data-testid="dirty">{{ state().dirty ? t('dirty') : t('clean') }}</span>
             </header>
             <p class="simulation-note">{{ t('simulation') }}</p>
@@ -58,7 +58,7 @@
             <aur-feedback-summary [feedback]="binding().feedback" [label]="t('review')" [labelPath]="labelPath" [reveal]="reveal" />
         </section>
         <section class="regional" [hidden]="screen() !== 'regional'" [attr.aria-label]="t('regional')">
-            <h2>{{ t('regional') }}</h2><p>{{ t('regionalHelp') }}</p>
+            <h2 class="showcase-owned-heading">{{ t('regional') }}</h2><p>{{ t('regionalHelp') }}</p>
             <div class="regional-scroll"><table [attr.aria-label]="t('regional')"><thead><tr><th>{{ t('type') }}</th><th>{{ t('exact') }}</th><th>{{ t('canonical') }}</th><th>{{ t('presentation') }}</th></tr></thead>
             <tbody>@for (sample of samples; track sample.id) {
                 <tr><th>{{ sample.id }}</th><td [attr.data-label]="t('exact')"><code>{{ sample.value }}</code></td><td [attr.data-label]="t('canonical')"><code>{{ sample.value }}</code></td>
@@ -66,7 +66,7 @@
             }</tbody></table></div>
         </section>
         <aside class="diagnostics" [hidden]="screen() !== 'diagnostico'" [attr.aria-label]="t('diagnostics')">
-            <p class="eyebrow">{{ t('technical') }}</p><h2>{{ t('session') }}</h2>
+            <p class="eyebrow">{{ t('technical') }}</p><h2 class="showcase-owned-heading">{{ t('session') }}</h2>
             <p>{{ t('technicalHelp') }}</p>
             <dl class="metrics">
                 <div><dt>{{ t('language') }}</dt><dd>{{ i18n.language() }}</dd></div>
@@ -80,12 +80,12 @@
                 <div><dt>{{ t('aurSave') }}</dt><dd>{{ session.save.kind }}</dd></div>
             </dl>
             <label>{{ t('adapter') }}<select [attr.aria-label]="t('adapterLabel')" [value]="adapterMode()" (change)="adapterMode.set($any($event.target).value)"><option value="accept">{{ t('accept') }}</option><option value="reject">{{ t('reject') }}</option></select></label>
-            <h3>{{ t('events') }}</h3><ol class="event-log" data-testid="events">
+            <h3 class="showcase-owned-heading">{{ t('events') }}</h3><ol class="event-log" data-testid="events">
                 @for (event of events(); track $index) { <li><time>{{ event.time }}</time><strong>{{ event.kind }}</strong><span>{{ event.detail }}</span></li> } @empty { <li>{{ t('noEvents') }}</li> }
             </ol>
             <details><summary>{{ t('document') }}</summary><pre data-testid="document">{{ encode(state().current) }}</pre></details>
             <details><summary>{{ t('feedback') }}</summary><pre>{{ encode({ aur: binding().validation, contact: contactFeedback() }) }}</pre></details>
-            <h3>{{ t('packages') }}</h3><p>{{ t('source') }}: <code>{{ provenance.commit }}</code></p><p>{{ t('packagesHelp') }}</p>
+            <h3 class="showcase-owned-heading">{{ t('packages') }}</h3><p>{{ t('source') }}: <code>{{ provenance.commit }}</code></p><p>{{ t('packagesHelp') }}</p>
             <ul class="package-list">@for (pkg of inventory; track pkg.name) { <li><strong>{{ pkg.name }}</strong> · {{ pkg.version }}<code>{{ pkg.sha256 }}</code></li> }</ul>
         </aside>
     </div>

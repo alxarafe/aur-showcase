@@ -13,9 +13,9 @@ aur-theme-shell.theme-showcase-custom {
     --aur-focus-offset: 3px;
 }
 
-aur-theme-shell.theme-showcase-custom h1,
-aur-theme-shell.theme-showcase-custom h2,
-aur-theme-shell.theme-showcase-custom h3 {
+/* Explicit opt-in on consumer-owned headings. Keep the original specificity
+   without styling headings in projected or fallback content. */
+aur-theme-shell.theme-showcase-custom :is(h1, h2, h3):where(.showcase-owned-heading) {
     color: #1b3f32;
     font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
 }

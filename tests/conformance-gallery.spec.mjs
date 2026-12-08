@@ -95,3 +95,56 @@ test('capture comparable default and independent theme business surfaces', async
     }
     expect(faults).toEqual([]);
 });
+
+test('Custom heading styling is explicit and does not leak into unowned headings', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('combobox', { name: 'Idioma', exact: true }).selectOption('es');
+    await page.getByRole('combobox', { name: 'Tema visual', exact: true }).selectOption('showcase-custom');
+    const shell = page.locator('aur-theme-shell.theme-showcase-custom');
+    await expect(shell).toBeVisible();
+    const assertOwned = async heading => {
+        await expect(heading).toBeVisible();
+        await expect(heading).toHaveClass(/\bshowcase-owned-heading\b/);
+        await expect(heading).toHaveCSS('color', 'rgb(27, 63, 50)');
+        await expect(heading).toHaveCSS('font-family', /Iowan Old Style/);
+    };
+    await assertOwned(shell.locator('.app-heading h1'));
+    await openFixture(page);
+    const client = shell.locator('section.workspace');
+    await assertOwned(client.locator('showcase-form-body h2'));
+    await client.getByRole('textbox', { name: 'Nombre', exact: true }).fill('');
+    const summary = client.locator('showcase-feedback-summary');
+    await assertOwned(summary.locator('h2'));
+    await assertOwned(summary.locator('h3').first());
+
+    // Simulate third-party/projected content without opting it into our style.
+    // Use the same inherited color/font for each owned/unowned pair.
+    const content = shell.locator('.page-content');
+    await content.evaluate(parent => {
+        const probe = document.createElement('div');
+        probe.dataset.testid = 'heading-isolation-probe';
+        probe.style.color = 'rgb(12, 34, 56)';
+        probe.style.fontFamily = 'monospace';
+        for (const tag of ['h1', 'h2', 'h3']) {
+            for (const owned of [false, true]) {
+                const heading = document.createElement(tag);
+                heading.dataset.testid = `${tag}-${owned ? 'owned' : 'unowned'}`;
+                if (owned) heading.className = 'showcase-owned-heading';
+                heading.textContent = 'Heading isolation probe';
+                probe.append(heading);
+            }
+        }
+        parent.append(probe);
+    });
+    const probe = content.getByTestId('heading-isolation-probe');
+    try {
+        for (const tag of ['h1', 'h2', 'h3']) {
+            const unowned = probe.getByTestId(`${tag}-unowned`);
+            await expect(unowned).toHaveCSS('color', 'rgb(12, 34, 56)');
+            await expect(unowned).toHaveCSS('font-family', 'monospace');
+            await assertOwned(probe.getByTestId(`${tag}-owned`));
+        }
+    } finally {
+        await probe.evaluate(node => node.remove());
+    }
+});

@@ -113,7 +113,7 @@ class ShowcaseMenuItems {
     imports: [ShowcaseMenuItems],
     template: `<nav class="showcase-menu" [attr.aria-label]="context().label"
             [attr.data-showcase-menu]="context().id">
-        <h2 class="showcase-menu-label">{{ context().label }}</h2>
+        <h2 class="showcase-menu-label showcase-owned-heading">{{ context().label }}</h2>
         <showcase-menu-items [context]="context()" [items]="context().items" [topLevel]="true" />
     </nav>`,
     styles: [':host { display: block; min-width: 0; max-width: 100%; } .showcase-menu { min-width: 0; overflow-wrap: anywhere; } .showcase-menu-label { font: inherit; font-weight: 700; margin: .35rem 0; }'],
