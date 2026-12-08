@@ -6,6 +6,7 @@ import {
 } from '@alxarafe/aur';
 import { ShowcaseFormTabs, ShowcaseFormGroup, ShowcaseFormText } from './form-presentations';
 import { ShowcaseMenu, ShowcaseMenuOverflow } from './menu-presentations';
+import { ShowcasePresence, ShowcaseFeedbackMessages, ShowcaseFeedbackSummary } from './presence-feedback-presentations';
 
 @Component({
     selector: 'aur-showcase-custom-panel',
@@ -37,5 +38,8 @@ export const SHOWCASE_CUSTOM_THEME: ThemeDefinition = Object.freeze({
         formText: ShowcaseFormText,
         menu: ShowcaseMenu,
         menuOverflow: ShowcaseMenuOverflow,
+        presence: ShowcasePresence,
+        feedbackMessages: ShowcaseFeedbackMessages,
+        feedbackSummary: ShowcaseFeedbackSummary,
     }),
 });
