@@ -1,5 +1,8 @@
 # External presence and feedback presentations (CONFORMANCE-001G3B3A)
 
+Historical increment record. For current registrations, exception dispositions
+and acceptance status, see [theme conformance](theme-conformance.md).
+
 Showcase Custom supplies independent `presence`, `feedbackMessages` and
 `feedbackSummary` components through the public AUR facade. The other five
 visual themes retain their existing resolution. No business rules, data,

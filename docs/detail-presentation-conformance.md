@@ -1,5 +1,8 @@
 # External detail grid presentations
 
+Historical increment record. For current registrations, exception dispositions
+and acceptance status, see [theme conformance](theme-conformance.md).
+
 Showcase Custom supplies all three detail grid interior ports: `detailGridBody`,
 `detailRowActions`, and `detailCollectionActions`. The two action ports share
 one independently authored presentation because their public contract is identical.

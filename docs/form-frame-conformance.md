@@ -1,5 +1,8 @@
 # External form structure and grid frames (CONFORMANCE-001G3B4A)
 
+Historical increment record. For current registrations, exception dispositions
+and acceptance status, see [theme conformance](theme-conformance.md).
+
 Showcase Custom supplies the remaining form presentations (`formBody`,
 `formSection`, `formActions`) and both projecting grid frames (`listGrid`,
 `detailGrid`). The body emits the supplied heading identity and the section

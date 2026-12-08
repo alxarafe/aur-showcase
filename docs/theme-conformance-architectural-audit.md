@@ -1,9 +1,10 @@
 # Theme architecture audit — CONFORMANCE-001G4B
 
-Status: **STATIC REVIEW COMPLETE — execution evidence and acceptance decisions pending.**
-Verdict: **CONDITIONAL PASS for the combined source review; no release or
+Status: **G4B corrective increments accepted; G4C documentation candidate; H pending.**
+Verdict: **CONDITIONAL PASS within the reviewed scope; no release or
 whole-milestone acceptance.** Sections 1–7 preserve the initial consumer-only
 review; section 8 supersedes its provisional upstream findings and gate.
+Section 8.10 is the current evidence and disposition record.
 
 ## 1. Scope and provenance
 
@@ -409,3 +410,41 @@ the test. F-02 is corrected in source; focused Docker, Chromium and visual
 verification remain necessary before acceptance. F-01, F-03, F-06 and F-07
 retain their prior scope/disposition. This patch does not change AUR, package
 pins, public contracts, business logic or official visual references.
+
+
+### 8.10 G4B acceptance record and G4C disposition (2026-12-08)
+
+The maintainer reported committing both corrective increments. The reviewed
+consumer tree was reconstructed from the base archive and the effective fix01
+and fix02 patches; their actual final Git commit IDs have not been supplied.
+No fresh Docker execution was performed in the review environment.
+
+| Evidence | Result / limit |
+| --- | --- |
+| G4B pre-fix Docker check log | Seven APF archives verified, 29/29 Node tests, production build successful. Typeless-module warnings were non-fatal. |
+| fix01 focused evidence | Build success reported; Chromium JSON reports 18 expected, 0 skipped, 0 unexpected, 0 flaky. Twenty captures manually reviewed; no matching earlier full pixel baseline. |
+| fix02 focused evidence | Maintainer reported 29/29 unit tests; Chromium JSON reports 20 expected, 0 skipped, 0 unexpected, 0 flaky, including heading isolation in both viewports. Full fix02 build log not supplied separately. |
+| Installed APF manifests | Both corrective evidence bundles identify the same pinned source and distribution. |
+| fix02 vs fix01 gallery | 15 of 20 pixel-identical; all ten Default images identical. Five Custom differences: four consistent with horizontal scroll-position variation, one feedback image with 42 differing RGB pixels and maximum channel difference 2. Manual review identified no blocking visual regression. |
+
+The four larger differences occur in desktop/mobile order lines, mobile orders
+list and mobile related records. Scroll-position variation is a plausible
+explanation, not proof of deterministic capture. Stabilize the gallery capture
+in separate test-only work before H, retaining the actual overflow and keyboard
+checks. Do not declare pixel equivalence for all twenty captures.
+
+| Finding | Current disposition |
+| --- | --- |
+| F-01 | DEFERRED / MEDIUM: accepted bounded fallback-only SC-05 exception; removal requires a supported layout alternative and visual/behavioral verification. |
+| F-02 | RESOLVED: explicit heading ownership, focused Chromium and manual visual review accepted. |
+| F-03 | SCOPED / MEDIUM: typed-menu-only consumer shells documented in the current guide and README files. |
+| F-04 | DOCUMENTED in G4C candidate: obsolete current descriptions replaced, earlier increment records explicitly historical. |
+| F-05 | RESOLVED IN SOURCE / INFO: five public passive-text scopes; exhaustive upstream execution evidence remains separate. |
+| F-06 | CONSUMER FOCUSED EVIDENCE AVAILABLE: full H and matching upstream acceptance receipts still outstanding; no unconditional release PASS. |
+| F-07 | DEFERRED / LOW: scoped official High Contrast fallback coupling, no change to AUR in this consumer milestone. |
+| F-08 | CLASSIFIED / INFO: intentional partial artifact/icon registrations, not full-catalogue external fixture. |
+
+G4C changes documentation only. The current [consumer guide](theme-conformance.md)
+sets out the seven levels, scope, fallback debt and H checklist. The prior
+candidate paragraphs are historical evidence rather than current open-status
+statements. No code, tests, package pins or official screenshots are changed.

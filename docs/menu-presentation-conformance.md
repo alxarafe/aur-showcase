@@ -1,5 +1,8 @@
 # External menu presentation conformance (CONFORMANCE-001G3B2)
 
+Historical increment record. For current registrations, exception dispositions
+and acceptance status, see [theme conformance](theme-conformance.md).
+
 Showcase Custom and the local Cyberpunk composition now register `menu` and
 `menuOverflow` through the public AUR facade. Both use the same local
 implementations, independently decorated by their selected visual theme.

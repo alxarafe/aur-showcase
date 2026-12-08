@@ -1,11 +1,22 @@
 # AUR-API-001 — Lossless editor presentation controls
 
-Status: partially resolved by the imported AUR commit
+Historical status: partially resolved by the imported AUR commit
 `78155e8d1461c25ebd92ef0183ebdc07b93489d8` (2026-12-03).
 Localization is resolved: public AurI18n, semantic feedback and translated presence
 controls now work in English/Spanish and consumer-owned French. Chromium exercises
 these accessible names. Simplified presence policy and artifact-renderer bypass
 remain limitations; the optional-control integration below remains applicable.
+
+## Current boundary (CONFORMANCE-001)
+
+The pinned CONFORMANCE distribution provides separate editor, presence and
+feedback presentation ports, adopted by Showcase Custom. The former lack of
+replaceable presentation is therefore no longer a general limitation. This
+does not change the independent artifact/DocumentInput route, guarantee that a
+FieldBoolean override controls every lossless editor, or create a policy for
+hiding semantic presence operations. The Activo optional-control opt-in remains
+valid. See [current theme conformance](../theme-conformance.md) for the full
+coverage and remaining fallback limits. The earlier status below is historical.
 
 ## Original observation (retained for history)
 

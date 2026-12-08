@@ -1,5 +1,8 @@
 # External value editor presentation (CONFORMANCE-001G3B3B)
 
+Historical increment record. For current registrations, exception dispositions
+and acceptance status, see [theme conformance](theme-conformance.md).
+
 Showcase Custom registers its own editor for the thirteen public `EDITOR_KEYS`.
 The representation handles exact single-line and multiline text, boolean,
 selection, native date/time assistance and host-selected renderer attachments.

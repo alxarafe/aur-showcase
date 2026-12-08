@@ -1,5 +1,8 @@
 # External list presentations (CONFORMANCE-001G3B4B1)
 
+Historical increment record. For current registrations, exception dispositions
+and acceptance status, see [theme conformance](theme-conformance.md).
+
 Showcase Custom supplies the `listQuery`, `listPagination` and `listGridBody`
 ports. Its query panel projects the runtime-owned controls once, and its
 pagination displays only the effective labels, summary and availability from

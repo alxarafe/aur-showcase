@@ -113,49 +113,52 @@ proyectando `FormFieldContexts` mediante `bindDocumentEditor`.
 
 ## Tema Showcase Custom
 
-El sexto tema se implementa íntegramente en este repositorio. No añade, modifica
-ni republica ningún paquete de AUR.
+Showcase Custom es una **composición parcial de tema de autoría independiente**
+que emplea las APIs públicas de los paquetes AUR instalados. No modifica ni
+republica AUR. La definición efectiva de `src/themes/presentations.ts` combina
+`SHOWCASE_CUSTOM_THEME` con un shell contextual y el control Activo.
 
-- **Definición.** `src/themes/showcase-custom.ts` exporta
-  `SHOWCASE_CUSTOM_THEME`, una `ThemeDefinition` pública con
-  `id: 'showcase-custom'`, `cssClass: 'theme-showcase-custom'` y las
-  sustituciones que se describen abajo. El panel y la presentación de formulario
-  locales son componentes Angular standalone, tal como exigen los contratos
-  públicos.
-- **Registro.** `src/themes/presentations.ts` compone los seis temas públicos;
-  `src/main.ts` los registra junto con la definición del control opcional de Activo
-  mediante `provideThemeRuntime`. Las
-  entradas de `src/app.ts` solo aportan etiquetas al selector; la activación se
-  delega en `ThemeService.activate(id)`.
-- **Sustitución de componentes.** `overrides` usa el puerto público
-  `ThemeArtifact.Panel` para el contenedor. `components.form` aporta
-  `ShowcaseCustomFormPresentation` mediante el puerto público
-  `FormPresentation`. `ThemePanelOutlet` y el marco de formulario resuelven estos
-  componentes con `ThemeResolver`; los campos, la validación y la sesión siguen
-  en `src/app.ts` y `src/clientes/`.
-- **Composición y fallback.** La definición base aporta el panel y el marco de
-  formulario. La composición local añade un shell contextual, su navegación y
-  Activo segmentado. Los demás artefactos conservan el respaldo Default.
-  Cyberpunk utiliza una barra de navegación horizontal y un interruptor; Default
-  conserva su shell de referencia y un checkbox. No se importa fuente AUR.
-- **Estilos.** `src/themes/showcase-custom.css` se importa desde
-  `src/styles.css`. AUR aplica la `cssClass` declarada a los hosts del shell y del
-  formulario; el CSS local limita su paleta, panel, marco, pestañas, campos, foco
-  visible y reglas adaptables a esa clase, sin estilizar `body` ni controles
-  ajenos. El panel y el formulario conservan el contenido proyectado, las
-  etiquetas, el feedback y el comportamiento de teclado del tema de respaldo.
-- **Estado.** Cambiar de tema solo cambia la presentación resuelta. La
-  `DocumentSession`, el `FormViewState`, los borradores, los errores y el flujo de
-  foco siguen siendo de la aplicación, de modo que se conservan al cambiar de
-  tema.
+| Catálogo público | AUR | Registros de Custom |
+| --- | ---: | ---: |
+| Presentaciones de componentes | 20 | 20 |
+| Claves de editores de valores | 13 | 13 (una implementación guiada por contexto) |
+| Artefactos de tema | 14 | 2 (Shell y Panel) |
+| Iconos semánticos oficiales | 53 | 0 (respaldo Default) |
+| Tokens CSS semánticos | 48 | Opcionales, no registros obligatorios |
+
+- Los puertos de componentes abarcan formularios, pestañas, grupos, textos
+  pasivos, rejillas de listado y detalle, menús, presencia y feedback. El editor
+  delega las presentaciones adjuntas mediante el outlet público; registrar un
+  editor no sustituye todos los artefactos de campo.
+- Los otros 12 artefactos y los iconos oficiales recurren a Default cuando se
+  solicitan. Default permanece registrado como respaldo técnico, incluso en
+  marca blanca. La composición local Cyberpunk aporta barra de comandos,
+  pestañas, menús e interruptor; Custom, navegación contextual y Activo
+  segmentado. Ambos shells locales admiten los menús tipados de esta aplicación,
+  no el árbol de navegación tradicional general.
+- `src/main.ts` registra las seis definiciones con `provideThemeRuntime`.
+  `activateAllowedTheme` aplica la política del consumidor antes de llamar a
+  `ThemeService.activate`; la disponibilidad no es una frontera de seguridad.
+- Los estilos pertenecen a los renderers propios y usan tokens públicos cuando
+  corresponde. `showcase-owned-heading` identifica los encabezados propios
+  que reciben el estilo Custom. SC-05 sigue siendo una excepción temporal de
+  dimensionamiento de rejillas, limitada a los cuerpos de respaldo.
+- La aplicación conserva sesiones, reglas de negocio y política de consulta.
+  AUR conserva validación, semántica exacta, admisión de intenciones, proyección
+  retenida y foco/reveal lógico. Los temas solo son responsables de presentación.
+
+Véanse la [guía de conformidad actual](docs/theme-conformance.md) y la
+[auditoría arquitectónica](docs/theme-conformance-architectural-audit.md) para
+los siete niveles de personalización, las evidencias y los límites pendientes.
 
 ## Límites que conviene observar
 
 El editor público muestra estados de valor/borrador y controles de presencia
-traducidos al idioma activo. No se ocultan ni se sustituyen. La edición lossless utiliza el
-puente nativo de AUR; no todas las diferencias de renderizadores escalares entre
-temas aparecen en ese puente. Las etiquetas de las filas derivan de sus claves
-en el binding actual.
+traducidos al idioma activo. Custom puede sustituir su presentación sin ocultar
+la semántica ni las operaciones admitidas. La edición lossless conserva el
+contrato público de AUR; los artefactos escalares y los editores son catálogos
+distintos. Las etiquetas de filas pueden declararse con la API pública `rowLabel`
+cuando se requiere una descripción independiente de la identidad.
 
 El correo acepta direcciones ASCII habituales, como `pepe@dominio.es`,
 `pepe.apellido@dominio.com` y `pepe+ventas@empresa.es`. Exige un dominio con punto
@@ -223,7 +226,8 @@ tema solo resuelve su presentación. Para null, absent o raw, AUR muestra su
 fallback lossless y conserva el valor y los errores; nunca se convierten en false.
 Los controles de borrador y presencia de AUR siguen visibles.
 
-No se ha modificado AUR ni sus versiones. Esta tarea actualiza los APF al commit fijado. El teclado usa
+El incremento original no modificó AUR ni sus versiones. El pin actual está en
+`package-inventory.json`. El teclado usa
 Space en checkbox/interruptor y flechas en el grupo de radios. Se mantienen los
 bloqueos, el foco lógico y la navegación a errores. La limitación del reemplazo
 directo de FieldBoolean sigue documentada, sin atribuirle capacidades que no tiene.
@@ -391,6 +395,9 @@ Verificación inicial de APP-001B (2026-12-06, solo Docker, anterior a las corre
 En la entrega inicial, `./bin/audit` pasó sobre los 101 archivos versionados; pasó `git diff --check`. Todas las fuentes, pruebas y documentación necesarias están versionadas; las evidencias generadas y los archivos APF privados siguen excluidos de Git.
 
 ## Aceptación arquitectónica de APP-001B (AUR-AUDIT-ARCH-001)
+
+Aceptación histórica; la distribución y los límites actuales de presentación
+se recogen en [CONFORMANCE-001](docs/theme-conformance.md).
 
 Los ocho commits correctivos locales de `8aa86f6` a `aff1161` completan la
 revisión del consumidor. La evidencia de entrega anterior es histórica. La fuente

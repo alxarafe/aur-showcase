@@ -1,5 +1,8 @@
 # Showcase visual refinement (CONFORMANCE-001G4A-fix01)
 
+Historical increment record. For current registrations, exception dispositions
+and acceptance status, see [theme conformance](theme-conformance.md).
+
 The initial G4A gallery showed empty decorative action bars, excessive unused
 space beside the desktop contextual disclosure, and insufficient visual cues
 for horizontally overflowing tables. The local form-actions presentation now

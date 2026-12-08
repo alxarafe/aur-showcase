@@ -1,5 +1,8 @@
 # External form presentation conformance (CONFORMANCE-001G3B1)
 
+Historical increment record. For current registrations, exception dispositions
+and acceptance status, see [theme conformance](theme-conformance.md).
+
 The Showcase Custom theme now registers consumer-owned `formTabs`, `formGroup`
 and `formText` presentations, in addition to its existing frame. The local
 Cyberpunk composition uses the same tab presentation with its own styling.
