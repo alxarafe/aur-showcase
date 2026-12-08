@@ -25,8 +25,10 @@ showcase-cyber-shell, showcase-context-shell { display:block; min-width:0; }
 .showcase-cyber-shell .state-pill { border-radius:.3rem; color:#70fff0; }
 .showcase-cyber-shell .page-content { max-width:1240px; }
 .showcase-cyber-shell aur-form { --aur-selected-surface:#087d75; --aur-selected-text:white; }
-/* SC-06 / FORM-001: the tab-list edge is structural, not a public state token. */
-.showcase-cyber-shell aur-form [role='tablist'] { border-bottom:2px solid #446e7b; }
+/* Consumer-owned tab markup, shared with Showcase Custom. */
+.theme-cyberpunk .showcase-form-tablist { border-bottom:2px solid #446e7b; }
+.theme-cyberpunk .showcase-form-tab { color:var(--aur-control-text,#eef3ff); background:#151f36; border:1px solid #446e7b; border-radius:.3rem; }
+.theme-cyberpunk .showcase-form-tab[aria-selected='true'] { color:var(--aur-selected-text,white); background:var(--aur-selected-surface,#087d75); font-weight:700; border-bottom:2px solid #70fff0; }
 .showcase-context-shell {
     --theme-text:#23332b; --theme-muted:#566158; --theme-border:#c9bda7; --theme-focus:#a44a1f;
     min-height:100vh; background:#f6f0e4; color:#23332b; color-scheme:light;

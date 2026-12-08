@@ -8,6 +8,7 @@ import { SHOWCASE_CUSTOM_THEME } from './showcase-custom';
 import { ACTIVE_CONTROL } from './active-domain';
 import { ActiveCheckbox, ActiveSwitch, ActiveSegmented } from './active-renderers';
 import { CyberShell, ContextShell } from './diverse-shells';
+import { ShowcaseFormTabs } from './form-presentations';
 
 // Compose immutable local definitions; installed packages and versions stay intact.
 export const SHOWCASE_THEMES: readonly ThemeDefinition[] = Object.freeze([
@@ -16,6 +17,7 @@ export const SHOWCASE_THEMES: readonly ThemeDefinition[] = Object.freeze([
     ALTERNATIVE_THEME,
     { ...CYBERPUNK_THEME, overrides: { ...CYBERPUNK_THEME.overrides,
         [ThemeArtifact.Shell]: CyberShell },
+        components: { ...CYBERPUNK_THEME.components, formTabs: ShowcaseFormTabs },
         controls: { ...CYBERPUNK_THEME.controls,
             [ACTIVE_CONTROL.id]: { component: ActiveSwitch, domain: ACTIVE_CONTROL.domain } } },
     VINTAGE_THEME, HIGH_CONTRAST_THEME,

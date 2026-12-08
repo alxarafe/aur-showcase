@@ -4,6 +4,7 @@ import {
     type FormPresentationContext,
     type ThemeDefinition,
 } from '@alxarafe/aur';
+import { ShowcaseFormTabs, ShowcaseFormGroup, ShowcaseFormText } from './form-presentations';
 
 @Component({
     selector: 'aur-showcase-custom-panel',
@@ -30,5 +31,8 @@ export const SHOWCASE_CUSTOM_THEME: ThemeDefinition = Object.freeze({
     }),
     components: Object.freeze({
         form: ShowcaseCustomFormPresentation,
+        formTabs: ShowcaseFormTabs,
+        formGroup: ShowcaseFormGroup,
+        formText: ShowcaseFormText,
     }),
 });
