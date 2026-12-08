@@ -8,6 +8,9 @@ const primary = page => menu(page, 'primary');
 const secondary = page => menu(page, 'secondary');
 const name = page => page.locator('section.workspace aur-form').getByRole('textbox', { name: 'Nombre', exact: true });
 const snapshot = page => page.getByTestId('document').textContent();
+// The field host is retained even while its business screen is hidden.
+const nameField = page => page.locator('section.workspace aur-form aur-form-field[data-aur-field="name"]');
+const nativeName = page => nameField(page).locator('#cliente-name');
 const faults = new WeakMap();
 test.beforeEach(async ({ page }) => {
     const errors = []; faults.set(page, errors);
@@ -19,6 +22,7 @@ test('three typed menus retain hierarchical destinations, current selection, ove
     await page.goto('/'); await openFixture(page);
     await name(page).fill('Documento conservado');
     const original = await snapshot(page); const node = await name(page).elementHandle();
+    const fieldNode = await nameField(page).elementHandle();
     await menuGroup(primary(page), 'business').locator('summary').first().click();
     await primary(page).getByRole('button', { name: 'Artículos', exact: true }).click();
     for (const id of themes) {
@@ -28,6 +32,8 @@ test('three typed menus retain hierarchical destinations, current selection, ove
         await expect(menuGroup(primary(page), 'business')).toHaveAttribute('open', '');
         expect(await snapshot(page)).toBe(original);
         await expect(menus(page)).toHaveCount(3);
+        await expect(nameField(page).locator('showcase-editor')).toHaveCount(id === 'showcase-custom' ? 1 : 0);
+        expect(await nativeName(page).evaluate((element, old) => element === old, node)).toBe(id !== 'showcase-custom');
         await expect(page.locator('aur-default-navigation button,aur-theme-navigation button')).toHaveCount(0);
     }
     await secondary(page).getByRole('button', { name: 'Diagnóstico de revisión', exact: true }).click();
@@ -46,23 +52,30 @@ test('three typed menus retain hierarchical destinations, current selection, ove
     await account.getByRole('button', { name: 'Perfil (simulación)', exact: true }).focus();
     await page.keyboard.press('Escape');
     await expect(more).toBeFocused(); await expect(more).toHaveAttribute('aria-expanded', 'false');
+    const currentEditor = await nativeName(page).elementHandle();
     await primary(page).getByRole('button', { name: 'Clientes', exact: true }).click(); await openCustomerRow(page);
     await expect(name(page)).toHaveValue('Documento conservado');
-    expect(await name(page).evaluate((element, old) => element === old, node)).toBe(true);
+    expect(await name(page).evaluate((element, old) => element === old, currentEditor)).toBe(true);
+    expect(await nameField(page).evaluate((element, old) => element === old, fieldNode)).toBe(true);
 });
 test('context policies retain document, navigation and draft; forbidden and unknown requests never activate Default', async ({ page }) => {
     await page.goto('/'); await openFixture(page);
     await name(page).fill('Política sin reinicio');
     const node = await name(page).elementHandle(); const original = await snapshot(page);
+    const fieldNode = await nameField(page).elementHandle();
     await secondary(page).getByRole('button', { name: 'Diagnóstico de revisión', exact: true }).click();
     await context(page).selectOption('white-label');
     await expect(picker(page)).toHaveCount(0);
     await expect(page.getByTestId('active-theme')).toHaveText('showcase-custom');
+    await expect(nameField(page).locator('showcase-editor')).toHaveCount(1);
+    expect(await nativeName(page).evaluate((element, old) => element === old, node)).toBe(false);
     await expect(page.getByTestId('state')).toHaveText('dirty');
     expect(await snapshot(page)).toBe(original);
     await context(page).selectOption('restricted');
     await expect(picker(page).locator('option')).toHaveCount(3);
     await expect(picker(page)).toHaveValue('cyberpunk');
+    await expect(nameField(page).locator('showcase-editor')).toHaveCount(0);
+    const restrictedEditor = await nativeName(page).elementHandle();
     for (const id of ['default','vintage','unknown']) {
         await picker(page).evaluate((select, id) => {
             select.add(new Option('Injected test request', id)); select.value = id;
@@ -71,6 +84,7 @@ test('context policies retain document, navigation and draft; forbidden and unkn
         await expect(page.getByTestId('active-theme')).toHaveText('cyberpunk');
         await expect(picker(page)).toHaveValue('cyberpunk');
         await expect(page.getByTestId('events')).toContainText('theme-rejected');
+        expect(await nativeName(page).evaluate((element, old) => element === old, restrictedEditor)).toBe(true);
         expect(await snapshot(page)).toBe(original);
     }
     await picker(page).selectOption('alternative');
@@ -81,9 +95,11 @@ test('context policies retain document, navigation and draft; forbidden and unkn
     // Remove test-injected options before checking the real rendered inventory.
     await picker(page).evaluate(select => [...select.options].filter(o => o.textContent === 'Injected test request').forEach(o => o.remove()));
     await expect(picker(page).locator('option')).toHaveCount(6);
+    const currentEditor = await nativeName(page).elementHandle();
     await primary(page).getByRole('button', { name: 'Clientes', exact: true }).click(); await openCustomerRow(page);
     await expect(name(page)).toHaveValue('Política sin reinicio');
-    expect(await name(page).evaluate((element, old) => element === old, node)).toBe(true);
+    expect(await name(page).evaluate((element, old) => element === old, currentEditor)).toBe(true);
+    expect(await nameField(page).evaluate((element, old) => element === old, fieldNode)).toBe(true);
 });
 test('startup contexts validate optional preference and never persist it', async ({ page }) => {
     for (const [query, expected, visible] of [

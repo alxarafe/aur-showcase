@@ -29,6 +29,8 @@ test('external menus keep logical focus, hierarchy and the actual customer draft
     await name(page).fill('Borrador de navegación independiente');
     const draft = await page.getByTestId('document').textContent();
     const editor = await name(page).elementHandle();
+    const field = form(page).locator('aur-form-field[data-aur-field="name"]');
+    const fieldNode = await field.elementHandle();
     await expect(primary(page)).toHaveAccessibleName('Menú principal');
     await disclosure(page).focus();
     await disclosure(page).press('Enter');
@@ -38,6 +40,7 @@ test('external menus keep logical focus, hierarchy and the actual customer draft
     await expect(primary(page)).toHaveAttribute('data-showcase-menu', 'primary');
     await expect(disclosure(page)).toBeFocused();
     await expect(business(page)).toHaveAttribute('open', '');
+    expect(await name(page).evaluate((element, old) => element === old, editor)).toBe(true);
     await articles(page).focus();
     const localAction = await articles(page).elementHandle();
     await activate(page, 'showcase-custom');
@@ -53,13 +56,17 @@ test('external menus keep logical focus, hierarchy and the actual customer draft
     await activate(page, 'showcase-custom');
     await expect(primary(page)).toHaveAttribute('data-showcase-menu', 'primary');
     await expect(articles(page)).toBeFocused();
+    await expect(field.locator('showcase-editor')).toHaveCount(1);
+    const customEditor = await name(page).elementHandle();
+    expect(await name(page).evaluate((element, old) => element === old, editor)).toBe(false);
     await articles(page).press('Enter');
     await expect(page.locator('showcase-catalog aur-list-grid table')).toHaveAccessibleName('Artículos');
     await expect(articles(page)).toHaveAttribute('aria-current', 'page');
     await primary(page).getByRole('button', { name: 'Clientes', exact: true }).click();
     await openCustomerRow(page);
     await expect(name(page)).toHaveValue('Borrador de navegación independiente');
-    expect(await name(page).evaluate((element, old) => element === old, editor)).toBe(true);
+    expect(await name(page).evaluate((element, old) => element === old, customEditor)).toBe(true);
+    expect(await field.evaluate((element, old) => element === old, fieldNode)).toBe(true);
     await expect(page.getByTestId('document')).toHaveText(draft);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

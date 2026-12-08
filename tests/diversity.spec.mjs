@@ -22,8 +22,13 @@ test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
 test('sidebar, horizontal command bar and contextual navigation keep both actions and the retained form', async ({ page }, info) => {
     await name(page).fill('Borrador de navegación');
     const node = await name(page).elementHandle();
+    const nameField = form(page).locator('aur-form-field[data-aur-field="name"]');
+    const fieldNode = await nameField.elementHandle();
     for (const id of themes) {
         await theme(page).selectOption(id);
+        await expect(nameField.locator('showcase-editor')).toHaveCount(id === 'showcase-custom' ? 1 : 0);
+        const currentEditor = await name(page).elementHandle();
+        expect(await name(page).evaluate((el, old) => el === old, node)).toBe(id !== 'showcase-custom');
         if (id === 'default') {
             await expect(page.locator('aur-default-shell')).toBeVisible();
             if (info.project.name === 'desktop') {
@@ -59,7 +64,8 @@ test('sidebar, horizontal command bar and contextual navigation keep both action
         await expect(page.getByTestId('state')).toHaveText('dirty');
         await action(page, 'Clientes').click(); await openCustomerRow(page);
         await expect(name(page)).toHaveValue('Borrador de navegación');
-        expect(await name(page).evaluate((el, old) => el === old, node)).toBe(true);
+        expect(await name(page).evaluate((el, old) => el === old, currentEditor)).toBe(true);
+        expect(await nameField.evaluate((el, old) => el === old, fieldNode)).toBe(true);
     }
 });
 test('checkbox, switch and segmented radios edit the real document, preserve focus and never emit on theme rendering', async ({ page }) => {

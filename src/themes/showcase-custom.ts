@@ -7,6 +7,7 @@ import {
 import { ShowcaseFormTabs, ShowcaseFormGroup, ShowcaseFormText } from './form-presentations';
 import { ShowcaseMenu, ShowcaseMenuOverflow } from './menu-presentations';
 import { ShowcasePresence, ShowcaseFeedbackMessages, ShowcaseFeedbackSummary } from './presence-feedback-presentations';
+import { SHOWCASE_EDITORS } from './editor-presentation';
 
 @Component({
     selector: 'aur-showcase-custom-panel',
@@ -31,6 +32,7 @@ export const SHOWCASE_CUSTOM_THEME: ThemeDefinition = Object.freeze({
     overrides: Object.freeze({
         [ThemeArtifact.Panel]: ShowcaseCustomPanel,
     }),
+    editors: SHOWCASE_EDITORS,
     components: Object.freeze({
         form: ShowcaseCustomFormPresentation,
         formTabs: ShowcaseFormTabs,

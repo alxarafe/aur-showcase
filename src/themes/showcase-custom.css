@@ -125,13 +125,6 @@ aur-form.theme-showcase-custom {
     font-weight: 700;
 }
 
-/* SC-06: invalid-control outline has no equivalent public state token.
-   Keep the existing visual cue until an appropriate public port exists. */
-aur-form.theme-showcase-custom [aria-invalid='true'] {
-    border-color: #a4262c;
-    box-shadow: 0 0 0 1px rgba(164, 38, 44, 0.25);
-}
-
 @media (max-width: 680px) {
     .aur-showcase-panel {
         margin: 1rem 0;
