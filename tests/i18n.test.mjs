@@ -26,7 +26,6 @@ test('consumer French covers the installed public inventory, parameters and plur
     parity(app.en, app.es); parity(app.en, app.fr);
     const controls = json('src/i18n/controls.json');
     parity(controls.en, controls.es); parity(controls.en, controls.fr);
-    assert.equal(json('package-inventory.json').aurSource.commit, '61c02f85b083c1bd4f13641a48d147957ef71639');
     console.log(`Catalogs: Showcase ${keys(app.en).length} × 3; consumer French AUR ${keys(french).length}; controls 4 × 3.`);
 });
 test('independent language/locale, complete French and controlled partial catalog fallback', () => {

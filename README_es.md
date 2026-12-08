@@ -25,7 +25,8 @@ checkout `aur-showcase`, prepara AUR como proyecto hermano:
 
 ```bash
 git clone https://github.com/alxarafe/angular-ui-runtime.git angular-ui-runtime
-git -C angular-ui-runtime checkout --detach 61c02f85b083c1bd4f13641a48d147957ef71639
+AUR_COMMIT=$(sed -n 's/^ *"commit": "\([0-9a-f]\{40\}\)",$/\1/p' aur-showcase/package-inventory.json)
+git -C angular-ui-runtime checkout --detach "$AUR_COMMIT"
 (cd angular-ui-runtime && ./bin/pack)
 cd aur-showcase
 ./bin/fetch-packages
@@ -33,7 +34,7 @@ cd aur-showcase
 ./bin/dev
 ```
 
-El commit exacto de AUR es `61c02f85b083c1bd4f13641a48d147957ef71639`. Debe estar limpio:
+La revisión exacta de AUR se indica en `aurSource.commit` de `package-inventory.json`. El árbol de trabajo debe estar limpio:
 los cinco paquetes de tema de AUR incorporan el commit, la huella del árbol y su
 estado en sus metadatos de conformidad. El showcase verifica esa procedencia y los hashes.
 No se necesita Node.js/npm en el host, fuentes de otras aplicaciones ni claves

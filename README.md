@@ -41,7 +41,8 @@ pinned Docker tooling:
 ```bash
 # Run from the directory containing the aur-showcase checkout.
 git clone https://github.com/alxarafe/angular-ui-runtime.git angular-ui-runtime
-git -C angular-ui-runtime checkout --detach 61c02f85b083c1bd4f13641a48d147957ef71639
+AUR_COMMIT=$(sed -n 's/^ *"commit": "\([0-9a-f]\{40\}\)",$/\1/p' aur-showcase/package-inventory.json)
+git -C angular-ui-runtime checkout --detach "$AUR_COMMIT"
 (cd angular-ui-runtime && ./bin/pack)
 cd aur-showcase
 ./bin/fetch-packages
@@ -49,7 +50,7 @@ cd aur-showcase
 ./bin/dev
 ```
 
-AUR source: [`61c02f85b083c1bd4f13641a48d147957ef71639`](https://github.com/alxarafe/angular-ui-runtime/commit/61c02f85b083c1bd4f13641a48d147957ef71639).
+The exact AUR source revision is `aurSource.commit` in `package-inventory.json`.
 Use a clean detached checkout, not a floating main branch, a source ZIP without
 Git metadata, or uncommitted changes. Theme conformance records include the
 commit, tree fingerprint and clean status, which this consumer verifies. No host
