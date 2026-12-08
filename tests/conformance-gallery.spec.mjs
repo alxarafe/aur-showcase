@@ -11,11 +11,30 @@ async function verifyScrollHint(body) {
     if (overflowing) {
         await expect(hint).toBeVisible();
         await region.focus();
-        await region.evaluate(node => { node.scrollLeft = 0; });
+        // Chromium animates native keyboard scrolling even with reduced motion.
+        // Observe its completion before resetting the offset for the capture.
+        await region.evaluate(node => {
+            node.scrollTo({ left: 0, behavior: 'instant' });
+            node.dataset.galleryKeyboardScroll = 'pending';
+            node.addEventListener('scrollend', function onScrollEnd() {
+                // Ignore any event from the initial reset at the origin.
+                if (node.scrollLeft <= 0) return;
+                node.dataset.galleryKeyboardScroll = 'complete';
+                node.removeEventListener('scrollend', onScrollEnd);
+            });
+        });
+        await expect.poll(() => region.evaluate(node => node.scrollLeft)).toBe(0);
         await region.press('ArrowRight');
         await expect.poll(() => region.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
-        await region.evaluate(node => { node.scrollLeft = 0; node.blur(); });
+        await expect(region).toHaveAttribute('data-gallery-keyboard-scroll', 'complete');
+        await region.evaluate(node => {
+            delete node.dataset.galleryKeyboardScroll;
+            node.blur();
+            node.scrollTo({ left: 0, behavior: 'instant' });
+        });
+        await expect.poll(() => region.evaluate(node => node.scrollLeft)).toBe(0);
     } else await expect(hint).toBeHidden();
+    return region;
 }
 
 async function verifySalesGridSizing(grid, project, region) {
@@ -40,11 +59,15 @@ test('capture comparable default and independent theme business surfaces', async
         await page.goto('/');
         await page.getByRole('combobox', { name: 'Idioma', exact: true }).selectOption('es');
         await page.getByRole('combobox', { name: 'Tema visual', exact: true }).selectOption(id);
-        const capture = async (name, target) => {
+        const capture = async (name, target, region) => {
             await expect(target).toBeVisible();
             await target.scrollIntoViewIfNeeded();
+            // Verify that bringing the capture target into view did not move
+            // the Custom grid away from its canonical horizontal origin.
+            if (region) await expect.poll(() => region.evaluate(node => node.scrollLeft)).toBe(0);
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
             await page.screenshot({ path: `${directory}/${info.project.name}-${id}-${name}.png`, fullPage: true, animations: 'disabled' });
+            if (region) expect(await region.evaluate(node => node.scrollLeft)).toBe(0);
         };
         await openFixture(page);
         const client = page.locator('section.workspace aur-form');
@@ -75,8 +98,8 @@ test('capture comparable default and independent theme business surfaces', async
         await verifySalesGridSizing(list, info.project.name, list.getByRole('region', { name: 'Pedidos', exact: true }));
         await recordRow(list, 'PED-001').getByRole('checkbox').click();
         await expect(recordRow(list, 'PED-001').getByRole('checkbox')).toBeChecked();
-        if (id === 'showcase-custom') await verifyScrollHint(list.locator('showcase-list-body:visible'));
-        await capture('orders-list', list);
+        const listRegion = id === 'showcase-custom' ? await verifyScrollHint(list.locator('showcase-list-body:visible')) : undefined;
+        await capture('orders-list', list, listRegion);
         await recordRow(list, 'PED-001').getByRole('button').click();
         const form = page.getByTestId('order-editor').locator('aur-form');
         await form.getByRole('tab', { name: 'Líneas del pedido', exact: true }).click();
@@ -84,14 +107,14 @@ test('capture comparable default and independent theme business surfaces', async
         await expect(detail.getByRole('textbox', { name: 'Precio unitario — line-1-a', exact: true })).toBeVisible();
         await expect(page.getByTestId('order-total-exact')).toHaveText('38.23');
         await verifySalesGridSizing(detail, info.project.name, detail.getByRole('region', { name: 'Líneas del pedido', exact: true }));
-        if (id === 'showcase-custom') await verifyScrollHint(detail.locator('showcase-detail-body:visible'));
-        await capture('order-lines', detail);
+        const detailRegion = id === 'showcase-custom' ? await verifyScrollHint(detail.locator('showcase-detail-body:visible')) : undefined;
+        await capture('order-lines', detail, detailRegion);
         await form.getByRole('tab', { name: 'Albaranes', exact: true }).click();
         const related = form.locator('aur-list-grid').getByRole('region', { name: 'Albaranes', exact: true });
         await expect(recordRows(related)).toHaveCount(2);
         await verifySalesGridSizing(related, info.project.name, related);
-        if (id === 'showcase-custom') await verifyScrollHint(form.locator('showcase-list-body:visible'));
-        await capture('related-records', related);
+        const relatedRegion = id === 'showcase-custom' ? await verifyScrollHint(form.locator('showcase-list-body:visible')) : undefined;
+        await capture('related-records', related, relatedRegion);
     }
     expect(faults).toEqual([]);
 });
