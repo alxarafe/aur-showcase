@@ -10,6 +10,7 @@ import type {
     ListQueryPresentation,
     ListQueryPresentationContext,
 } from '@alxarafe/aur';
+import { ShowcaseScrollHint, scrollHintStyles } from './scroll-hint';
 
 const controls = `
     :host { display: block; min-width: 0; max-width: 100%; }
@@ -92,7 +93,9 @@ export class ShowcaseListPagination implements ListPaginationPresentation {
 
 @Component({
     selector: 'showcase-list-body',
-    template: `<div #region class="table-scroll" role="region" [attr.aria-label]="context().label" tabindex="0">
+    imports: [ShowcaseScrollHint],
+    template: `<span class="scroll-hint" aria-hidden="true" [hidden]="!hint.overflowing()">↔</span>
+    <div #region showcaseScrollHint #hint="showcaseScrollHint" class="table-scroll" role="region" [attr.aria-label]="context().label" tabindex="0">
         <table>
             <caption>{{ context().label }}</caption>
             <thead><tr>
@@ -122,8 +125,8 @@ export class ShowcaseListPagination implements ListPaginationPresentation {
             </tbody>
         </table>
     </div>`,
-    styles: [controls, `
-        .table-scroll { overflow-x: auto; max-width: 100%; min-width: 0; padding: .25rem; }
+    styles: [controls, scrollHintStyles, `
+        .table-scroll { scrollbar-color: #9d8f77 #f1e6d4; overflow-x: auto; max-width: 100%; min-width: 0; padding: .25rem; }
         table { border-collapse: separate; border-spacing: 0; width: 100%; }
         caption { text-align: start; font-weight: 700; padding: .6rem; color: #23332b; }
         th, td { padding: var(--aur-cell-padding, .5rem); text-align: start; border-block-end: 1px solid #c9bda7; }

@@ -74,12 +74,14 @@ export class ShowcaseFormSection implements FormSectionPresentation {
 
 @Component({
     selector: 'showcase-form-actions',
-    template: `<div class="showcase-action-bar" role="group" [attr.aria-label]="context().label">
+    template: `@if (context().actions.length) {
+    <div class="showcase-action-bar" role="group" [attr.aria-label]="context().label">
         @for (action of context().actions; track action.id) {
             <button #actionButton type="button" [attr.data-showcase-action]="action.id"
                 [disabled]="!action.enabled" (click)="context().request(action.id)">{{ action.label }}</button>
         }
-    </div>`,
+    </div>
+    }`,
     styles: [buttons, `:host { display: block; min-width: 0; }
         .showcase-action-bar { display: flex; flex-wrap: wrap; gap: .5rem; padding: .6rem;
             background: #f1e6d4; border-radius: .75rem; border: 1px solid #c9bda7; margin-block: .5rem; }`],

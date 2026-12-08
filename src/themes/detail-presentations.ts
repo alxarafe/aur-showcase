@@ -8,6 +8,7 @@ import {
     type DetailGridBodyContext,
     type DetailGridBodyPresentation,
 } from '@alxarafe/aur';
+import { ShowcaseScrollHint, scrollHintStyles } from './scroll-hint';
 
 const focusStyle = `
     :host { display: block; min-width: 0; max-width: 100%; }
@@ -61,8 +62,9 @@ export class ShowcaseDetailActions implements DetailActionsPresentation {
 // Placements are opaque capabilities, not values or editor factories.
 @Component({
     selector: 'showcase-detail-body',
-    imports: [AurDetailGridPlacement],
-    template: `<div #region class="detail-scroll" role="region" tabindex="0"
+    imports: [AurDetailGridPlacement, ShowcaseScrollHint],
+    template: `<span class="scroll-hint" aria-hidden="true" [hidden]="!hint.overflowing()">↔</span>
+    <div #region showcaseScrollHint #hint="showcaseScrollHint" class="detail-scroll" role="region" tabindex="0"
         [attr.aria-label]="context().label" [attr.aria-describedby]="context().describedBy ?? null">
         <table>
             <caption>{{ context().label }}</caption>
@@ -84,8 +86,8 @@ export class ShowcaseDetailActions implements DetailActionsPresentation {
             </tbody>
         </table>
     </div>`,
-    styles: [focusStyle, `
-        .detail-scroll { overflow-x: auto; max-width: 100%; min-width: 0; padding: .3rem;
+    styles: [focusStyle, scrollHintStyles, `
+        .detail-scroll { scrollbar-color: #9d8f77 #f1e6d4; overflow-x: auto; max-width: 100%; min-width: 0; padding: .3rem;
             border: 1px solid #c9bda7; border-radius: .65rem; background: #fffdf7; }
         table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: start; }
         caption { text-align: start; font-weight: 650; padding: .65rem; overflow-wrap: anywhere; }

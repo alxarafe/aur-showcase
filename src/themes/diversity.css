@@ -56,3 +56,14 @@ showcase-cyber-shell, showcase-context-shell { display:block; min-width:0; }
     .showcase-cyber-nav { gap:.4rem; }.showcase-cyber-nav .nav-caption { width:100%; }
     .showcase-context-nav { width:100%; }.showcase-context-shell .context-caption { line-height:1.5; }
 }
+
+/* Keep the contextual disclosure, but use the available desktop width for its
+   own primary menu rather than leaving a large empty area beside a tall list. */
+@media (min-width: 900px) {
+    .showcase-context-shell .context-bar { align-items: flex-start; }
+    .showcase-context-nav { box-sizing: border-box; flex: 1 1 32rem; min-width: 0; }
+    .showcase-context-nav:not([open]) { flex: 0 1 auto; }
+    .showcase-context-nav .showcase-menu[data-showcase-menu='primary'] .showcase-menu-root {
+        display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem;
+    }
+}
