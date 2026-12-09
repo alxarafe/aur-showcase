@@ -1,16 +1,16 @@
 # Theme conformance — current consumer guide (CONFORMANCE-001G4C)
 
-Status: consumer phase H accepted on 2026-12-08 at Showcase commit `4b4d827`.
+Status: grid sizing consumer validation accepted on 2026-12-09. The preceding consumer phase H was accepted on 2026-12-08 at Showcase commit `4b4d827`. See also [grid sizing acceptance](theme-conformance-architectural-audit.md#10-public-grid-sizing-acceptance-2026-12-09).
 See the [final acceptance record](theme-conformance-architectural-audit.md#9-final-consumer-acceptance--conformance-001h-2026-12-08).
-Broader AUR architectural verification remains conditional on upstream evidence.
+The exact current AUR pin has independently verified upstream acceptance; this does not certify universal accessibility or future integrations.
 This guide supersedes earlier incremental descriptions of current theme
 coverage, without rewriting their historical evidence.
 
 ## Distribution and responsibility
 
 The installed distribution is pinned in `package-inventory.json`: AUR source
-`db2cf1abd224fcde615732040aef65c7af4af23f`, source tree SHA-256
-`776fb7996552d34386f2465522cf3180a49d1568828e9b63c3d7afd6b25ea066`,
+`8fbf12809c4588db8b97a59837da966c8620c9c4`, source tree SHA-256
+`5e1465c2f6f2488010b1e3f76fc2a16fd477701d569bfc8bffbd86c24fedc56e`,
 Angular 22.2.5, facade 0.1.0-alpha.1, runtime 0.3.0-alpha.3 and five official
 themes 0.1.0-alpha.3. The inventory and lockfile, not a version number alone,
 identify the seven APF archives. The app imports public exports only.
@@ -58,7 +58,7 @@ including neutral and compatible-control routes.
 | Artifacts (14) | Shell, Panel | Navigation and eleven field artifacts use Default. |
 | Official icons (53) | No Custom icon registration | Default when requested. Not every control has a semantic icon route. |
 | Optional control | `showcase-active`, exact boolean domain | Absent/null/raw remain lossless; no coercion or secondary state. |
-| CSS tokens (48) | Optional styling catalogue | No mandatory complete token registration. |
+| CSS tokens (52) | Optional styling catalogue | No mandatory complete token registration. |
 
 The current definition is in `src/themes/showcase-custom.ts`; effective shell
 and optional-control composition is in `src/themes/presentations.ts`. The local
@@ -68,12 +68,10 @@ shell without considering that separate route.
 
 ## CSS, accessibility and remaining debt
 
-- SC-05 / F-01: fallback-only table/cell minimum-width and wrapping rules in
-  `src/styles.css` are a narrow, temporary DOM-dependent exception. Custom list
-  and detail bodies own sizing. The inspected AUR version has no equivalent
-  generic public sizing policy for the fallback tables. Remove the exception
-  only after a supported replacement preserves responsive usability and exact
-  data; do not broaden it.
+- SC-05 / F-01: resolved. `src/styles.css` sets four optional public grid sizing
+  tokens on consumer-owned catalog and order hosts. Native fallback bodies and
+  opt-in Custom bodies consume them without private selectors. The isolation
+  regression test and grid visual comparisons pass.
 - F-02: the `showcase-owned-heading` marker prevents Custom styling from
   leaking into unowned h1/h2/h3. The marker is consumer-private.
 - F-03: typed-menu-only shells are a documented scope, not a general legacy
@@ -118,11 +116,11 @@ receipt and `git diff --check`. Inspect the six-theme and comparison galleries;
 keep generated evidence out of Git. Do not equate passing gallery tests with
 pixel equality, or replace the 16 curated PNGs without explicit review.
 
-Upstream whole-theme, fallback, facade and all five passive-text execution
-receipts matching the exact runtime pin remain separate evidence obligations;
-consumer H does not substitute for them. The consumer verdict is PASS, and the
-broader architectural verdict remains CONDITIONAL PASS. No release, merge, or
-push is implied.
+The subsequent grid sizing run passed 29 Node and 92 browser tests. The full
+upstream check at the exact current pin passed, and all seven archive hashes
+match the consumer installation receipt. See the latest audit section for the
+scope and remaining limits. Consumer and exercised upstream conformance: PASS.
+No universal browser/accessibility certification, release, merge or push is implied.
 
 ## Incremental documentation
 

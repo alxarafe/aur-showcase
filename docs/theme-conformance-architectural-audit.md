@@ -541,3 +541,17 @@ claim of complete independent Custom artifact/icon coverage, universal browser
 support, full accessibility certification, production ERP readiness or new
 AUR release is made. Recover matching upstream receipts or run the relevant
 upstream suites before upgrading that separate verdict.
+
+## 10. Public grid sizing acceptance (2026-12-09)
+
+This section supersedes the earlier SC-05/F-01 disposition and exact-pin upstream evidence obligation for the current distribution. Historical dispositions remain above.
+
+- Installed AUR revision: `8fbf12809c4588db8b97a59837da966c8620c9c4`; source SHA-256 `5e1465c2f6f2488010b1e3f76fc2a16fd477701d569bfc8bffbd86c24fedc56e`.
+- Four optional public CSS properties replace all four fallback table/cell selectors: `--aur-grid-min-width`, `--aur-grid-white-space`, `--aur-grid-overflow-wrap`, `--aur-grid-word-break`. Showcase configures these on consumer-owned `showcase-catalog` and `showcase-orders` hosts; its custom bodies opt into the properties. No TypeScript contract expansion or private DOM dependency is required for this policy.
+- 29 Node tests and 92 Chromium tests passed (46 per viewport, zero failures, skipped or flaky). Seven APF checks and production build passed. The new isolation test covers unrelated tables.
+- Compared with the accepted H galleries: 16/16 publication captures and 19/20 conformance captures identical; all 12 grid images identical. The only difference (Custom desktop feedback) is 42 pixels, maximum RGB delta 2. No curated references were changed.
+- The upstream full check `20261209T072019Z-check-yqRbbq` has accepted true, 601 unit, 535 browser and 10 capture passes, one deliberate duplicate skip, and 20/20 unchanged official reference comparisons. All seven generated archive SHA-256 values match the current installed receipt. The independently checked runtime evidence manifest has 927 matching file hashes.
+
+**F-01 / SC-05: RESOLVED. F-06: CLOSED for the current exact pin and exercised scope.** This does not retroactively establish exact archive identity at the old pin. Other historical dispositions remain, including scoped shells, High Contrast coupling and intentional artifact/icon fallback. No full accessibility certification or real backend integration is implied.
+
+The final documentary changes do not affect the application or its installed packages. Run `./bin/audit` after staging the new documents; preserve the verified package pin rather than rebuilding from a newer documentation commit and silently importing different archives. No additional application test run is required for this documentation-only step.

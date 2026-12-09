@@ -136,3 +136,53 @@ test('catalog queries and exact regional values survive ES/EN/FR and theme avail
     await expect(page.getByRole('combobox',{name:'Tema visual',exact:true}).locator('option')).toHaveCount(3);
     await expect(row(page,'ART-001').getByRole('checkbox')).toBeChecked();
 });
+
+// SC-05 regression: policy tokens are inherited, but their effects belong to
+// the grid renderer. An unrelated table in the same application scope must
+// not acquire the former descendant-table/cell sizing rules.
+test('public grid sizing tokens do not style unrelated tables in catalog or sales scopes', async ({page}) => {
+    async function verify(scope, gridName, minWidth) {
+        await expect(scope).toBeVisible();
+        const table = scope.getByRole('table', {name:gridName,exact:true});
+        await expect(table).toHaveCSS('min-width', minWidth);
+        await expect(table.getByRole('columnheader').first()).toHaveCSS('white-space','nowrap');
+        await scope.evaluate(parent => {
+            const probe = document.createElement('div');
+            probe.dataset.testid = 'unrelated-table-probe';
+            probe.style.cssText = 'position:absolute;visibility:hidden;white-space:normal;overflow-wrap:break-word;word-break:break-all';
+            const table = document.createElement('table');
+            const cell = table.insertRow().insertCell();
+            cell.textContent = 'Unrelated table';
+            probe.append(table);
+            parent.append(probe);
+        });
+        const probe = scope.getByTestId('unrelated-table-probe');
+        try {
+            const unrelated = probe.locator('table');
+            const cell = unrelated.locator('td');
+            // Avoid hardcoding an engine-specific computed default for table
+            // min-width; exclude the former explicit application policy.
+            await expect(unrelated).not.toHaveCSS('min-width', minWidth);
+            await expect(cell).toHaveCSS('white-space','normal');
+            await expect(cell).toHaveCSS('overflow-wrap','break-word');
+            await expect(cell).toHaveCSS('word-break','break-all');
+        } finally {
+            await probe.evaluate(node => node.remove());
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+    await catalog(page,'Clientes');
+    const picker = page.getByRole('combobox',{name:'Tema visual',exact:true});
+    for (const id of ['default','showcase-custom']) {
+        await picker.selectOption(id);
+        await verify(page.locator('showcase-catalog'),'Clientes','1024px');
+    }
+    const primary = page.getByRole('navigation',{name:'Menú principal',exact:true});
+    const orders = primary.getByRole('button',{name:'Pedidos',exact:true});
+    if (!await orders.isVisible()) await primary.getByText('Ventas',{exact:true}).click();
+    await orders.click();
+    for (const id of ['default','showcase-custom']) {
+        await picker.selectOption(id);
+        await verify(page.locator('showcase-orders'),'Pedidos','960px');
+    }
+});

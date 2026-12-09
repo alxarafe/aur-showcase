@@ -127,11 +127,11 @@ export class ShowcaseListPagination implements ListPaginationPresentation {
     </div>`,
     styles: [controls, scrollHintStyles, `
         .table-scroll { scrollbar-color: #9d8f77 #f1e6d4; overflow-x: auto; max-width: 100%; min-width: 0; padding: .25rem; }
-        table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: var(--showcase-grid-min-width, 0); }
+        table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: var(--aur-grid-min-width, 0); }
         caption { text-align: start; font-weight: 700; padding: .6rem; color: #23332b; }
-        th, td { white-space: var(--showcase-grid-white-space, inherit);
-            overflow-wrap: var(--showcase-grid-overflow-wrap, inherit);
-            word-break: var(--showcase-grid-word-break, inherit);
+        th, td { white-space: var(--aur-grid-white-space, inherit);
+            overflow-wrap: var(--aur-grid-overflow-wrap, inherit);
+            word-break: var(--aur-grid-word-break, inherit);
             padding: var(--aur-cell-padding, .5rem); text-align: start; border-block-end: 1px solid #c9bda7; }
         th { background: #245c4a; color: #fffdf7; }
         tbody tr:nth-child(even) { background: #f8f0e2; }
