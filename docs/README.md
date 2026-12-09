@@ -18,6 +18,7 @@
 
 - [Working agreement](../AGENTS.md)
 - [Grid sizing and SC-05 closure](theme-conformance-architectural-audit.md#10-public-grid-sizing-acceptance-2026-12-09)
+- [Accessibility adoption](theme-accessibility-adoption.md)
 - [Publication preparation (historical)](publication-readiness.md)
 
 The package inventory and lockfile identify the exact installed distribution. Historical reports describe their original milestones; they are not current installation instructions.
