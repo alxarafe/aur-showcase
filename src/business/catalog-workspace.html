@@ -1,13 +1,14 @@
 <section [attr.aria-label]="t(catalog())" data-testid="catalog-workspace">
     <h2 class="showcase-owned-heading">{{ t(catalog()) }}</h2>
-    <p>{{ t('businessSimulation') }}</p>
-    <p data-testid="selected-records">{{ t('selectedRecords') }}: {{ view().selected.join(', ') || '—' }}</p>
+    <p [hidden]="!debug()">{{ t('businessSimulation') }}</p>
+    <p data-testid="selected-records" [hidden]="!debug()">{{ t('selectedRecords') }}: {{ view().selected.join(', ') || '—' }}</p>
     <aur-list-grid
         [context]="grid()"
         [query]="query()"
         [paging]="page()"
         [selectedKeys]="view().selected"
         [regionalCounts]="true"
+        [technicalDetails]="debug()"
         (queryChange)="queryChange($event)"
         (queryApply)="apply($event)"
         (pageChange)="pageChange($event)"
@@ -18,7 +19,7 @@
     @if (detail(); as row) {
         <section data-testid="catalog-detail" [attr.aria-label]="t('recordDetail')">
             <h3 class="showcase-owned-heading">{{ t('recordDetail') }} · {{ row.id }}</h3>
-            <p>{{ t('readOnlyRecord') }}</p>
+            <p>{{ t(debug() ? 'readOnlyRecord' : 'readOnlyShort') }}</p>
             @if (recordForm(); as form) {
                 <aur-form
                     [definition]="form.definition"

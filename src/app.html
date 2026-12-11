@@ -1,36 +1,48 @@
 <aur-theme-shell [heading]="heading" [content]="content" [footer]="footer"
-    [menus]="menus()" [menuPlacements]="menuPlacements" (menuSelected)="selectMenu($event)" />
+    [menus]="menus()" [menuPlacements]="menuPlacements()" (menuSelected)="selectMenu($event)" />
 <ng-template #heading>
-    <div class="app-heading">
+    <div class="app-heading" [class.default-review]="theme.current().id === 'default'">
         <div><p class="eyebrow">{{ t('brand') }}</p><h1 class="showcase-owned-heading">{{ screenTitle() }}</h1><p class="subtitle">{{ t('subtitle') }}</p></div>
-        <label class="theme-picker">{{ t('language') }}
-            <select [attr.aria-label]="t('language')" [value]="i18n.language()" (change)="changeLanguage($any($event.target).value)">
-                @for (item of languages; track item.id) { <option [value]="item.id" [selected]="i18n.language() === item.id">{{ item.label }}</option> }
-            </select>
-        </label>
-        <label class="theme-picker">{{ t('locale') }}
-            <select [attr.aria-label]="t('locale')" [value]="i18n.locale()" (change)="i18n.setLocale($any($event.target).value)">
-                @for (item of locales; track item) { <option [value]="item">{{ item }}</option> }
-            </select>
-        </label>
-        <label class="theme-picker">{{ t('themeContext') }}
-            <select [attr.aria-label]="t('themeContext')" [value]="context()" (change)="changeContext($any($event.target).value)">
-                <option value="development">{{ t('development') }}</option><option value="white-label">{{ t('whiteLabel') }}</option><option value="restricted">{{ t('restricted') }}</option>
-            </select>
-        </label>
-        @if (policy().selector) {
-        <label class="theme-picker">{{ t('theme') }}<select [attr.aria-label]="t('theme')" [value]="theme.current().id" (change)="changeTheme($any($event.target).value); $any($event.target).value = theme.current().id">
-                @for (item of themes(); track item.id) { <option [value]="item.id" [selected]="theme.current().id === item.id">{{ item.label }}</option> }
-            </select>
-        </label>
+        @if (theme.current().id === 'default') {
+            <button type="button" class="settings-toggle" [attr.aria-expanded]="settingsOpen()"
+                aria-controls="showcase-settings" (click)="settingsOpen.set(!settingsOpen())">
+                <span aria-hidden="true">⚙</span> <span class="settings-label">{{ t('settings') }}</span>
+            </button>
         }
+        <div id="showcase-settings" class="settings-controls" [class.settings-open]="settingsOpen()">
+            <label class="theme-picker">{{ t('language') }}
+                <select [attr.aria-label]="t('language')" [value]="i18n.language()" (change)="changeLanguage($any($event.target).value)">
+                    @for (item of languages; track item.id) { <option [value]="item.id" [selected]="i18n.language() === item.id">{{ item.label }}</option> }
+                </select>
+            </label>
+            <label class="theme-picker">{{ t('locale') }}
+                <select [attr.aria-label]="t('locale')" [value]="i18n.locale()" (change)="i18n.setLocale($any($event.target).value)">
+                    @for (item of locales; track item) { <option [value]="item">{{ item }}</option> }
+                </select>
+            </label>
+            <label class="theme-picker">{{ t('themeContext') }}
+                <select [attr.aria-label]="t('themeContext')" [value]="context()" (change)="changeContext($any($event.target).value)">
+                    <option value="development">{{ t('development') }}</option><option value="white-label">{{ t('whiteLabel') }}</option><option value="restricted">{{ t('restricted') }}</option>
+                </select>
+            </label>
+            <label class="debug-picker">
+                <input type="checkbox" [checked]="debug()" (change)="setDebug($any($event.target).checked)" />
+                {{ t('debugMode') }}
+            </label>
+            @if (policy().selector) {
+            <label class="theme-picker">{{ t('theme') }}<select [attr.aria-label]="t('theme')" [value]="theme.current().id" (change)="changeTheme($any($event.target).value); $any($event.target).value = theme.current().id">
+                    @for (item of themes(); track item.id) { <option [value]="item.id" [selected]="theme.current().id === item.id">{{ item.label }}</option> }
+                </select>
+            </label>
+            }
+        </div>
     </div>
 </ng-template>
 <ng-template #content>
-    <div class="page-content">
-        <showcase-orders [hidden]="screen() !== 'orders'" [listRequest]="ordersRequest()" />
+    <div class="page-content" [class.default-review]="theme.current().id === 'default'">
+        <showcase-orders [hidden]="screen() !== 'orders'" [listRequest]="ordersRequest()" [debug]="debug()" />
         <section [hidden]="screen() !== 'inicio'" [attr.aria-label]="t('home')" data-testid="home">
-            <h2 class="showcase-owned-heading">{{ t('home') }}</h2><p>{{ t('businessSimulation') }}</p>
+            <h2 class="showcase-owned-heading">{{ t('home') }}</h2><p [hidden]="!debug()">{{ t('businessSimulation') }}</p>
             <dl class="metrics">@for (item of indicators(); track item.id) {
                 <div><dt>{{ t(item.id) }}</dt><dd [attr.data-testid]="'indicator-' + item.id"><aur-formatted-value [value]="item.total" [format]="integerFormat" /> · {{ t('enabled') }}: <aur-formatted-value [value]="item.active" [format]="integerFormat" /></dd></div>
             }</dl>
@@ -38,15 +50,15 @@
             @for (id of catalogIds; track id) { <button type="button" (click)="navigate(id)">{{ t('openCatalog') }} {{ t(id) }}</button> }
             <button type="button" (click)="navigate('clientes')">{{ t('editFixture') }}</button>
         </section>
-        <showcase-catalog [hidden]="screen() !== 'catalog'" [catalog]="catalog()" (catalogChange)="navigate($event)" (editCustomer)="navigate('clientes')" />
+        <showcase-catalog [hidden]="screen() !== 'catalog'" [catalog]="catalog()" [debug]="debug()" (catalogChange)="navigate($event)" (editCustomer)="navigate('clientes')" />
         @if (simulated(); as title) {
             <section data-testid="simulated-screen" [attr.aria-label]="t(title)"><h2 class="showcase-owned-heading">{{ t(title) }}</h2><p>{{ t('futureScreen') }}</p></section>
         }
         <section class="workspace" [hidden]="screen() !== 'clientes'" [attr.aria-label]="t('editing')">
-            <header class="workspace-title"><div><p class="eyebrow">{{ t('fixture') }}</p><h2 class="showcase-owned-heading">{{ t('explore') }}</h2></div>
+            <header class="workspace-title"><div><p class="eyebrow" [hidden]="!debug()">{{ t('fixture') }}</p><h2 class="showcase-owned-heading">{{ t(debug() ? 'explore' : 'editing') }}</h2></div>
                 <span class="state-pill" data-testid="dirty">{{ state().dirty ? t('dirty') : t('clean') }}</span>
             </header>
-            <p class="simulation-note">{{ t('simulation') }}</p>
+            <p class="simulation-note" [hidden]="!debug()">{{ t('simulation') }}</p>
             <aur-theme-panel>
                 <aur-form (actionSelected)="editorAction($event)" [definition]="translatedDefinition()" [layout]="translatedLayout()" [contexts]="contexts()"
                     [collectionContexts]="collectionContexts()" [viewState]="view()"
@@ -57,7 +69,7 @@
             <div class="save-bar"><p role="status" data-testid="save-message">{{ t(message()) }}</p></div>
             <aur-feedback-summary [feedback]="binding().feedback" [label]="t('review')" [labelPath]="labelPath" [reveal]="reveal" />
         </section>
-        <section class="regional" [hidden]="screen() !== 'regional'" [attr.aria-label]="t('regional')">
+        <section class="regional" [hidden]="!debug() || screen() !== 'regional'" [attr.aria-label]="t('regional')">
             <h2 class="showcase-owned-heading">{{ t('regional') }}</h2><p>{{ t('regionalHelp') }}</p>
             <div class="regional-scroll"><table [attr.aria-label]="t('regional')"><thead><tr><th>{{ t('type') }}</th><th>{{ t('exact') }}</th><th>{{ t('canonical') }}</th><th>{{ t('presentation') }}</th></tr></thead>
             <tbody>@for (sample of samples; track sample.id) {
@@ -65,7 +77,7 @@
                     <td [attr.data-label]="t('presentation')"><aur-formatted-value [value]="sample.value" [format]="sample.format" /></td></tr>
             }</tbody></table></div>
         </section>
-        <aside class="diagnostics" [hidden]="screen() !== 'diagnostico'" [attr.aria-label]="t('diagnostics')">
+        <aside class="diagnostics" [hidden]="!debug() || screen() !== 'diagnostico'" [attr.aria-label]="t('diagnostics')">
             <p class="eyebrow">{{ t('technical') }}</p><h2 class="showcase-owned-heading">{{ t('session') }}</h2>
             <p>{{ t('technicalHelp') }}</p>
             <dl class="metrics">
@@ -90,4 +102,4 @@
         </aside>
     </div>
 </ng-template>
-<ng-template #footer><p class="app-footer">{{ t('footer') }}</p></ng-template>
+<ng-template #footer><p class="app-footer" [class.default-review]="theme.current().id === 'default'">{{ t(debug() ? 'footer' : 'demoFooter') }}</p></ng-template>

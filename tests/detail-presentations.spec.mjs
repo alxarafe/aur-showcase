@@ -1,3 +1,4 @@
+import { openShowcase } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 import { recordRow } from './grid-locators.mjs';
 
@@ -11,7 +12,7 @@ const activate = (page, id) => picker(page).evaluate((select, value) => {
 const snapshot = async page => JSON.parse(await page.getByTestId('order-document').textContent());
 const keys = async page => (await snapshot(page)).properties.lines.rows.map(row => row.key);
 const action = (page, label) => detail(page).getByRole('button', { name: label, exact: true });
-const price = page => detail(page).getByRole('textbox', { name: 'Precio unitario — line-1-a', exact: true });
+const price = page => detail(page).getByRole('textbox', { name: 'Precio unitario — line-1-a (EUR)', exact: true });
 const faults = new WeakMap();
 
 test.beforeEach(async ({ page }) => {
@@ -19,7 +20,7 @@ test.beforeEach(async ({ page }) => {
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     page.on('request', request => { if (['fetch', 'xhr'].includes(request.resourceType())) errors.push(request.url()); });
-    await page.goto('/');
+    await openShowcase(page, '/');
     await picker(page).selectOption('showcase-custom');
     const primary = page.getByRole('navigation', { name: 'Menú principal', exact: true });
     const destination = primary.getByRole('button', { name: 'Pedidos', exact: true });
@@ -37,7 +38,7 @@ test('external detail body places exact editors once and preserves document and 
     await expect(body.getByRole('table')).toHaveAccessibleName('Líneas del pedido');
     const field = price(page);
     await expect(field).toHaveCount(1);
-    await field.fill('9007199254740993.1250');
+    await field.fill('9007199254740993,1250');
     await field.evaluate(node => { node.focus(); node.setSelectionRange(2, 8); });
     const before = await snapshot(page);
     const total = await page.getByTestId('order-total-exact').textContent();
@@ -46,7 +47,7 @@ test('external detail body places exact editors once and preserves document and 
     await activate(page, 'default');
     await expect(body).toHaveCount(0);
     await expect(field).toBeFocused();
-    await expect(field).toHaveValue('9007199254740993.1250');
+    await expect(field).toHaveValue('9007199254740993,1250');
     expect(await externalEditor.evaluate(node => node.isConnected)).toBe(false);
     expect(await original.evaluate(node => node.isConnected)).toBe(false);
     expect(await snapshot(page)).toEqual(before);
@@ -58,7 +59,7 @@ test('external detail body places exact editors once and preserves document and 
     for (const id of ['alternative', 'default']) {
         await activate(page, id);
         await expect(field).toBeFocused();
-        await expect(field).toHaveValue('9007199254740993.1250');
+        await expect(field).toHaveValue('9007199254740993,1250');
         expect(await field.evaluate((node, old) => node === old, neutralEditor)).toBe(true);
         expect(await field.evaluate(node => [node.selectionStart, node.selectionEnd, node.selectionDirection])).toEqual([2, 8, 'backward']);
         expect(await snapshot(page)).toEqual(before);
@@ -68,11 +69,15 @@ test('external detail body places exact editors once and preserves document and 
     await expect(body).toHaveCount(1);
     await expect(field).toHaveCount(1);
     await expect(field).toBeFocused();
-    await expect(field).toHaveValue('9007199254740993.1250');
+    await expect(field).toHaveValue('9007199254740993,1250');
     expect(await neutralEditor.evaluate(node => node.isConnected)).toBe(false);
     expect(await snapshot(page)).toEqual(before);
     await expect(page.getByTestId('order-total-exact')).toHaveText(total);
-    await expect(grid.getByRole('textbox', { name: 'Importe — line-1-a', exact: true })).not.toBeEditable();
+    const amount = grid.getByRole('group', { name: /^Importe — line-1-a:/ });
+    await expect(amount).toHaveCount(1);
+    await expect(amount).toContainText('€');
+    await expect(amount.locator('input, textarea, select, [contenteditable="true"]')).toHaveCount(0);
+    await expect(grid.getByRole('textbox', { name: 'Importe — line-1-a', exact: true })).toHaveCount(0);
     const region = grid.getByRole('region', { name: 'Líneas del pedido', exact: true });
     await region.focus();
     await activate(page, 'default');

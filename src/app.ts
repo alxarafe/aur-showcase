@@ -29,6 +29,8 @@ import { simulatedSave, type AdapterMode } from './clientes/adapter';
 })
 export class App {
     readonly i18n = inject(AurI18n);
+    private readonly initialOptions = new URLSearchParams(location.search);
+    readonly debug = signal(this.initialOptions.get('debug') === 'true' || this.initialOptions.get('presence') === 'technical');
     readonly t = inject(ShowcaseText).t;
     readonly formatter = inject(AurFormatter);
     readonly languages = [{ id: 'en', label: 'English' }, { id: 'es', label: 'Español' }, { id: 'fr', label: 'Français' }];
@@ -44,9 +46,9 @@ export class App {
         this.i18n.setLanguage(language);
     }
     readonly translatedDefinition = computed(() => ({ ...definition, label: this.t('form'), actions:[
-        {id:'save',label:this.t(this.saving()?'saving':'save'),enabled:!this.saving()&&!this.confirming()},
-        {id:'discard',label:this.t('discard'),enabled:!this.saving()&&!this.confirming()&&this.state().dirty},
-        {id:'back',label:this.t('backToCustomers'),enabled:true},
+        {id:'save',icon:'save' as const,label:this.t(this.saving()?'saving':'save'),enabled:!this.saving()&&!this.confirming()},
+        {id:'discard',icon:'undo' as const,label:this.t('discard'),enabled:!this.saving()&&!this.confirming()&&this.state().dirty},
+        {id:'back',icon:'back' as const,label:this.t('backToCustomers'),enabled:true},
     ] }));
     editorAction(id:string):void {
         if(id==='save')void this.save();
@@ -66,12 +68,25 @@ export class App {
     readonly preference = signal<string | undefined>(new URLSearchParams(location.search).get('theme') ?? undefined);
     readonly policy = computed(() => effectiveThemePolicy(THEME_POLICIES[this.context()], this.registeredThemes, this.preference()));
     readonly themes = computed(() => THEME_CHOICES.filter(theme => this.policy().available.includes(theme.id)));
-    readonly menuPlacements = MENU_PLACEMENTS;
-    readonly menus = computed(() => showcaseMenus(this.t, this.screen() === 'catalog' ? this.catalog() : this.screen()));
+    readonly settingsOpen = signal(false);
+    readonly menuPlacements = computed(() => {
+        const placements = MENU_PLACEMENTS.filter(placement => this.debug() || placement.menuId !== 'secondary');
+        return this.theme.current().id === 'default'
+            ? [...placements.map(placement => placement.menuId === 'secondary'
+                ? { ...placement, region: 'navigation-after' } as const : placement),
+                { menuId: 'account', region: 'topbar-actions' } as const]
+            : placements;
+    });
+    readonly menus = computed(() => showcaseMenus(this.t, this.screen() === 'catalog' ? this.catalog() : this.screen(), this.debug(), this.theme.current().id === 'default'));
+    setDebug(enabled: boolean): void {
+        this.debug.set(enabled);
+        if (!enabled && ['diagnostico', 'regional'].includes(this.screen())) this.navigate('inicio');
+    }
     readonly simulated = computed(() => ({ 'profile-demo': 'profileDemo' }[this.screen()]));
     changeContext(value: string): void {
         const context = themeContext(value);
         this.context.set(context);
+        this.settingsOpen.set(true);
         this.activateTheme(this.policy().selected);
     }
     selectMenu(selection: MenuSelection): void {
@@ -139,7 +154,7 @@ export class App {
     readonly binding = computed(() => {
         this.bindingReads++;
         this.tick();
-        const snapshot = bindDocumentEditor(this.session, { definition, plan: validationPlan,
+        const snapshot = bindDocumentEditor(this.session, { definition, plan: validationPlan, compactPresence: !this.debug(),
             fields: fieldPresentation, collections: collectionPresentation });
         const extra = this.contactFeedback();
         const paths = layout.tabs.flatMap((tab) => tab.sections.flatMap((section) =>
@@ -160,13 +175,15 @@ export class App {
         return state === 'definition-error' ? state : this.contactFeedback().length ? 'invalid' : state;
     });
     readonly contexts = computed<FormFieldContexts>(() => Object.fromEntries(Object.entries(this.binding().contexts).map(([id, context]) => [id, {
-        ...context, label: this.t(id), help: this.t(id + 'Help'),
+        ...context, label: this.t(id),
+        help: this.debug() || !['code', 'active', 'joined'].includes(id) ? this.t(id + 'Help') : undefined,
     }])));
     log(kind: string, detail: string): void {
         this.events.update((items) => [{ time: new Date().toLocaleTimeString('es-ES'), kind, detail }, ...items].slice(0, 30));
     }
     changeTheme(id: string): void {
         if (this.activateTheme(id)) {
+            this.settingsOpen.set(true);
             if (this.policy().preference) this.preference.set(id);
             this.log('theme', id);
         } else this.log('theme-rejected', id);

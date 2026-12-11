@@ -1,3 +1,5 @@
+import { expectActionHint } from './action-hints.mjs';
+import { openShowcase, openDefaultNavigation, enableReviewNavigation } from './navigation.mjs';
 import { menu } from './menu-locators.mjs';
 import { test, expect } from '@playwright/test';
 import { recordRows, recordRow, recordKeys } from './grid-locators.mjs';
@@ -6,6 +8,7 @@ const row=(page,id)=>recordRow(grid(page),id);
 async function include(page,id) { const checkbox=row(page,id).getByRole('checkbox'); await checkbox.click(); await expect(checkbox).toBeChecked(); }
 const select=(page,label)=>grid(page).getByRole('combobox',{name:label,exact:true});
 async function catalog(page,label) {
+    await openDefaultNavigation(page);
     const primary=page.getByRole('navigation',{name:'Menú principal',exact:true});
     const destination=primary.getByRole('button',{name:label,exact:true});
     if(label!=='Clientes' && !await destination.isVisible())await primary.getByText('Maestros (simulación)',{exact:true}).click();
@@ -16,9 +19,20 @@ test.beforeEach(async({page})=>{
     const errors=[];faults.set(page,errors);page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
     page.on('request',r=>{if(['fetch','xhr'].includes(r.resourceType()))errors.push(r.url());});
-    await page.goto('/');
+    await openShowcase(page, '/');
 });
 test.afterEach(async({page})=>expect(faults.get(page)).toEqual([]));
+test('customer credit and article unit prices use their declared currency display scale',async({page,isMobile})=>{
+    await catalog(page,'Clientes');
+    await expectActionHint(page, grid(page).getByRole('button',{name:'Aplicar consulta',exact:true}), 'Aplicar consulta', isMobile);
+    await expect(row(page,'CLI-001').getByRole('button')).toHaveAccessibleName(/^Seleccionar /);
+    await expectActionHint(page, row(page,'CLI-001').getByRole('button'), 'Seleccionar', isMobile);
+    await expect(row(page,'CLI-001')).toContainText('2.500,00 €');
+    await expect(row(page,'CLI-002')).toContainText('2.000,00 €');
+    await expect(row(page,'CLI-005')).toContainText('5.000,00 €');
+    await catalog(page,'Artículos');
+    await expect(row(page,'ART-002')).toContainText('2,5000 €');
+});
 test('seed indicators, five-row pages and independent additive selections survive catalogs and themes',async({page},info)=>{
     await expect(page.getByTestId('home')).toBeVisible();
     await expect(page.getByRole('combobox',{name:'Idioma',exact:true})).toHaveValue('es');
@@ -79,8 +93,10 @@ test('related descriptions search and sort separately from family identities; ar
     await select(page,'Ordenación').selectOption({label:'Descripción de familia ascendente'});
     expect(await recordKeys(grid(page))).toEqual(['ART-003','ART-007','ART-011','ART-001','ART-002']);
     await row(page,'ART-001').getByRole('button').click();
+    await page.getByRole('checkbox',{name:'Modo de depuración',exact:true}).check();
     await expect(page.getByTestId('catalog-detail')).toContainText('9007199254740993.1250');
     await expect(page.getByTestId('catalog-detail')).toContainText('18446744073709551615');
+    await page.getByRole('checkbox',{name:'Modo de depuración',exact:true}).uncheck();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     if(info.project.name==='mobile') expect(await grid(page).getByRole('table').evaluate(table=>table.scrollWidth>innerWidth)).toBe(true);
     await page.screenshot({path:`/artifacts/app-${info.project.name}-article.png`,fullPage:true});
@@ -95,16 +111,18 @@ test('related descriptions search and sort separately from family identities; ar
 test('CLI-001 draft is retained while only applied accepted saves update the list and home indicators',async({page})=>{
     await catalog(page,'Clientes');await row(page,'CLI-001').getByRole('button').click();
     const name=page.locator('section.workspace aur-form').getByRole('textbox',{name:'Nombre',exact:true});const node=await name.elementHandle();
-    await name.fill('Cliente comprometido');await page.locator('section.workspace aur-form').getByRole('textbox',{name:'Límite de crédito',exact:true}).fill('1234.50');
+    await name.fill('Cliente comprometido');await page.locator('section.workspace aur-form').getByRole('textbox',{name:'Límite de crédito (EUR)',exact:true}).fill('1234,50');
     await page.locator('section.workspace aur-form').getByRole('checkbox',{name:'Activo',exact:true}).uncheck();
     await catalog(page,'Clientes');await expect(row(page,'CLI-001')).toContainText('Taller del Norte');
     await row(page,'CLI-001').getByRole('button').click();await expect(name).toHaveValue('Cliente comprometido');
     expect(await name.evaluate((el,old)=>el===old,node)).toBe(true);
+    await enableReviewNavigation(page);
     await menu(page, 'secondary').getByRole('button',{name:'Diagnóstico de revisión',exact:true}).click();
     await page.getByRole('combobox',{name:'Respuesta simulada',exact:true}).selectOption('reject');
     await catalog(page,'Clientes');await row(page,'CLI-001').getByRole('button').click();
     await page.getByRole('button',{name:'Guardar (simulado)',exact:true}).click();await expect(page.getByTestId('save-message')).toContainText('Guardado rechazado');
     await catalog(page,'Clientes');await expect(row(page,'CLI-001')).toContainText('Taller del Norte');
+    await enableReviewNavigation(page);
     await menu(page, 'secondary').getByRole('button',{name:'Diagnóstico de revisión',exact:true}).click();
     await page.getByRole('combobox',{name:'Respuesta simulada',exact:true}).selectOption('accept');
     await catalog(page,'Clientes');await row(page,'CLI-001').getByRole('button').click();await name.fill('Cliente aceptado');
@@ -116,6 +134,7 @@ test('CLI-001 draft is retained while only applied accepted saves update the lis
     await page.reload();await catalog(page,'Clientes');await expect(row(page,'CLI-001')).toContainText('Taller del Norte');
 });
 test('catalog queries and exact regional values survive ES/EN/FR and theme availability contexts',async({page})=>{
+    await page.getByRole('checkbox',{name:'Modo de depuración',exact:true}).check();
     await catalog(page,'Artículos');await include(page,'ART-001');await row(page,'ART-001').getByRole('button').click();
     const detail=page.getByTestId('catalog-detail');
     await expect(detail.getByRole('textbox')).toHaveCount(7);
@@ -177,6 +196,7 @@ test('public grid sizing tokens do not style unrelated tables in catalog or sale
         await picker.selectOption(id);
         await verify(page.locator('showcase-catalog'),'Clientes','1024px');
     }
+    await openDefaultNavigation(page);
     const primary = page.getByRole('navigation',{name:'Menú principal',exact:true});
     const orders = primary.getByRole('button',{name:'Pedidos',exact:true});
     if (!await orders.isVisible()) await primary.getByText('Ventas',{exact:true}).click();

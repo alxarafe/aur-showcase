@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openFixture } from './navigation.mjs';
+import { openFixture, openShowcase } from './navigation.mjs';
 
 const form = page => page.locator('section.workspace aur-form');
 const picker = page => page.getByRole('combobox', { name: 'Tema visual', exact: true });
@@ -13,7 +13,7 @@ const activate = (page, id) => picker(page).evaluate((select, value) => {
 test('external form ports own their markup and preserve the real draft, help and accessible references', async ({ page }) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto('/');
+    await openShowcase(page, '/');
     await openFixture(page);
     await expect(name(page)).toHaveValue('Taller del Norte');
     const help = form(page).locator('#cliente-name-help');
@@ -52,7 +52,7 @@ test('external form ports own their markup and preserve the real draft, help and
 });
 
 test('the consumer tab presentation preserves keyboard selection, panel references and focus across themes', async ({ page }) => {
-    await page.goto('/');
+    await openShowcase(page, '/');
     await openFixture(page);
     await picker(page).selectOption('showcase-custom');
     const general = tab(page, 'Datos generales');

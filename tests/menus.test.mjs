@@ -20,3 +20,11 @@ test('AUR composes public regions and owns overflow when unassigned or unavailab
     assert.deepEqual(composition.menus.map(entry => entry.region), ['navigation-before', 'topbar-actions', null]);
     assert.deepEqual(composeMenus(menus, MENU_PLACEMENTS, []).menus.map(entry => entry.region), [null,null,null]);
 });
+
+test('normal menus exclude technical review and retain account operations', () => {
+    const menus = snapshotMenus(showcaseMenus(key => key, 'clientes', false));
+    assert.deepEqual(menus.map(menu => menu.kind), ['primary', 'account']);
+    assert.equal(menuDestination(menus, { menuId: 'secondary', itemId: 'diagnostico' }), undefined);
+    assert.equal(menuDestination(menus, { menuId: 'account', itemId: 'profile-demo' }), 'profile-demo');
+    assert.equal(menuDestination(menus, { menuId: 'account', itemId: 'sign-out-demo' }), undefined);
+});

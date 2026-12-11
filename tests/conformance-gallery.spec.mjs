@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { openFixture } from './navigation.mjs';
+import { openFixture, openShowcase } from './navigation.mjs';
 import { recordRows, recordRow } from './grid-locators.mjs';
 
 async function verifyScrollHint(body) {
@@ -56,7 +56,7 @@ test('capture comparable default and independent theme business surfaces', async
     const directory = '/artifacts/conformance-gallery';
     mkdirSync(directory, { recursive: true });
     for (const id of ['default', 'showcase-custom']) {
-        await page.goto('/');
+        await openShowcase(page, '/');
         await page.getByRole('combobox', { name: 'Idioma', exact: true }).selectOption('es');
         await page.getByRole('combobox', { name: 'Tema visual', exact: true }).selectOption(id);
         const capture = async (name, target, region) => {
@@ -104,7 +104,7 @@ test('capture comparable default and independent theme business surfaces', async
         const form = page.getByTestId('order-editor').locator('aur-form');
         await form.getByRole('tab', { name: 'Líneas del pedido', exact: true }).click();
         const detail = form.locator('aur-detail-grid');
-        await expect(detail.getByRole('textbox', { name: 'Precio unitario — line-1-a', exact: true })).toBeVisible();
+        await expect(detail.getByRole('textbox', { name: 'Precio unitario — line-1-a (EUR)', exact: true })).toBeVisible();
         await expect(page.getByTestId('order-total-exact')).toHaveText('38.23');
         await verifySalesGridSizing(detail, info.project.name, detail.getByRole('region', { name: 'Líneas del pedido', exact: true }));
         const detailRegion = id === 'showcase-custom' ? await verifyScrollHint(detail.locator('showcase-detail-body:visible')) : undefined;
@@ -120,7 +120,7 @@ test('capture comparable default and independent theme business surfaces', async
 });
 
 test('Custom heading styling is explicit and does not leak into unowned headings', async ({ page }) => {
-    await page.goto('/');
+    await openShowcase(page, '/');
     await page.getByRole('combobox', { name: 'Idioma', exact: true }).selectOption('es');
     await page.getByRole('combobox', { name: 'Tema visual', exact: true }).selectOption('showcase-custom');
     const shell = page.locator('aur-theme-shell.theme-showcase-custom');

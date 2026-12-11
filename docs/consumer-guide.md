@@ -403,3 +403,20 @@ and action presentation ports). The separately proposed 265 SVG icons are not
 included in this delivery. No new backend, persistence or accounting semantics
 are introduced. This documentation records acceptance of the reviewed code, not
 a claim that a subsequent push, merge, or release has already occurred.
+
+### Showcase debug mode (0.9 MVP)
+
+The settings checkbox and `?debug=true` enable the consumer's technical
+presentation. The existing `?presence=technical` link remains a compatible
+entry point. In normal mode, routine forms use compact presence controls;
+selection identities, exact order totals, simulated order-adapter selection,
+order JSON and repeated simulation notes are hidden. The standalone review screens and Review tools are available only in debug mode.
+Normal mode retains useful selection counts and page totals, but hides internal
+range anchors and offsets through the list grid's `technicalDetails` input.
+Default places the account menu in the top bar in both modes. The overflow
+exercise remains covered independently in other theme fixtures. The normal footer still identifies the sample data. The toggle does not replace sessions,
+change validation or alter document values. Invalid input recovery and ordinary
+validation feedback remain available in either mode. This is a presentation
+choice for fictional fixtures, not a security or authorization mechanism. AUR
+continues to expose its existing public presentation options; no global library
+configuration or new dependency is required.

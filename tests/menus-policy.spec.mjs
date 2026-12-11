@@ -1,5 +1,5 @@
 import { menu, menus, menuGroup } from './menu-locators.mjs';
-import { openFixture, openCustomerRow } from './navigation.mjs';
+import { openFixture, openCustomerRow, openShowcase, openDefaultNavigation } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
 const picker = page => page.getByRole('combobox', { name: 'Tema visual', exact: true });
@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
 test('three typed menus retain hierarchical destinations, current selection, overflow keyboard access and form across six shells', async ({ page }) => {
-    await page.goto('/'); await openFixture(page);
+    await openShowcase(page, '/?debug=true'); await openFixture(page);
     await name(page).fill('Documento conservado');
     const original = await snapshot(page); const node = await name(page).elementHandle();
     const fieldNode = await nameField(page).elementHandle();
@@ -27,6 +27,7 @@ test('three typed menus retain hierarchical destinations, current selection, ove
     await primary(page).getByRole('button', { name: 'Artículos', exact: true }).click();
     for (const id of themes) {
         await picker(page).selectOption(id);
+        await openDefaultNavigation(page);
         await expect(page.locator('showcase-catalog aur-list-grid table')).toHaveAccessibleName('Artículos');
         await expect(primary(page).getByRole('button', { name: 'Artículos', exact: true })).toHaveAttribute('aria-current', 'page');
         await expect(menuGroup(primary(page), 'business')).toHaveAttribute('open', '');
@@ -59,7 +60,7 @@ test('three typed menus retain hierarchical destinations, current selection, ove
     expect(await nameField(page).evaluate((element, old) => element === old, fieldNode)).toBe(true);
 });
 test('context policies retain document, navigation and draft; forbidden and unknown requests never activate Default', async ({ page }) => {
-    await page.goto('/'); await openFixture(page);
+    await openShowcase(page, '/?debug=true'); await openFixture(page);
     await name(page).fill('Política sin reinicio');
     const node = await name(page).elementHandle(); const original = await snapshot(page);
     const fieldNode = await nameField(page).elementHandle();
@@ -92,6 +93,7 @@ test('context policies retain document, navigation and draft; forbidden and unkn
     await context(page).selectOption('restricted');
     await expect(picker(page)).toHaveValue('alternative');
     await context(page).selectOption('development');
+    await openDefaultNavigation(page);
     // Remove test-injected options before checking the real rendered inventory.
     await picker(page).evaluate(select => [...select.options].filter(o => o.textContent === 'Injected test request').forEach(o => o.remove()));
     await expect(picker(page).locator('option')).toHaveCount(6);
@@ -108,10 +110,10 @@ test('startup contexts validate optional preference and never persist it', async
         ['themeContext=restricted&theme=alternative','alternative',true],
         ['theme=cyberpunk','cyberpunk',true],
     ]) {
-        await page.goto('/?' + query);
+        await openShowcase(page, '/?' + query);
         await expect(page.locator('section.workspace aur-form')).toHaveClass('theme-' + expected);
         await expect(picker(page)).toHaveCount(visible ? 1 : 0);
     }
-    await page.goto('/'); await openFixture(page); await expect(picker(page)).toHaveValue('default');
+    await openShowcase(page, '/'); await openFixture(page); await expect(picker(page)).toHaveValue('default');
     expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local:0, session:0 });
 });

@@ -28,19 +28,24 @@ function focusButton(node: HTMLButtonElement | undefined): boolean {
 
 @Component({
     selector: 'showcase-presence',
-    template: `<div class="presence">
-        <span class="state" [attr.data-state]="context().state">{{ context().stateLabel }}</span>
+    template: `<div class="presence" [class.compact]="context().compact">
+        @if (!context().compact) { <span class="state" [attr.data-state]="context().state">{{ context().stateLabel }}</span> }
         @for (action of context().actions; track action.id) {
             <button #control type="button" [attr.data-presence-action]="action.id"
                 [disabled]="action.disabled || context().access.disabled || context().access.readOnly"
                 [attr.aria-label]="action.accessibleLabel"
                 [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
-                (click)="context().request(action.id)">{{ action.label }}</button>
+                [attr.title]="context().compact ? action.label : null"
+                (click)="context().request(action.id)">
+                @if (context().compact) { <span aria-hidden="true">×</span> } @else { {{ action.label }} }
+            </button>
         }
     </div>`,
     styles: [controls, `
         :host { display: block; min-width: 0; max-width: 100%; }
         .presence { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-block: .35rem; }
+        .presence.compact { margin: 0; }
+        .presence.compact button { min-width: var(--aur-control-min-height, 2.75rem); padding: .25rem; }
         .state { border: 1px solid #c9bda7; border-radius: 1rem; padding: .2rem .55rem;
             color: #34483e; background: #f1e6d4; overflow-wrap: anywhere; font-size: .875em; }
     `],

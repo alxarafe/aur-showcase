@@ -61,6 +61,11 @@ test('public document session validates identities/line decimals and retains key
     const session=new DocumentSession(createDocumentState(orderDocument(ORDER_SEEDS[0]))),plan=orderPlan(SEEDS);
     const binding=()=>bindDocumentEditor(session,{definition:ORDER_DEFINITION,plan,fields:Object.fromEntries(HEADER_FIELDS.map(id=>[id,{id,label:id}])),collections:{lines:{label:'lines',columns:LINE_FIELDS.map(id=>({id,field:id,label:id,artifact:id==='article_id'?'field.ENUM':'field.DECIMAL'}))}}});
     assert.equal(binding().validation.state,'valid');
+    const monetary = binding().collectionContexts.lines.rows[0].contexts.price.moneyProfile;
+    assert.equal(monetary.scale,4);
+    assert.equal(monetary.format.currency,'EUR');
+    assert.equal(monetary.format.currencyPosition,'after');
+    assert.equal(binding().collectionContexts.lines.rows[0].contexts.quantity.moneyProfile,undefined);
     applyDocumentCollectionIntent(session,{collectionId:'lines',collectionPath:path('lines'),kind:'add-row'},newLine('stable-new'));
     applyDocumentCollectionIntent(session,{collectionId:'lines',collectionPath:path('lines'),kind:'move-row',key:'stable-new',before:'line-1-a'});
     assert.deepEqual(lines(session.state.current).map(row=>row.key),['stable-new','line-1-a','line-1-b']);

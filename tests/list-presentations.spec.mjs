@@ -1,3 +1,4 @@
+import { openShowcase } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 import { recordRows, recordRow, recordKeys } from './grid-locators.mjs';
 
@@ -14,7 +15,7 @@ test.beforeEach(async ({ page }) => {
     const errors = []; faults.set(page, errors);
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-    await page.goto('/');
+    await openShowcase(page, '/');
     await picker(page).selectOption('showcase-custom');
     const primary = page.getByRole('navigation', { name: 'Menú principal', exact: true });
     const destination = primary.getByRole('button', { name: 'Pedidos', exact: true });

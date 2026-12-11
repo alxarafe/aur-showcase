@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openFixture } from './navigation.mjs';
+import { openFixture, openShowcase } from './navigation.mjs';
 
 const form = page => page.locator('section.workspace aur-form');
 const field = (page, id) => form(page).locator(`aur-form-field[data-aur-field="${id}"]`);
@@ -16,17 +16,17 @@ test.beforeEach(async ({ page }) => {
     const errors = []; faults.set(page, errors);
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-    await page.goto('/');
+    await openShowcase(page, '/?presence=technical');
     await openFixture(page);
     await expect(textbox(page, 'Nombre')).toHaveValue('Taller del Norte');
 });
 test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
 
 test('external editor preserves exact text, invalid styling, logical focus and the retained field across replacement', async ({ page }) => {
-    const credit = textbox(page, 'Límite de crédito');
+    const credit = textbox(page, 'Límite de crédito (EUR)');
     const name = textbox(page, 'Nombre');
     await name.fill('');
-    await credit.fill('1234.');
+    await credit.fill('1234,');
     const document = await snapshot(page);
     const edits = await countEdits(page);
     const fieldNode = await field(page, 'credit').elementHandle();
@@ -34,7 +34,7 @@ test('external editor preserves exact text, invalid styling, logical focus and t
     await activate(page, 'showcase-custom');
     await expect(field(page, 'credit').locator('showcase-editor [data-editor-key="field.DECIMAL"]')).toBeVisible();
     await expect(credit).toBeFocused();
-    await expect(credit).toHaveValue('1234.');
+    await expect(credit).toHaveValue('1234,');
     expect(await credit.evaluate((node, old) => node === old, original)).toBe(false);
     expect(await field(page, 'credit').evaluate((node, old) => node === old, fieldNode)).toBe(true);
     await expect(name).toHaveAttribute('aria-invalid', 'true');
@@ -56,9 +56,9 @@ test('external editor preserves exact text, invalid styling, logical focus and t
     await page.getByRole('combobox', { name: 'Idioma', exact: true }).evaluate(select => {
         select.value = 'fr'; select.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    const translated = textbox(page, 'Plafond de crédit');
+    const translated = textbox(page, 'Plafond de crédit (EUR)');
     await expect(translated).toBeFocused();
-    await expect(translated).toHaveValue('1234.');
+    await expect(translated).toHaveValue('1234,');
     expect(await translated.evaluate((node, old) => node === old, custom)).toBe(true);
     expect(await translated.evaluate(node => [node.selectionStart, node.selectionEnd])).toEqual([2, 4]);
     expect(await snapshot(page)).toBe(beforeLanguage);
@@ -66,7 +66,7 @@ test('external editor preserves exact text, invalid styling, logical focus and t
         select.value = 'default'; select.dispatchEvent(new Event('change', { bubbles: true }));
     });
     await expect(translated).toBeFocused();
-    await expect(translated).toHaveValue('1234.');
+    await expect(translated).toHaveValue('1234,');
     expect(await translated.evaluate((node, old) => node === old, custom)).toBe(false);
     expect(await field(page, 'credit').evaluate((node, old) => node === old, fieldNode)).toBe(true);
     expect(await snapshot(page)).toBe(beforeLanguage);

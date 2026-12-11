@@ -1,6 +1,6 @@
-import type { FormDefinition, FormFieldContexts, FormLayout, ListGridContext } from '@alxarafe/aur';
+import type { FormDefinition, FormFieldContexts, FormLayout, ListGridContext, ContextAction } from '@alxarafe/aur';
 type Item = { id:string; label:string; value:string };
-type Action = { id:string; label:string; enabled:boolean };
+type Action = ContextAction;
 // A consultation owns display snapshots only, never an editing session.
 export function consultation(id:string,label:string,items:readonly Item[],actions:readonly Action[],slots:readonly {id:string;label:string}[] = []) {
     const path=(name:string)=>[{kind:'property' as const,name}];

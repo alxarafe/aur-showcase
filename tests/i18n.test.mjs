@@ -60,7 +60,7 @@ test('regional formatting preserves exact integers, decimal scale, percent meani
     assert.equal(formatAurValue('1234567.5000', 'hi-IN', { kind: 'decimal' }), '12,34,567.5000');
     assert.match(formatAurValue('1234.5000', 'es-ES', { kind: 'decimal' }), /1234,5000|1\.234,5000/);
     assert.match(formatAurValue('1234.5000', 'ar-EG', { kind: 'decimal' }), /١/);
-    assert.match(formatAurValue('1234.5000', 'en-GB', { kind: 'currency', currency: 'EUR', currencyDisplay: 'code' }), /EUR.*1,234.5000/);
+    assert.match(formatAurValue('1234.5000', 'en-GB', { kind: 'currency', currency: 'EUR', currencyDisplay: 'code' }), /EUR.*1,234\.50$/);
     assert.equal(formatAurValue('2026-12-03', 'en-GB', { kind: 'date' }), '3 December 2026');
     const instant = '2026-12-03T14:30:45.1234567+00:00';
     assert.match(formatAurValue(instant, 'en-GB', { kind: 'datetime', zone: 'convert', timeZone: 'Europe/Madrid', hourCycle: 'h23' }), /15:30:45.1234567/);

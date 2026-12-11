@@ -10,6 +10,7 @@ import { applyListQuery, requestedPageOffset, selectListKey, selectListRange } f
 import { ShowcaseText } from '../i18n/catalogs';
 import { focusSubmissionErrors } from '../save-feedback';
 import { ORDER_DEFINITION, HEADER_FIELDS, LINE_FIELDS, orderLayout, orderPlan } from './definition';
+import { ORDER_MONEY } from './decimal';
 import { ORDER_SEEDS, path, newLine, orderDocument, lines, amount, orderTotal } from './model';
 type Route = { kind: 'list' | 'order' | 'delivery' | 'invoice'; id: string };
 @Component({
@@ -20,6 +21,7 @@ type Route = { kind: 'list' | 'order' | 'delivery' | 'invoice'; id: string };
 })
 export class OrderWorkspace {
     readonly listRequest=input(0);
+    readonly debug=input(false);
     readonly store=inject(BusinessStore);
     readonly t=inject(ShowcaseText).t;
     readonly route=signal<Route>({kind:'list',id:''});
@@ -31,12 +33,12 @@ export class OrderWorkspace {
     readonly mode=signal('accept');
     readonly message=signal('initial');
     readonly confirming=signal(false);
-    readonly money={kind:'currency',currency:'EUR',currencyDisplay:'code'} as const;
+    readonly money={kind:'currency',...ORDER_MONEY} as const;
     readonly total=computed(()=>orderTotal(this.state().current));
     readonly definition=computed(()=>({...ORDER_DEFINITION,label:this.t('orderEditor'),actions:[
-        {id:'back',label:this.t('backToOrders'),enabled:true},
-        {id:'save',label:this.t('saveOrder'),enabled:!this.locked()&&!this.confirming()},
-        {id:'discard',label:this.t('discardOrder'),enabled:!this.locked()&&!this.confirming()&&this.state().dirty},
+        {id:'back',icon:'back' as const,label:this.t('backToOrders'),enabled:true},
+        {id:'save',icon:'save' as const,label:this.t('saveOrder'),enabled:!this.locked()&&!this.confirming()},
+        {id:'discard',icon:'undo' as const,label:this.t('discardOrder'),enabled:!this.locked()&&!this.confirming()&&this.state().dirty},
     ]}));
     editorAction(id:string):void {
         if(id==='back')this.route.set({kind:'list',id:''});
@@ -61,11 +63,11 @@ export class OrderWorkspace {
         this.tick();
         const choice=(value:string,label:string)=>({value,label});
         const data=this.store.data();
-        return bindDocumentEditor(this.session,{definition:ORDER_DEFINITION,plan:this.plan(),fields:Object.fromEntries(HEADER_FIELDS.map(id=>[id,{id:'order-'+id,label:this.t('order_'+id),
+        return bindDocumentEditor(this.session,{definition:ORDER_DEFINITION,plan:this.plan(),compactPresence:!this.debug(),fields:Object.fromEntries(HEADER_FIELDS.map(id=>[id,{id:'order-'+id,label:this.t('order_'+id),
             ...(id==='customer_id'?{selector:{options:data.customers.map(row=>choice(row.id,`${row.id} · ${row.description}`)),previous:false,next:false}}:{}),
             ...(id==='status'?{selector:{options:['draft','confirmed','cancelled'].map(value=>choice(value,this.t('orderStatus_'+value))),previous:false,next:false}}:{}),
         }])),collections:{lines:{label:this.t('orderLines'),rowLabel:row=>row.key,columns:LINE_FIELDS.map(id=>({id,field:id,label:this.t('order_'+id),artifact:id==='article_id'?'field.ENUM':'field.DECIMAL'})),
-            fields:{article_id:{selector:{options:data.articles.map(row=>choice(row.id,`${row.id} · ${row.description}`)),previous:false,next:false}}}}}});
+            fields:{article_id:{selector:{options:data.articles.map(row=>choice(row.id,`${row.id} · ${row.description}`)),previous:false,next:false}},discount:{numericUnit:'percent'}}}}});
     });
     readonly feedback=computed<readonly EditorFeedback[]>(()=>{
         const rank=(value:ValuePath)=>{
@@ -84,9 +86,10 @@ export class OrderWorkspace {
     readonly collections=computed(()=>{
         const base=this.binding().collectionContexts['lines'];
         const rows=lines(this.state().current);
-        const projected:DetailGridContext={...base,columns:[...base.columns,{id:'amount',field:'amount',label:this.t('order_amount'),artifact:'field.DECIMAL',valueFormat:this.money}],rows:base.rows.map(row=>{
+        const projected:DetailGridContext={...base,columns:[...base.columns,{id:'amount',field:'amount',label:this.t('order_amount'),artifact:'field.DECIMAL',money:ORDER_MONEY,displayOnly:true}],rows:base.rows.map(row=>{
             const value=amount(rows.find(item=>item.key===row.key)!);
-            return {...row,values:{...row.values,amount:value},contexts:{...row.contexts,amount:{readOnly:true,disabled:this.locked()}}};
+            const contexts=Object.fromEntries(Object.entries(row.contexts??{}).map(([field,context])=>[field,{...context,compactLabel:!this.debug()}]));
+            return {...row,values:{...row.values,amount:value},contexts:{...contexts,amount:{readOnly:true,disabled:this.locked()}}};
         })};
         return {lines:projected};
     });
@@ -160,7 +163,7 @@ export class OrderWorkspace {
     range(intent:ListSelectionRangeChange):void {
         this.selected.update(keys=>selectListRange(keys,this.page().rows,intent));
     }
-    readonly list=computed<ListGridContext>(()=>({id:'orders',label:this.t('orders'),selectable:true,columns:[{id:'number',field:'number',label:this.t('order_number')},{id:'customer',field:'customer',label:this.t('order_customer_id')},{id:'date',field:'date',label:this.t('order_date'),valueFormat:{kind:'date'}},{id:'status',field:'status',label:this.t('order_status')},{id:'total',field:'total',label:this.t('orderTotal'),valueFormat:this.money}],rows:this.page().rows.map(order=>({key:order.id,label:order.id,values:{number:order.number,customer:this.customer(order.customer_id),date:order.date,status:this.t('orderStatus_'+order.status),total:orderTotal(orderDocument(order))}}))}));
+    readonly list=computed<ListGridContext>(()=>({id:'orders',label:this.t('orders'),selectable:true,columns:[{id:'number',field:'number',label:this.t('order_number')},{id:'customer',field:'customer',label:this.t('order_customer_id')},{id:'date',field:'date',label:this.t('order_date'),valueFormat:{kind:'date'}},{id:'status',field:'status',label:this.t('order_status')},{id:'total',field:'total',label:this.t('orderTotal'),money:ORDER_MONEY}],rows:this.page().rows.map(order=>({key:order.id,label:order.id,values:{number:order.number,customer:this.customer(order.customer_id),date:order.date,status:this.t('orderStatus_'+order.status),total:orderTotal(orderDocument(order))}}))}));
     open(id:string):void {if(this.store.orders().some(order=>order.id===id))this.route.set({kind:'order',id});}
     consult(kind:'delivery'|'invoice',id:string):void {if((kind==='delivery'?this.store.deliveries:this.store.invoices).some(row=>row.id===id))this.route.set({kind,id});}
     readonly readOrder=computed(()=>this.route().kind==='order'&&this.route().id!=='PED-001'?this.store.orders().find(row=>row.id===this.route().id):undefined);
@@ -180,7 +183,7 @@ export class OrderWorkspace {
         if(order){add('delivery',this.store.deliveries.filter(row=>row.order_ids.includes(order.id)).map(row=>row.id));add('invoice',this.store.invoices.filter(row=>row.order_ids.includes(order.id)).map(row=>row.id));}
         if(delivery){add('order',delivery.order_ids);add('invoice',delivery.invoice_ids);}
         if(invoice){add('order',invoice.order_ids);add('delivery',invoice.delivery_ids);}
-        return {id:record.id,label,grids,...consultation('sales-consult-form',label,fields,[{id:'back',label:t('backToOrders'),enabled:true}],grids.map(grid=>({id:grid.kind,label:grid.context.label})))};
+        return {id:record.id,label,grids,...consultation('sales-consult-form',label,fields,[{id:'back',icon:'back' as const,label:t('backToOrders'),enabled:true}],grids.map(grid=>({id:grid.kind,label:grid.context.label})))};
     });
     consultationAction(id:string):void {if(id==='back')this.route.set({kind:'list',id:''});}
     relatedOpen(kind:'order'|'delivery'|'invoice',id:string):void {
@@ -188,5 +191,5 @@ export class OrderWorkspace {
         if(kind==='order')this.open(id);else this.consult(kind,id);
     }
     readonly deliveries=computed<ListGridContext>(()=>({id:'order-deliveries',label:this.t('deliveries'),selectable:true,columns:[{id:'id',field:'id',label:this.t('recordId')},{id:'date',field:'date',label:this.t('order_date'),valueFormat:{kind:'date'}},{id:'orders',field:'orders',label:this.t('orders')},{id:'invoices',field:'invoices',label:this.t('invoices')}],rows:this.store.deliveries.filter(row=>row.order_ids.includes('PED-001')).map(row=>({key:row.id,label:row.id,values:{id:row.id,date:row.date,orders:row.order_ids.join(', '),invoices:row.invoice_ids.join(', ')}}))}));
-    readonly invoices=computed<ListGridContext>(()=>({id:'order-invoices',label:this.t('invoices'),selectable:true,columns:[{id:'id',field:'id',label:this.t('recordId')},{id:'date',field:'date',label:this.t('order_date'),valueFormat:{kind:'date'}},{id:'orders',field:'orders',label:this.t('orders')},{id:'deliveries',field:'deliveries',label:this.t('deliveries')},{id:'total',field:'total',label:this.t('orderTotal'),valueFormat:this.money}],rows:this.store.invoices.filter(row=>row.order_ids.includes('PED-001')).map(row=>({key:row.id,label:row.id,values:{id:row.id,date:row.date,orders:row.order_ids.join(', '),deliveries:row.delivery_ids.join(', '),total:row.total}}))}));
+    readonly invoices=computed<ListGridContext>(()=>({id:'order-invoices',label:this.t('invoices'),selectable:true,columns:[{id:'id',field:'id',label:this.t('recordId')},{id:'date',field:'date',label:this.t('order_date'),valueFormat:{kind:'date'}},{id:'orders',field:'orders',label:this.t('orders')},{id:'deliveries',field:'deliveries',label:this.t('deliveries')},{id:'total',field:'total',label:this.t('orderTotal'),money:ORDER_MONEY}],rows:this.store.invoices.filter(row=>row.order_ids.includes('PED-001')).map(row=>({key:row.id,label:row.id,values:{id:row.id,date:row.date,orders:row.order_ids.join(', '),deliveries:row.delivery_ids.join(', '),total:row.total}}))}));
 }

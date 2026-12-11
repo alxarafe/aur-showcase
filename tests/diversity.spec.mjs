@@ -1,5 +1,6 @@
+import { presenceAction } from './presence-helpers.mjs';
 import { menu, menuGroup } from './menu-locators.mjs';
-import { openFixture, openCustomerRow } from './navigation.mjs';
+import { openFixture, openCustomerRow, openShowcase, openDefaultNavigation } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
 const theme = (page) => page.getByRole('combobox', { name: 'Tema visual', exact: true });
@@ -14,7 +15,7 @@ test.beforeEach(async ({ page }) => {
     const errors = []; faults.set(page, errors);
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-    await page.goto('/'); await openFixture(page);
+    await openShowcase(page, '/?presence=technical'); await openFixture(page);
     await expect(name(page)).toHaveValue('Taller del Norte');
 });
 test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
@@ -26,6 +27,7 @@ test('sidebar, horizontal command bar and contextual navigation keep both action
     const fieldNode = await nameField.elementHandle();
     for (const id of themes) {
         await theme(page).selectOption(id);
+        await openDefaultNavigation(page);
         await expect(nameField.locator('showcase-editor')).toHaveCount(id === 'showcase-custom' ? 1 : 0);
         const currentEditor = await name(page).elementHandle();
         expect(await name(page).evaluate((el, old) => el === old, node)).toBe(id !== 'showcase-custom');
@@ -104,7 +106,7 @@ test('checkbox, switch and segmented radios edit the real document, preserve foc
 test('lossless null, absent and raw states survive six themes and recover through the public AUR adapter', async ({ page }) => {
     test.setTimeout(60000);
     for (const operation of ['Establecer nulo en Activo', 'Omitir Activo', 'Establecer texto vacío en Activo']) {
-        await field(page).getByRole('button', { name: operation, exact: true }).click();
+        await (await presenceAction(field(page), operation)).click();
         const expected = operation.startsWith('Omitir') ? { kind: 'absent' }
             : { kind: 'value', value: operation.startsWith('Establecer nulo') ? null : '' };
         for (const id of themes) {

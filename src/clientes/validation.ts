@@ -7,7 +7,7 @@ const rules = {
     active: { type: 'BOOLEAN', required: true, nullable: false },
     joined: { type: 'DATE', format: 'gregorian-date', required: true, nullable: false },
     credit: { type: 'DECIMAL', required: true, nullable: false, allowExponent: false,
-        constraints: { minimum: { value: '0' }, scale: 2, precision: 12 } },
+        constraints: { minimum: { value: '0' }, precision: 12 } },
     email: { type: 'STRING', required: true, nullable: false,
         constraints: { minimumLength: 3, maximumLength: 200 } },
     phone: { type: 'STRING', required: false, nullable: false, constraints: { maximumLength: 40 } },
@@ -16,6 +16,7 @@ const rules = {
 export const validationPlan: ObjectValidationPlan = {
     kind: 'object', properties: {
         ...Object.fromEntries(Object.entries(rules).map(([id, definition]) => [id, { kind: 'field' as const, definition }])),
+        credit: { kind: 'field', definition: rules.credit, money: { currency: 'EUR', currencyPosition: 'after' } },
         addresses: { kind: 'collection', row: { kind: 'object', properties: {
             street: { kind: 'field', definition: requiredText(160) },
             city: { kind: 'field', definition: requiredText(80) },
