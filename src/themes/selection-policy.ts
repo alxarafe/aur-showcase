@@ -1,7 +1,7 @@
 /** Consumer presentation policy, not a security or tenant isolation boundary. */
 export const THEME_CHOICES = Object.freeze([
     { id: 'default', label: 'Default' }, { id: 'alternative', label: 'Alternative' },
-    { id: 'cyberpunk', label: 'Cyberpunk' }, { id: 'vintage', label: 'Vintage' },
+    { id: 'cyberpunk', label: 'Cyberpunk' }, { id: 'vintage', label: 'HAL NR/1' },
     { id: 'high-contrast', label: 'High Contrast' }, { id: 'showcase-custom', label: 'Showcase Custom' },
 ]);
 export type ThemeContext = 'development' | 'white-label' | 'restricted';

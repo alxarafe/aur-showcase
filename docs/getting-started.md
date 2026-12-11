@@ -64,13 +64,17 @@ archive or deliberately re-import and review the new inventory and lockfile.
 To deliberately replace the imported distribution:
 
 ```bash
+AUR_CHECKOUT="$(realpath ../angular-ui-runtime)"
+AUR_ARTIFACTS_DIR="$(realpath "$AUR_CHECKOUT/artifacts/exports/current")" \
+AUR_EXPECTED_COMMIT="$(git -C "$AUR_CHECKOUT" rev-parse HEAD)" \
 AUR_FACADE_VERSION=0.1.0-alpha.1 AUR_RUNTIME_VERSION=0.3.0-alpha.3 AUR_THEME_VERSION=0.1.0-alpha.3 ./bin/import-packages
 ./bin/check
 ```
 
 These are the versions currently available locally, **not 0.9.0**. This command
-selects exact filenames; stale archives in the artifacts directory cannot win by
-timestamp. It updates this application's file dependencies, clean-source provenance, inventory and lockfile
+requires an explicit archive directory and expected full Git commit,
+selected from the intended checkout (including a worktree if applicable). A stale
+or dirty distribution is rejected before npm runs. It updates this application's file dependencies, clean-source provenance, inventory and lockfile
 using Docker and strict peer resolution. It does not modify any AUR version or
 publish a package. Angular dependencies are pinned to 22.2.5; compiler/build tools
 to the corresponding existing 22.2.x toolchain. Other Angular versions are untested.

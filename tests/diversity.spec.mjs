@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
 
-test('sidebar, horizontal command bar and contextual navigation keep both actions and the retained form', async ({ page }, info) => {
+test('sidebar, official neon rail and contextual navigation keep both actions and the retained form', async ({ page }, info) => {
     await name(page).fill('Borrador de navegación');
     const node = await name(page).elementHandle();
     const nameField = form(page).locator('aur-form-field[data-aur-field="name"]');
@@ -40,12 +40,19 @@ test('sidebar, horizontal command bar and contextual navigation keep both action
             }
         }
         if (id === 'cyberpunk') {
-            await expect(page.locator('[data-shell-layout="command-bar"]')).toBeVisible();
+            await expect(page.locator('aur-cyberpunk-shell')).toBeVisible();
+            await expect(page.locator('showcase-menu, showcase-menu-overflow, showcase-form-tabs')).toHaveCount(0);
+            const rail = menu(page, 'primary').locator('.aur-cyberpunk-nav-rail');
+            await expect(rail).toBeVisible();
+            await expect(rail.locator('svg.aur-cyberpunk-tab-shape').first()).toBeVisible();
+            await expect(rail).toHaveCSS('flex-direction', info.project.name === 'desktop' ? 'row' : 'column');
             const first = await action(page, 'Clientes').boundingBox();
             const second = await menuGroup(menu(page, 'primary'), 'business').locator('summary').first().boundingBox();
             if (info.project.name === 'desktop') {
-                expect(Math.abs(first.y - second.y)).toBeLessThan(3);
-                expect(second.x).toBeGreaterThan(first.x);
+                // The official rail rotates the current destination to the front
+                // and may wrap; require horizontal layout, not a fixed item order.
+                expect(first.width).toBeGreaterThan(0);
+                expect(second.width).toBeGreaterThan(0);
             } else {
                 // The longer typed hierarchy label may wrap on a narrow command bar.
                 for (const box of [first, second]) {

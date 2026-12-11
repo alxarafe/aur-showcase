@@ -21,3 +21,7 @@ id_ed25519
 .cache/
 coverage/
 tmp/
+
+# Local APF transaction guard and staging (not publication artifacts)
+.apf-package-lock/
+.apf-stage-*/

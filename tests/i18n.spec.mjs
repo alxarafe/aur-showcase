@@ -191,8 +191,13 @@ test('document title and language follow presentation without changing the docum
     await expect(textbox(page, 'Nombre')).toHaveValue('Fictional title review');
 });
 
-test('Spanish header and command-bar captions are localized application text', async ({ page }) => {
+test('Spanish header and official Cyberpunk menu retain localized application labels', async ({ page }) => {
     await expect(page.locator('.app-heading .eyebrow')).toHaveText('AUR / ESPACIO VISUAL');
     await select(page, 'Tema visual').selectOption('cyberpunk');
-    await expect(page.locator('.nav-caption')).toHaveText('ESPACIO DE TRABAJO /');
+    await openDefaultNavigation(page);
+    await expect(page.locator('aur-cyberpunk-shell .app-heading .eyebrow')).toHaveText('AUR / ESPACIO VISUAL');
+    await expect(menu(page, 'primary')).toHaveAccessibleName('Menú principal');
+    await expect(menu(page, 'primary').getByRole('button', { name: 'Clientes', exact: true })).toBeVisible();
+    await present(page, 'Idioma', 'en');
+    await expect(menu(page, 'primary').getByRole('button', { name: 'Customers', exact: true })).toBeVisible();
 });

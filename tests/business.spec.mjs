@@ -61,6 +61,9 @@ test('seed indicators, five-row pages and independent additive selections surviv
         await page.getByRole('combobox',{name:'Tema visual',exact:true}).selectOption(id);
         await expect(row(page,'CLI-006').getByRole('checkbox')).toBeChecked();
         await expect(page.getByTestId('selected-records')).toContainText('CLI-001, CLI-006');
+        // The consumer must not cap the workspace for a particular theme.
+        // A shell may still determine its own available content width.
+        await expect(page.locator('.page-content')).toHaveCSS('max-width', 'none');
         const table = grid(page).getByRole('table');
         await expect(table).toHaveCSS('min-width', '1024px');
         const heading = table.getByRole('columnheader').first();

@@ -44,10 +44,12 @@ body { margin: 0; }
     color: var(--aur-control-text, var(--aur-text, var(--theme-text, #17243b)));
     background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, white)));
 }
-.page-content { max-width: 1120px; margin: auto; padding: clamp(.8rem, 3vw, 2rem); min-width: 0; }
+/* The application uses the workspace offered by the active shell.
+   Column sizing and horizontal scrolling remain controlled by the public grid tokens. */
+.page-content { width: 100%; max-width: none; margin: 0; padding: 0; min-width: 0; }
 .workspace-title { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .workspace-title h2 { margin: .2rem 0; font-size: 1.65rem; }
-.state-pill { padding: .5rem .85rem; border: 1px solid currentColor; border-radius: 2rem; white-space: nowrap; font-size: .875rem; }
+.state-pill { padding: .5rem .85rem; border: 1px solid currentColor; border-radius: var(--aur-radius, .3rem); white-space: nowrap; font-size: .875rem; }
 .simulation-note { font-size: .875rem; margin: 1rem 0 1.5rem; opacity: .8; }
 .save-bar { margin: 1.25rem 0; border-top: var(--aur-border-width, 1px) solid var(--aur-border, var(--theme-border, #aebed4)); padding-top: 1rem; }
 .save-bar p { font-size: .875rem; line-height: 1.5; }
@@ -62,9 +64,9 @@ body { margin: 0; }
 .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; }
 .metrics > div {
     padding: 1rem;
-    background: var(--aur-surface, var(--theme-surface, white));
-    border: var(--aur-border-width, 1px) solid var(--aur-border, var(--theme-border, #d5deeb));
-    border-radius: var(--aur-radius, .5rem);
+    background: var(--aur-surface-secondary, var(--aur-surface, var(--theme-surface, transparent)));
+    border: var(--aur-border-width, 1px) solid var(--aur-border, var(--theme-border, currentColor));
+    border-radius: var(--aur-radius, 0);
 }
 .metrics dt { font-size: .875rem; } .metrics dd { margin: .5rem 0 0; font-weight: 700; }
 .event-log { padding-left: 1.5rem; } .event-log li { padding: .4rem; } .event-log time, .event-log strong { margin-right: .75rem; }
@@ -104,12 +106,10 @@ showcase-orders {
     --aur-grid-white-space: nowrap;
 }
 
-/* Default review: application-owned composition, not AUR internals. */
-/* Keep the existing layout for all other themes; Default owns its settings disclosure. */
-.settings-controls { display: contents; }
+/* Application-owned compact composition, independent of the installed theme. */
 .debug-picker { display: inline-flex; align-items: center; gap: .4rem; align-self: center; font-size: .875rem; }
 .debug-picker input:focus-visible { outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, currentColor); outline-offset: var(--aur-focus-offset, 2px); }
-.app-heading.default-review {
+.app-heading {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -117,7 +117,8 @@ showcase-orders {
     gap: .5rem .75rem;
     padding: 0;
 }
-.app-heading.default-review h1 {
+.app-heading > div:first-child { position: relative; min-width: 0; }
+.app-heading h1 {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -126,27 +127,27 @@ showcase-orders {
     white-space: nowrap;
     margin: 0;
 }
-.app-heading.default-review .eyebrow { font-size: .9rem; margin: 0; }
-.app-heading.default-review .subtitle { display: none; }
-.app-heading.default-review .settings-toggle {
+.app-heading .eyebrow { font-size: .9rem; margin: 0; }
+.app-heading .subtitle { display: none; }
+.app-heading .settings-toggle {
     display: inline-flex;
     align-items: center;
     gap: .4rem;
     color: inherit;
     background: transparent;
-    border: 1px solid currentColor;
+    border: var(--aur-border-width, 1px) solid currentColor;
     border-radius: var(--aur-radius, .3rem);
     font: inherit;
-    min-height: 2.75rem;
+    min-height: max(2.75rem, var(--aur-control-min-height, 2.75rem));
     padding: .35rem .65rem;
     cursor: pointer;
 }
-.app-heading.default-review .settings-toggle:focus-visible {
+.app-heading .settings-toggle:focus-visible {
     outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, currentColor);
     outline-offset: var(--aur-focus-offset, 3px);
 }
-.app-heading.default-review .settings-controls { display: none; }
-.app-heading.default-review .settings-controls.settings-open {
+.app-heading .settings-controls { display: none; }
+.app-heading .settings-controls.settings-open {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     flex: 1 0 100%;
@@ -154,16 +155,15 @@ showcase-orders {
     padding-top: .5rem;
     border-top: 1px solid currentColor;
 }
-.app-heading.default-review .theme-picker { gap: .2rem; font-size: .8rem; min-width: 0; }
-.app-heading.default-review .theme-picker > select { width: 100%; min-width: 0; min-height: var(--aur-control-min-height, 2.25rem); padding: var(--aur-control-padding, .35rem .5rem); }
-.page-content.default-review { max-width: none; padding: 0; }
-.page-content.default-review .workspace-title { flex-wrap: wrap; gap: .5rem; }
-.page-content.default-review .showcase-owned-heading { font-size: 1.3rem; margin-block: .4rem .65rem; }
-.page-content.default-review .state-pill { padding: .25rem .6rem; font-size: .8rem; white-space: normal; }
-.page-content.default-review .simulation-note { margin: .5rem 0 .9rem; }
-.page-content.default-review .save-bar { margin: .75rem 0; padding-top: .5rem; }
-.page-content.default-review > section > button,
-.page-content.default-review showcase-orders .order-editor > label > select {
+.app-heading .theme-picker { gap: .2rem; font-size: .8rem; min-width: 0; }
+.app-heading .theme-picker > select { width: 100%; min-width: 0; min-height: var(--aur-control-min-height, 2.25rem); padding: var(--aur-control-padding, .35rem .5rem); }
+.page-content .workspace-title { flex-wrap: wrap; gap: .5rem; }
+.page-content .showcase-owned-heading { font-size: 1.3rem; margin-block: .4rem .65rem; }
+.page-content .state-pill { padding: .25rem .6rem; font-size: .8rem; white-space: normal; }
+.page-content .simulation-note { margin: .5rem 0 .9rem; }
+.page-content .save-bar { margin: .75rem 0; padding-top: .5rem; }
+.page-content > section > button,
+.page-content showcase-orders .order-editor > label > select {
     font: inherit;
     border: var(--aur-border-width, 1px) solid var(--aur-control-border, var(--aur-border, var(--theme-border, #76859a)));
     border-radius: var(--aur-radius, .3rem);
@@ -173,17 +173,17 @@ showcase-orders {
     max-width: 100%;
 }
 @media (max-width: 680px) {
-    .app-heading.default-review { flex-direction: row; align-items: center; }
-    .app-heading.default-review .eyebrow { font-size: .75rem; }
-    .app-heading.default-review .settings-toggle { font-size: .8rem; padding: .35rem .5rem; }
-    .app-heading.default-review > div:first-child { min-width: 0; flex: 1 1 0; }
-    .app-heading.default-review .eyebrow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .app-heading.default-review .settings-toggle .settings-label {
+    .app-heading { flex-direction: row; align-items: center; }
+    .app-heading .eyebrow { font-size: .75rem; }
+    .app-heading .settings-toggle { font-size: .8rem; padding: .35rem .5rem; }
+    .app-heading > div:first-child { min-width: 0; flex: 1 1 0; }
+    .app-heading .eyebrow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .app-heading .settings-toggle .settings-label {
         position: absolute; width: 1px; height: 1px; overflow: hidden;
         clip-path: inset(50%); white-space: nowrap;
     }
-    .app-heading.default-review .settings-controls.settings-open { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .app-heading.default-review .theme-picker { width: 100%; }
+    .app-heading .settings-controls.settings-open { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .app-heading .theme-picker { width: 100%; }
 }
 
-.app-footer.default-review { margin: .35rem 0; }
+.app-footer { margin: .35rem 0; }

@@ -8,7 +8,7 @@ import {
 } from '@alxarafe/aur';
 import { SHOWCASE_THEMES } from './themes/presentations';
 import { THEME_CHOICES, THEME_POLICIES, themeContext, effectiveThemePolicy, activateAllowedTheme } from './themes/selection-policy';
-import { showcaseMenus, MENU_PLACEMENTS, menuDestination } from './navigation/menus';
+import { showcaseMenus, showcaseMenuPlacements, menuDestination } from './navigation/menus';
 import { OrderWorkspace } from './orders/workspace';
 import { BusinessStore } from './business/store';
 import { CatalogWorkspace } from './business/catalog-workspace';
@@ -69,15 +69,9 @@ export class App {
     readonly policy = computed(() => effectiveThemePolicy(THEME_POLICIES[this.context()], this.registeredThemes, this.preference()));
     readonly themes = computed(() => THEME_CHOICES.filter(theme => this.policy().available.includes(theme.id)));
     readonly settingsOpen = signal(false);
-    readonly menuPlacements = computed(() => {
-        const placements = MENU_PLACEMENTS.filter(placement => this.debug() || placement.menuId !== 'secondary');
-        return this.theme.current().id === 'default'
-            ? [...placements.map(placement => placement.menuId === 'secondary'
-                ? { ...placement, region: 'navigation-after' } as const : placement),
-                { menuId: 'account', region: 'topbar-actions' } as const]
-            : placements;
-    });
-    readonly menus = computed(() => showcaseMenus(this.t, this.screen() === 'catalog' ? this.catalog() : this.screen(), this.debug(), this.theme.current().id === 'default'));
+    // Explicit consumer demo policy; independent of the selected theme.
+    readonly menuPlacements = computed(() => showcaseMenuPlacements(this.debug(), this.initialOptions.get('accountPlacement') === 'overflow'));
+    readonly menus = computed(() => showcaseMenus(this.t, this.screen() === 'catalog' ? this.catalog() : this.screen(), this.debug()));
     setDebug(enabled: boolean): void {
         this.debug.set(enabled);
         if (!enabled && ['diagnostico', 'regional'].includes(this.screen())) this.navigate('inicio');

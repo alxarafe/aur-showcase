@@ -1,10 +1,15 @@
 import type { MenuDefinition, MenuItem, MenuPlacement, MenuSelection } from '@alxarafe/aur';
 export const MENU_PLACEMENTS: readonly MenuPlacement[] = Object.freeze([
     { menuId: 'primary', region: 'navigation-before' },
-    { menuId: 'secondary', region: 'topbar-actions' },
-    // Account intentionally has no placement: AUR owns its accessible overflow.
+    { menuId: 'secondary', region: 'navigation-after' },
+    { menuId: 'account', region: 'topbar-actions' },
 ]);
-export function showcaseMenus(t: (key: string) => string, screen: string, debug = true, compactAccount = false): readonly MenuDefinition[] {
+// Request the same semantic regions for every shell. AUR resolves unavailable regions.
+export function showcaseMenuPlacements(debug: boolean, overflowAccount = false): readonly MenuPlacement[] {
+    return MENU_PLACEMENTS.filter(placement =>
+        (debug || placement.menuId !== 'secondary') && (!overflowAccount || placement.menuId !== 'account'));
+}
+export function showcaseMenus(t: (key: string) => string, screen: string, debug = true): readonly MenuDefinition[] {
     const destination = (id: string, key: string): MenuItem => ({ id, label: t(key), action: id, current: screen === id || (id === 'customers' && screen === 'clientes') });
     return [
         { id: 'primary', kind: 'primary', label: t('primaryMenu'), items: [destination('inicio','home'),
@@ -15,8 +20,8 @@ export function showcaseMenus(t: (key: string) => string, screen: string, debug 
         ...(debug ? [{ id: 'secondary', kind: 'secondary' as const, label: t('secondaryMenu'), items: [
             destination('diagnostico', 'diagnostics'), destination('regional', 'regional'),
         ] }] : []),
-        { id: 'account', kind: 'account', label: t(compactAccount ? 'accountShort' : debug ? 'accountMenu' : 'accountShort'), items: [
-            { id: 'account-options', label: t(compactAccount ? 'accountShort' : debug ? 'accountOptions' : 'accountOptionsShort'), children: [destination('profile-demo', 'profileDemo'),
+        { id: 'account', kind: 'account', label: t('accountShort'), items: [
+            { id: 'account-options', label: t('accountShort'), children: [destination('profile-demo', 'profileDemo'),
                 { id: 'sign-out-demo', label: t('signOutDemo'), action: 'sign-out-demo', disabled: true }] },
         ] },
     ];

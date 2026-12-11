@@ -46,6 +46,9 @@ Los paquetes presentes y verificados en `vendor/` permiten trabajar sin AUR.
 Las versiones y SHA-256 importados están en `package-inventory.json`. El lockfile
 registra los archivos realmente instalados. Una discrepancia de hash detiene el
 flujo. Para actualizar deliberadamente la distribución, ejecuta
-`./bin/import-packages` con `AUR_FACADE_VERSION`, `AUR_RUNTIME_VERSION` y `AUR_THEME_VERSION`, revisa
+`./bin/import-packages` con `AUR_ARTIFACTS_DIR` explícito, `AUR_EXPECTED_COMMIT`
+(SHA completo obtenido del checkout limpio que se pretende importar),
+`AUR_FACADE_VERSION`, `AUR_RUNTIME_VERSION` y `AUR_THEME_VERSION`. Una distribución
+de otro commit se rechaza antes de ejecutar npm. Revisa
 inventario y lockfile, y repite `./bin/check`. No son paquetes 0.9.0 y esta tarea
 no cambia sus versiones ni los publica.
