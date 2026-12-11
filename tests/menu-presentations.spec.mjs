@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openFixture, openCustomerRow } from './navigation.mjs';
+import { openFixture, openCustomerRow, openShowcase } from './navigation.mjs';
 import { menu, menus, menuGroup } from './menu-locators.mjs';
 
 const picker = page => page.getByRole('combobox', { name: 'Tema visual', exact: true });
@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
     const errors = []; faults.set(page, errors);
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-    await page.goto('/');
+    await openShowcase(page, '/?debug=true');
     await openFixture(page);
     await expect(name(page)).toHaveValue('Taller del Norte');
 });
@@ -72,6 +72,7 @@ test('external menus keep logical focus, hierarchy and the actual customer draft
 });
 
 test('external overflow retains open content and focus, admits keyboard close and blocks disabled account actions', async ({ page }) => {
+    await activate(page, 'alternative');
     const more = page.getByRole('button', { name: 'Más menús', exact: true });
     const close = page.getByRole('button', { name: 'Cerrar menús', exact: true });
     const account = menu(page, 'account');
@@ -103,13 +104,12 @@ test('external overflow retains open content and focus, admits keyboard close an
     await expect(account).not.toBeVisible();
     await activate(page, 'default');
     await expect(page.locator('showcase-menu-overflow')).toHaveCount(0);
-    await expect(more).toBeFocused();
-    await more.press('Enter');
-    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    await expect(more).toHaveCount(0);
+    await expect(page.locator('header').getByRole('navigation', { name: 'Cuenta', exact: true })).toBeVisible();
     await expect(group).toHaveAttribute('open', '');
     await expect(signOut).toBeDisabled();
-    await close.click();
-    await expect(more).toBeFocused();
-    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await group.locator('summary').press('Escape');
+    await expect(group).not.toHaveAttribute('open', '');
+    await expect(group.locator('summary')).toBeFocused();
     await expect(name(page)).toHaveValue('Taller del Norte');
 });

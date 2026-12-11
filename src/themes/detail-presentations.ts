@@ -87,7 +87,7 @@ export class ShowcaseDetailActions implements DetailActionsPresentation {
         </table>
     </div>`,
     styles: [focusStyle, scrollHintStyles, `
-        .detail-scroll { scrollbar-color: #9d8f77 #f1e6d4; overflow-x: auto; max-width: 100%; min-width: 0; padding: .3rem;
+        .detail-scroll { position: relative; scrollbar-color: #9d8f77 #f1e6d4; overflow-x: auto; max-width: 100%; min-width: 0; padding: .3rem;
             border: 1px solid #c9bda7; border-radius: .65rem; background: #fffdf7; }
         table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: start; min-width: var(--aur-grid-min-width, 0); }
         caption { text-align: start; font-weight: 650; padding: .65rem; overflow-wrap: anywhere; }

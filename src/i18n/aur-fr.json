@@ -26,6 +26,11 @@
     "one": "{count} ligne sélectionnée ; {outside} hors de cette page. Ancre de plage : {anchor}.",
     "other": "{count} lignes sélectionnées ; {outside} hors de cette page. Ancre de plage : {anchor}."
   },
+  "grid.selectionCompact": {
+    "one": "{selected} ligne sélectionnée ; {outside} hors de cette page.",
+    "other": "{selected} lignes sélectionnées ; {outside} hors de cette page."
+  },
+  "grid.pageCompact": "Page {page} · Total {total}",
   "grid.noAnchor": "aucune",
   "grid.loading": "Chargement des lignes.",
   "grid.multipleSelection": "Sélection multiple",
@@ -59,6 +64,7 @@
   "editor.unsetLabel": "Omettre {label}",
   "editor.setNull": "Définir à null",
   "editor.setNullLabel": "Définir {label} à null",
+  "editor.clearLabel": "Effacer {label}",
   "editor.emptyText": "Texte vide",
   "editor.emptyTextLabel": "Définir un texte vide pour {label}",
   "value.absent": "Absent",
@@ -175,7 +181,9 @@
   "structure.document.row": "Une ligne de collection nécessite une clé unique non vide et une valeur objet.",
   "structure.plan.record": "Le nœud du plan de validation doit être un objet simple.",
   "structure.depth": "Le document ou le plan de validation dépasse la profondeur structurelle prise en charge.",
-  "structure.plan.field": "Un plan de validation de champ nécessite uniquement kind et definition.",
+  "structure.plan.field": "Un plan de validation de champ nécessite kind et definition, avec des options monétaires facultatives.",
+  "definition.money.profile": "Un montant monétaire nécessite une définition DECIMAL et des options de devise valides sans échelle explicite.",
+  "validation.money.currency": "Sélectionnez une devise valide pour ce montant.",
   "structure.plan.object": "Un plan de validation d’objet nécessite une table de propriétés non ambiguë.",
   "structure.plan.cycle": "Le plan de validation contient un cycle.",
   "structure.plan.collection": "Un plan de validation de collection nécessite uniquement kind et un schéma de ligne réutilisable.",

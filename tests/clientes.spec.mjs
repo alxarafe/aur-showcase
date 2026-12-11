@@ -1,4 +1,4 @@
-import { openFixture, openCustomerRow } from './navigation.mjs';
+import { openFixture, openCustomerRow, openShowcase, enableReviewNavigation } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const form = (page) => page.locator('section.workspace aur-form');
 const field = (page, name) => form(page).getByRole('textbox', { name, exact: true });
@@ -12,15 +12,15 @@ test.beforeEach(async ({ page }) => {
     page.on('pageerror', (e) => faults.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') faults.push(m.text()); });
     page.on('request', (req) => { if (['fetch', 'xhr'].includes(req.resourceType())) faults.push('Unexpected transport: ' + req.url()); });
-    await page.goto('/'); await openFixture(page);
+    await openShowcase(page, '/'); await openFixture(page);
     await expect(field(page, 'Nombre')).toHaveValue('Taller del Norte');
 });
 test.afterEach(async ({ page }) => expect(errors.get(page)).toEqual([]));
 test('installed APF form supports edits, tabs, stable address rows and simulated acceptance', async ({ page }) => {
     await expect(page.getByTestId('dirty')).toHaveText('Sin cambios pendientes');
     await field(page, 'Nombre').fill('Cliente editado');
-    await field(page, 'Fecha de alta').fill('2026-04-20');
-    await field(page, 'Límite de crédito').fill('900719925.10');
+    await form(page).getByLabel('Fecha de alta', { exact: true }).fill('2026-04-20');
+    await field(page, 'Límite de crédito (EUR)').fill('900719925,10');
     await form(page).getByRole('checkbox', { name: 'Activo', exact: true }).uncheck();
     await expect(page.getByTestId('dirty')).toHaveText('Cambios pendientes');
     await tab(page, 'Contacto').click();
@@ -46,15 +46,15 @@ test('installed APF form supports edits, tabs, stable address rows and simulated
     await expect(page.getByTestId('dirty')).toHaveText('Sin cambios pendientes');
     await tab(page, 'Datos generales').click();
     await expect(field(page, 'Nombre')).toHaveValue('Cliente editado');
-    await expect(field(page, 'Fecha de alta')).toHaveValue('2026-04-20');
-    await expect(field(page, 'Límite de crédito')).toHaveValue('900719925.10');
+    await expect(form(page).getByLabel('Fecha de alta', { exact: true })).toHaveValue('2026-04-20');
+    await expect(field(page, 'Límite de crédito (EUR)')).toHaveValue('900719925,10');
     // Accepted state is only an in-memory baseline, never persistent storage.
     await page.reload(); await openFixture(page);
     await expect(field(page, 'Nombre')).toHaveValue('Taller del Norte');
 });
 test('visible validation and public error navigation survive all six themes with draft and focus', async ({ page }, info) => {
     await field(page, 'Nombre').fill('');
-    await field(page, 'Límite de crédito').fill('-1');
+    await field(page, 'Límite de crédito (EUR)').fill('-1');
     await save(page).click();
     await expect(page.getByTestId('save-message')).toContainText('revise los errores');
     const summary = page.getByRole('region', { name: 'Revisión de datos', exact: true });
@@ -71,7 +71,7 @@ test('visible validation and public error navigation survive all six themes with
             await expect(page.locator('section.workspace aur-showcase-custom-form')).toHaveCount(0);
         }
         await expect(field(page, 'Nombre')).toHaveValue('');
-        await expect(field(page, 'Límite de crédito')).toHaveValue('-1');
+        await expect(field(page, 'Límite de crédito (EUR)')).toHaveValue('-1');
         await expect(page.getByTestId('dirty')).toHaveText('Cambios pendientes');
         await tab(page, 'Contacto').click();
         await summary.getByRole('button', { name: /Nombre/ }).first().click();
@@ -82,7 +82,7 @@ test('visible validation and public error navigation survive all six themes with
         await page.screenshot({ path: `/artifacts/${info.project.name}-${id}.png`, fullPage: true });
     }
     await field(page, 'Nombre').fill('Corregido');
-    await field(page, 'Límite de crédito').fill('100.00');
+    await field(page, 'Límite de crédito (EUR)').fill('100,00');
     await save(page).click();
     await expect(page.getByTestId('save-message')).toContainText('Simulación aceptada');
 });
@@ -92,6 +92,7 @@ test('discard confirmation and simulated rejection preserve consumer-owned state
     await page.getByRole('button', { name: 'Descartar cambios', exact: true }).click();
     await expect(page.getByTestId('save-message')).toContainText('Descarte cancelado');
     await expect(field(page, 'Nombre')).toHaveValue('Borrador conservado');
+    await enableReviewNavigation(page);
     await navigate(page, 'Diagnóstico de revisión').click();
     await expect(page.getByTestId('state')).toHaveText('dirty');
     await expect(page.getByTestId('validation')).toHaveText('valid');
@@ -106,6 +107,7 @@ test('discard confirmation and simulated rejection preserve consumer-owned state
     await page.getByRole('button', { name: 'Descartar cambios', exact: true }).click();
     await expect(field(page, 'Nombre')).toHaveValue('Taller del Norte');
     await expect(page.getByTestId('dirty')).toHaveText('Sin cambios pendientes');
+    await enableReviewNavigation(page);
     await navigate(page, 'Diagnóstico de revisión').click();
     await expect(page.getByTestId('events')).toContainText('discard');
     await expect(page.getByTestId('events')).toContainText('allowed');
@@ -134,6 +136,7 @@ test('email syntax participates in the existing feedback, save guard and first-e
         await save(page).click();
         await expect(page.getByTestId('save-message')).toContainText('Simulación aceptada');
     }
+    await enableReviewNavigation(page);
     await navigate(page, 'Diagnóstico de revisión').click();
     await expect(page.getByTestId('validation')).toHaveText('valid');
     await expect(page.getByTestId('events')).toContainText('submit-attempt');
@@ -173,7 +176,7 @@ test('explicit invalid saves focus the first field in layout order across tabs a
         await field(page, 'Teléfono').fill('12345');
         await tab(page, 'Datos generales').click();
         await field(page, 'Nombre').fill('');
-        await field(page, 'Límite de crédito').fill('-1');
+        await field(page, 'Límite de crédito (EUR)').fill('-1');
         await tab(page, 'Direcciones').click();
         await save(page).click();
         // AUR's validation traversal is not layout order; the consumer orders feedback.
@@ -185,7 +188,7 @@ test('explicit invalid saves focus the first field in layout order across tabs a
         await expect(tab(page, 'Contacto')).toHaveAttribute('aria-selected', 'true');
         await tab(page, 'Datos generales').click();
         await field(page, 'Nombre').fill('Corregido');
-        await field(page, 'Límite de crédito').fill('100.00');
+        await field(page, 'Límite de crédito (EUR)').fill('100,00');
         await save(page).click();
         await expect(field(page, 'Correo electrónico')).toBeFocused();
         await field(page, 'Correo electrónico').fill('pepe+ventas@empresa.es');

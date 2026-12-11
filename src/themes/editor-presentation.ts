@@ -1,15 +1,49 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, ElementRef, inject, input, viewChildren } from '@angular/core';
+import { Component, Directive, ElementRef, Input, inject, input, viewChildren } from '@angular/core';
 import {
     AurEditorRendererOutlet, AurI18n, EDITOR_KEYS,
     type EditorObservation, type EditorPresentation, type EditorPresentationContext,
     type EditorPresentations, type EditorRole, type EditorSurfaceIdentity,
 } from '@alxarafe/aur';
 
+type TextSurface = Extract<EditorPresentationContext['surfaces'][number], { kind: 'text' }>;
+
+function projectEditingText(text: string, separator = '.'): string {
+    return separator === '.' ? text : Array.from(text, character =>
+        character === '.' ? separator : character === separator ? '.' : character).join('');
+}
+
+// Native value writes collapse the selection. Only a locale-only projection
+// retains the selection; canonical changes and rejected edits still reconcile.
+@Directive({ selector: 'input[showcaseExactEditingSurface]', standalone: true })
+class ShowcaseExactEditingSurface {
+    private readonly node = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+    private previous?: { text: string; separator: string; display: string };
+
+    @Input({ required: true })
+    set showcaseExactEditingSurface(surface: TextSurface) {
+        const node = this.node;
+        const separator = surface.money?.decimalSeparator ?? surface.numeric?.decimalSeparator ?? '.';
+        const display = projectEditingText(surface.text, separator);
+        const previous = this.previous;
+        this.previous = { text: surface.text, separator, display };
+        if (previous?.display === display || node.value === display) return;
+        const start = node.selectionStart, end = node.selectionEnd, direction = node.selectionDirection;
+        const retain = previous !== undefined && previous.text === surface.text &&
+            previous.separator !== separator && previous.display === node.value &&
+            node.ownerDocument.activeElement === node && start !== null && end !== null;
+        const offset = (index: number) => projectEditingText(
+            projectEditingText(node.value.slice(0, index), previous?.separator), separator).length;
+        const selection = retain ? [offset(start!), offset(end!)] as const : undefined;
+        node.value = display;
+        if (selection) node.setSelectionRange(selection[0], selection[1], direction ?? undefined);
+    }
+}
+
 // Presentation only: canonical values, admission and renderer selection belong to AUR.
 @Component({
     selector: 'showcase-editor',
-    imports: [AurEditorRendererOutlet],
+    imports: [AurEditorRendererOutlet, ShowcaseExactEditingSurface],
     template: `<div class="editor" [attr.data-editor-key]="context().key" [attr.data-channel]="context().channel">
         @for (surface of context().surfaces; track surface.identity) {
             <div class="surface" [class.invalid]="surface.access.invalid" [class.delegated]="surface.kind === 'renderer'">
@@ -39,13 +73,41 @@ import {
                                         })
                                     "
                                 ></textarea>
+                            } @else if (surface.money; as money) {
+                                <div class="money-editor" dir="ltr">
+                                    @if (money.position === 'before') { <span aria-hidden="true">{{ money.label }}</span> }
+                                    <input #control type="text" [id]="surface.access.id"
+                                        [attr.data-showcase-role]="surface.role"
+                                        [showcaseExactEditingSurface]="surface"
+                                        inputmode="decimal" [disabled]="surface.access.disabled" [readOnly]="surface.access.readOnly"
+                                        [attr.aria-label]="surface.access.label + ' (' + money.currency + ')'"
+                                        [attr.aria-describedby]="surface.access.describedBy.join(' ') || null"
+                                        [attr.aria-invalid]="surface.access.invalid || null"
+                                        (input)="request({kind:'text', surface:surface.identity, text:moneyText(control.value, money.decimalSeparator)})" />
+                                    @if (money.position === 'after') { <span aria-hidden="true">{{ money.label }}</span> }
+                                </div>
+                            } @else if (surface.numeric?.unit === 'percent') {
+                                <div class="money-editor" dir="ltr">
+                                    <input #control type="text" [id]="surface.access.id"
+                                        [attr.data-showcase-role]="surface.role"
+                                        [showcaseExactEditingSurface]="surface"
+                                        [attr.inputmode]="surface.numeric.kind === 'integer' ? 'numeric' : 'decimal'"
+                                        [disabled]="surface.access.disabled" [readOnly]="surface.access.readOnly"
+                                        [attr.aria-label]="surface.access.label + ' (%)'"
+                                        [attr.aria-describedby]="surface.access.describedBy.join(' ') || null"
+                                        [attr.aria-invalid]="surface.access.invalid || null"
+                                        (input)="request({kind:'text', surface:surface.identity, text:moneyText(control.value, surface.numeric.decimalSeparator)})" />
+                                    <span aria-hidden="true">%</span>
+                                </div>
                             } @else {
                                 <input
                                     #control
                                     type="text"
                                     [id]="surface.access.id"
                                     [attr.data-showcase-role]="surface.role"
-                                    [value]="surface.text"
+                                    [showcaseExactEditingSurface]="surface"
+                                    [attr.inputmode]="surface.numeric ? (surface.numeric.kind === 'integer' ? 'numeric' : 'decimal') : null"
+                                    [class.numeric-editor]="!!surface.numeric"
                                     [disabled]="surface.access.disabled"
                                     [readOnly]="surface.access.readOnly"
                                     [attr.aria-describedby]="
@@ -56,7 +118,7 @@ import {
                                         request({
                                             kind: 'text',
                                             surface: surface.identity,
-                                            text: control.value,
+                                            text: moneyText(control.value, surface.numeric?.decimalSeparator),
                                         })
                                     "
                                 />
@@ -197,6 +259,11 @@ import {
             border:var(--aur-border-width,1px) solid var(--aur-control-border,#b6a88e);
             border-radius:var(--aur-radius,.65rem); padding:var(--aur-control-padding,.5rem);
         }
+        input.numeric-editor { text-align:right; font-variant-numeric:tabular-nums; }
+        .money-editor { display:flex; align-items:center; gap:.35rem; min-width:0; }
+        .money-editor input { flex:1; width:0; min-width:0; text-align:right; font-variant-numeric:tabular-nums; }
+        .money-editor span { flex:none; }
+        .invalid .money-editor input { border-color:#a4262c; }
         textarea { resize:vertical; }
         input[type='checkbox'] { accent-color:var(--aur-control-accent,#245c4a); }
         input[readonly], textarea[readonly] { background:var(--aur-read-only-surface,#f1e6d4); }
@@ -222,6 +289,8 @@ export class ShowcaseEditor implements EditorPresentation {
     protected readonly i18n = inject(AurI18n);
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly renderers = viewChildren(AurEditorRendererOutlet);
+    // The external presentation exchanges only decimal separators; observations stay canonical.
+    protected readonly moneyText = projectEditingText;
     protected blocked(): boolean {
         return this.context().surfaces.some(
             (surface) => surface.access.disabled || surface.access.readOnly,
@@ -282,7 +351,8 @@ export class ShowcaseEditor implements EditorPresentation {
         if (!node) return;
         if (surface.kind === 'boolean') (node as HTMLInputElement).checked = surface.checked;
         else {
-            const value = surface.kind === 'selection' ? surface.selected : surface.text;
+            const value = surface.kind === 'selection' ? surface.selected
+                : surface.kind === 'text' ? this.moneyText(surface.text, surface.money?.decimalSeparator ?? surface.numeric?.decimalSeparator) : surface.text;
             if (node.value !== value) node.value = value;
         }
     }

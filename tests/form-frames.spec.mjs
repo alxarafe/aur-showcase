@@ -1,3 +1,4 @@
+import { openShowcase } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 import { recordRow, recordKeys } from './grid-locators.mjs';
 
@@ -16,7 +17,7 @@ test.beforeEach(async ({ page }) => {
     const errors = []; faults.set(page, errors);
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-    await page.goto('/');
+    await openShowcase(page, '/');
     await picker(page).selectOption('showcase-custom');
     const primary = page.getByRole('navigation', { name: 'Menú principal', exact: true });
     const destination = primary.getByRole('button', { name: 'Pedidos', exact: true });
@@ -86,15 +87,15 @@ test('external grid frames retain list selection, exact cells and related slot c
     await tab(page, 'Líneas del pedido').click();
     const detail = form(page).locator('showcase-detail-frame');
     await expect(detail).toBeVisible();
-    const price = field(page, 'Precio unitario — line-1-a');
-    await price.fill('9007199254740993.1250');
-    await expect(price).toHaveValue('9007199254740993.1250');
+    const price = field(page, 'Precio unitario — line-1-a (EUR)');
+    await price.fill('9007199254740993,1250');
+    await expect(price).toHaveValue('9007199254740993,1250');
     const before = await snapshot(page);
     await price.focus();
     await activate(page, 'default');
     await expect(detail).toHaveCount(0);
     await expect(price).toBeFocused();
-    await expect(price).toHaveValue('9007199254740993.1250');
+    await expect(price).toHaveValue('9007199254740993,1250');
     await activate(page, 'showcase-custom');
     await expect(detail).toBeVisible();
     await expect(price).toBeFocused();
@@ -108,7 +109,7 @@ test('external grid frames retain list selection, exact cells and related slot c
     await activate(page, 'showcase-custom');
     expect(await recordKeys(related)).toEqual(['ALB-001', 'ALB-002']);
     await tab(page, 'Líneas del pedido').click();
-    await expect(price).toHaveValue('9007199254740993.1250');
+    await expect(price).toHaveValue('9007199254740993,1250');
     expect(await snapshot(page)).toBe(before);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

@@ -4,7 +4,7 @@ export const MENU_PLACEMENTS: readonly MenuPlacement[] = Object.freeze([
     { menuId: 'secondary', region: 'topbar-actions' },
     // Account intentionally has no placement: AUR owns its accessible overflow.
 ]);
-export function showcaseMenus(t: (key: string) => string, screen: string): readonly MenuDefinition[] {
+export function showcaseMenus(t: (key: string) => string, screen: string, debug = true, compactAccount = false): readonly MenuDefinition[] {
     const destination = (id: string, key: string): MenuItem => ({ id, label: t(key), action: id, current: screen === id || (id === 'customers' && screen === 'clientes') });
     return [
         { id: 'primary', kind: 'primary', label: t('primaryMenu'), items: [destination('inicio','home'),
@@ -12,11 +12,11 @@ export function showcaseMenus(t: (key: string) => string, screen: string): reado
             { id: 'business', label: t('businessMenu'), children: [
                 destination('suppliers','suppliers'), destination('families','families'), destination('articles','articles'),
             ] }, { id:'sales', label:t('salesMenu'), children:[destination('orders','orders')] }] },
-        { id: 'secondary', kind: 'secondary', label: t('secondaryMenu'), items: [
+        ...(debug ? [{ id: 'secondary', kind: 'secondary' as const, label: t('secondaryMenu'), items: [
             destination('diagnostico', 'diagnostics'), destination('regional', 'regional'),
-        ] },
-        { id: 'account', kind: 'account', label: t('accountMenu'), items: [
-            { id: 'account-options', label: t('accountOptions'), children: [destination('profile-demo', 'profileDemo'),
+        ] }] : []),
+        { id: 'account', kind: 'account', label: t(compactAccount ? 'accountShort' : debug ? 'accountMenu' : 'accountShort'), items: [
+            { id: 'account-options', label: t(compactAccount ? 'accountShort' : debug ? 'accountOptions' : 'accountOptionsShort'), children: [destination('profile-demo', 'profileDemo'),
                 { id: 'sign-out-demo', label: t('signOutDemo'), action: 'sign-out-demo', disabled: true }] },
         ] },
     ];

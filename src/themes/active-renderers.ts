@@ -33,7 +33,13 @@ const common = ':host{display:block;min-width:0}input{font:inherit}input:focus-v
         [checked]="context().value === true" [disabled]="blocked()"
         [attr.aria-describedby]="context().describedBy?.join(' ') || null"
         [attr.aria-invalid]="context().invalid || null" (change)="change($event)" /> {{ context().label }}</label>`,
-    styles: [common, 'input{width:1.1rem;height:1.1rem;vertical-align:middle}'],
+    styles: [common, `
+        /* An inline label uses the control row, not the field title row. */
+        :host { padding-block-start: calc(1lh + .55rem); }
+        label { display:flex; align-items:center; gap:.4rem;
+            min-height:var(--aur-control-min-height, 2.25rem); }
+        input { width:1.1rem; height:1.1rem; margin:0; flex:none; }
+    `],
 })
 export class ActiveCheckbox extends ActiveRenderer {}
 @Component({

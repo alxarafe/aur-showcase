@@ -1,5 +1,6 @@
+import { presenceAction } from './presence-helpers.mjs';
 import { test, expect } from '@playwright/test';
-import { openFixture } from './navigation.mjs';
+import { openFixture, openShowcase } from './navigation.mjs';
 
 const form = page => page.locator('section.workspace aur-form');
 const field = page => form(page).locator('aur-form-field[data-aur-field="active"]');
@@ -18,7 +19,7 @@ test.beforeEach(async ({ page }) => {
     const errors = []; faults.set(page, errors);
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-    await page.goto('/');
+    await openShowcase(page, '/?presence=technical');
     await openFixture(page);
     await expect(name(page)).toHaveValue('Taller del Norte');
 });
@@ -28,7 +29,7 @@ test('external presence preserves distinct lossless states and logical action fo
     const editor = await name(page).elementHandle();
     const nameField = form(page).locator('aur-form-field[data-aur-field="name"]');
     const fieldNode = await nameField.elementHandle();
-    const unset = action(page, 'Omitir Activo');
+    const unset = await presenceAction(field(page), 'Omitir Activo');
     await unset.focus();
     const before = await page.getByTestId('document').textContent();
     await activate(page, 'showcase-custom');

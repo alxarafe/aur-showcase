@@ -1,11 +1,11 @@
 import { menu, menuGroup } from './menu-locators.mjs';
-import { openFixture, openCustomerRow } from './navigation.mjs';
+import { openFixture, openCustomerRow, openShowcase, openDefaultNavigation, enableReviewNavigation } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
 const languages = {
-    es: { language: 'Idioma', locale: 'Configuración regional', theme: 'Tema visual', name: 'Nombre', credit: 'Límite de crédito', contact: 'Contacto', general: 'Datos generales', email: 'Correo electrónico', summary: 'Revisión de datos', save: 'Guardar (simulado)', diagnostics: 'Diagnóstico de revisión', regional: 'Ejemplos regionales' },
-    en: { language: 'Language', locale: 'Regional settings', theme: 'Visual theme', name: 'Name', credit: 'Credit limit', contact: 'Contact', general: 'General details', email: 'Email', summary: 'Data review', save: 'Save (simulated)', diagnostics: 'Review diagnostics', regional: 'Regional examples' },
-    fr: { language: 'Langue', locale: 'Paramètres régionaux', theme: 'Thème visuel', name: 'Nom', credit: 'Plafond de crédit', contact: 'Contact', general: 'Données générales', email: 'Courriel', summary: 'Vérification des données', save: 'Enregistrer (simulation)', diagnostics: 'Diagnostic de révision', regional: 'Exemples régionaux' },
+    es: { language: 'Idioma', locale: 'Configuración regional', theme: 'Tema visual', name: 'Nombre', credit: 'Límite de crédito (EUR)', contact: 'Contacto', general: 'Datos generales', email: 'Correo electrónico', summary: 'Revisión de datos', save: 'Guardar (simulado)', diagnostics: 'Diagnóstico de revisión', regional: 'Ejemplos regionales' },
+    en: { language: 'Language', locale: 'Regional settings', theme: 'Visual theme', name: 'Name', credit: 'Credit limit (EUR)', contact: 'Contact', general: 'General details', email: 'Email', summary: 'Data review', save: 'Save (simulated)', diagnostics: 'Review diagnostics', regional: 'Regional examples' },
+    fr: { language: 'Langue', locale: 'Paramètres régionaux', theme: 'Thème visuel', name: 'Nom', credit: 'Plafond de crédit (EUR)', contact: 'Contact', general: 'Données générales', email: 'Courriel', summary: 'Vérification des données', save: 'Enregistrer (simulation)', diagnostics: 'Diagnostic de révision', regional: 'Exemples régionaux' },
 };
 const textbox = (page, label) => page.locator('section.workspace aur-form').getByRole('textbox', { name: label, exact: true });
 const select = (page, label) => page.getByRole('combobox', { name: label, exact: true });
@@ -16,14 +16,19 @@ async function present(page, label, value) {
     }, value);
 }
 const snapshot = page => page.evaluate(() => Object.fromEntries(['document', 'revision', 'events', 'binding-reads', 'state', 'validation'].map(id => [id, document.querySelector(`[data-testid="${id}"]`).textContent])));
-const navigate = async (page, label) => { await page.getByRole('navigation').getByRole('button', { name: label, exact: true }).click(); if (['Clientes','Customers','Clients'].includes(label)) await openCustomerRow(page); };
+const navigate = async (page, label) => {
+    if ([languages.es.diagnostics, languages.es.regional].includes(label)) await enableReviewNavigation(page);
+    else await openDefaultNavigation(page);
+    await page.getByRole('navigation').getByRole('button', { name: label, exact: true }).click();
+    if (['Clientes','Customers','Clients'].includes(label)) await openCustomerRow(page);
+};
 const faults = new WeakMap();
 test.beforeEach(async ({ page }) => {
     const errors = []; faults.set(page, errors);
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     page.on('request', request => { if (['fetch', 'xhr'].includes(request.resourceType())) errors.push(request.url()); });
-    await page.goto('/'); await openFixture(page);
+    await openShowcase(page, '/'); await openFixture(page);
 });
 test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
 
@@ -32,8 +37,8 @@ test('six themes retain exact drafts, focus, caret, binding snapshot and documen
     for (const theme of themes) {
         await select(page, languages.es.theme).selectOption(theme);
         const field = textbox(page, languages.es.credit);
-        await field.fill('1234.'); // deliberately incomplete exact draft
-        await field.evaluate(input => input.setSelectionRange(2, 4));
+        await field.fill(theme === 'default' ? '1234,' : '1234.'); // deliberately incomplete exact draft
+        await field.evaluate(input => input.setSelectionRange(2, 4, 'backward'));
         const node = await field.elementHandle();
         const before = await snapshot(page);
         let current = languages.es;
@@ -44,9 +49,11 @@ test('six themes retain exact drafts, focus, caret, binding snapshot and documen
             await present(page, current.locale, locale);
             await expect(select(page, current.language)).toHaveValue(language);
             const translated = textbox(page, current.credit);
-            await expect(translated).toHaveValue('1234.'); await expect(translated).toBeFocused();
+            const separator = new Intl.NumberFormat(locale).formatToParts(1.1).find(part => part.type === 'decimal').value;
+            await expect(translated).toHaveValue('1234' + separator); await expect(translated).toBeFocused();
             expect(await translated.evaluate((element, old) => element === old, node)).toBe(true);
-            expect(await translated.evaluate(input => [input.selectionStart, input.selectionEnd])).toEqual([2, 4]);
+            expect(await translated.evaluate(input => [input.selectionStart, input.selectionEnd, input.selectionDirection]),
+                `Selection lost: theme=${theme}, language=${language}, locale=${locale}`).toEqual([2, 4, 'backward']);
             expect(await snapshot(page)).toEqual(before);
             await expect(page.locator('body')).not.toContainText(/\[(?:showcase|aur)\./);
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

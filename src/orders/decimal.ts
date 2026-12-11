@@ -1,14 +1,21 @@
 /** Exact base-ten arithmetic. Number is used only for bounded scale counters, never magnitudes. */
-import { validateField, type DecimalFieldDefinition } from '@alxarafe/aur';
+import { createAurMoneyProfile, validateField, type DecimalFieldDefinition, type AurMoneyDecimalPolicy } from '@alxarafe/aur';
 
 // One business definition drives document validation and calculation admission.
 const decimalRule = (minimum: string, maximum?: string): DecimalFieldDefinition => ({
     type: 'DECIMAL', required: true, nullable: false, allowExponent: false,
     constraints: { minimum: { value: minimum }, ...(maximum === undefined ? {} : { maximum: { value: maximum } }), scale: 4, precision: 38 },
 });
+// All orders in this demo settle in EUR. Unit prices carry two extra decimal places.
+export const ORDER_MONEY = { currency: 'EUR', currencyPosition: 'after' } as const;
+export const ORDER_PRICE_MONEY = { ...ORDER_MONEY, precision: 2 } as const;
+export const ORDER_PRICE_POLICY = {
+    required: true, nullable: false, allowExponent: false,
+    constraints: { minimum: { value: '0' }, precision: 38 },
+} satisfies AurMoneyDecimalPolicy;
 export const ORDER_DECIMAL_RULES = Object.freeze({
     quantity: decimalRule('0.0001'),
-    price: decimalRule('0'),
+    price: createAurMoneyProfile(ORDER_PRICE_MONEY, ORDER_PRICE_POLICY).definition,
     discount: decimalRule('0', '100'),
 });
 

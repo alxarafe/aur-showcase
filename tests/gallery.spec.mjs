@@ -1,5 +1,5 @@
 import { menu } from './menu-locators.mjs';
-import { openFixture, openCustomerRow } from './navigation.mjs';
+import { openFixture, openCustomerRow, openShowcase } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 
@@ -7,7 +7,7 @@ test('publication gallery uses only fixed fictional fixtures across six installe
     const faults = [];
     page.on('pageerror', (error) => faults.push(error.message));
     page.on('console', (message) => { if (message.type() === 'error') faults.push(message.text()); });
-    await page.goto('/'); await openFixture(page);
+    await openShowcase(page, '/'); await openFixture(page);
     await expect(page.getByRole('textbox', { name: 'Nombre', exact: true })).toHaveValue('Taller del Norte');
     await expect(page.getByTestId('dirty')).toHaveText('Sin cambios pendientes');
     mkdirSync('/artifacts/gallery', { recursive: true });

@@ -14,11 +14,13 @@ interface View { readonly query: CatalogQuery; readonly selected: readonly strin
 })
 export class CatalogWorkspace {
     readonly catalog = input.required<CatalogId>();
+    readonly debug = input(false);
     readonly catalogChange = output<CatalogId>();
     readonly editCustomer = output<void>();
     readonly store = inject(BusinessStore);
     readonly t = inject(ShowcaseText).t;
-    readonly money = { kind:'currency', currency:'EUR', currencyDisplay:'code' } as const;
+    readonly money = { kind:'currency', currency:'EUR', currencyDisplay:'symbol', currencyPosition:'after' } as const;
+    readonly unitPrice = { ...this.money, precision:2 } as const;
     readonly integer = { kind:'integer' } as const;
     private readonly views = signal<Record<CatalogId,View>>({ customers:{query:{...EMPTY_QUERY},selected:[]}, suppliers:{query:{...EMPTY_QUERY},selected:[]}, families:{query:{...EMPTY_QUERY},selected:[]}, articles:{query:{...EMPTY_QUERY},selected:[]} });
     readonly view = computed(() => this.views()[this.catalog()]);
@@ -36,12 +38,12 @@ export class CatalogWorkspace {
         const actions=[{id:'close',label:t('closeRecord'),enabled:true}];
         if(item){
             const family=`${item.familia_id} · ${this.relations()['familyDescription']}`, supplier=`${item.proveedor_id} · ${this.relations()['supplierDescription']}`;
-            fields.push({id:'family',label:t('families'),value:family},{id:'supplier',label:t('suppliers'),value:supplier},{id:'price',label:t('price'),value:this.formatter.format(item.price,this.money)},{id:'stock',label:t('stock'),value:this.formatter.format(item.stock,this.integer)});
+            fields.push({id:'family',label:t('families'),value:family},{id:'supplier',label:t('suppliers'),value:supplier},{id:'price',label:t('price'),value:this.formatter.format(item.price,this.unitPrice)},{id:'stock',label:t('stock'),value:this.formatter.format(item.stock,this.integer)});
             actions.push({id:'family',label:family,enabled:true},{id:'supplier',label:supplier,enabled:true});
         }
         if(customer)fields.push({id:'credit',label:t('credit'),value:this.formatter.format(customer.credit,this.money)});
         if(email)fields.push({id:'email',label:t('email'),value:email});
-        return consultation('catalog-consult',t('recordDetail'),fields,actions,item?[{id:'exact',label:t('exact')}]:[]);
+        return consultation('catalog-consult',t('recordDetail'),fields,actions,item&&this.debug()?[{id:'exact',label:t('exact')}]:[]);
     });
     recordAction(id:string):void {
         const item=this.article();
@@ -67,7 +69,7 @@ export class CatalogWorkspace {
         if(this.catalog()==='customers') columns.push({ id:'code',field:'code',label:this.t('code') },{ id:'credit',field:'credit',label:this.t('credit'),valueFormat:this.money });
         if(this.catalog()==='articles') columns.push(...[
             { id:'family',field:'familyDescription',label:this.t('families') }, { id:'supplier',field:'supplierDescription',label:this.t('suppliers') },
-            { id:'price',field:'price',label:this.t('price'),valueFormat:this.money }, { id:'stock',field:'stock',label:this.t('stock'),valueFormat:this.integer },
+            { id:'price',field:'price',label:this.t('price'),valueFormat:this.unitPrice }, { id:'stock',field:'stock',label:this.t('stock'),valueFormat:this.integer },
         ]);
         return { id:this.catalog(), label:this.t(this.catalog()), selectable:true, emptyLabel:this.t('noRecords'), columns,
             rows:this.page().rows.map(row=>({ key:row.id,label:row.id,values:{ ...row,...related(this.store.data(),row), status:row.active?this.t('enabled'):this.t('inactive') } })) };
