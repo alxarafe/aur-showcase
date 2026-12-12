@@ -37,7 +37,9 @@ test('external menus keep logical focus, hierarchy and the actual customer draft
     await expect(business(page)).toHaveAttribute('open', '');
     await expect(disclosure(page)).toBeFocused();
     await activate(page, 'cyberpunk');
-    await expect(primary(page)).toHaveAttribute('data-showcase-menu', 'primary');
+    await expect(primary(page)).toHaveAttribute('data-aur-menu', 'primary');
+    await expect(page.locator('aur-cyberpunk-menu').filter({ has: primary(page) })).toHaveCount(1);
+    await expect(page.locator('showcase-menu')).toHaveCount(0);
     await expect(disclosure(page)).toBeFocused();
     await expect(business(page)).toHaveAttribute('open', '');
     expect(await name(page).evaluate((element, old) => element === old, editor)).toBe(true);
@@ -46,7 +48,7 @@ test('external menus keep logical focus, hierarchy and the actual customer draft
     await activate(page, 'showcase-custom');
     await expect(form(page)).toHaveClass('theme-showcase-custom');
     await expect(articles(page)).toBeFocused();
-    expect(await articles(page).evaluate((element, old) => element === old, localAction)).toBe(true);
+    expect(await articles(page).evaluate((element, old) => element === old, localAction)).toBe(false);
     await expect(business(page)).toHaveAttribute('open', '');
     await expect(menus(page)).toHaveCount(3);
     await activate(page, 'default');
@@ -72,6 +74,8 @@ test('external menus keep logical focus, hierarchy and the actual customer draft
 });
 
 test('external overflow retains open content and focus, admits keyboard close and blocks disabled account actions', async ({ page }) => {
+    await openShowcase(page, '/?debug=true&accountPlacement=overflow');
+    await openFixture(page);
     await activate(page, 'alternative');
     const more = page.getByRole('button', { name: 'Más menús', exact: true });
     const close = page.getByRole('button', { name: 'Cerrar menús', exact: true });
@@ -86,7 +90,8 @@ test('external overflow retains open content and focus, admits keyboard close an
     await expect(signOut).toBeDisabled();
     await close.focus();
     await activate(page, 'cyberpunk');
-    await expect(page.locator('showcase-menu-overflow')).toHaveCount(1);
+    await expect(page.locator('showcase-menu-overflow')).toHaveCount(0);
+    await expect(page.locator('aur-menu-overflow-presentation')).toHaveCount(1);
     await expect(more).toHaveAttribute('aria-expanded', 'true');
     await expect(close).toBeFocused();
     await expect(group).toHaveAttribute('open', '');
@@ -96,7 +101,7 @@ test('external overflow retains open content and focus, admits keyboard close an
     await activate(page, 'showcase-custom');
     await expect(form(page)).toHaveClass('theme-showcase-custom');
     await expect(profile).toBeFocused();
-    expect(await profile.evaluate((element, old) => element === old, localProfile)).toBe(true);
+    expect(await profile.evaluate((element, old) => element === old, localProfile)).toBe(false);
     await expect(more).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('Escape');
     await expect(more).toBeFocused();
@@ -104,12 +109,13 @@ test('external overflow retains open content and focus, admits keyboard close an
     await expect(account).not.toBeVisible();
     await activate(page, 'default');
     await expect(page.locator('showcase-menu-overflow')).toHaveCount(0);
-    await expect(more).toHaveCount(0);
-    await expect(page.locator('header').getByRole('navigation', { name: 'Cuenta', exact: true })).toBeVisible();
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await more.click();
     await expect(group).toHaveAttribute('open', '');
     await expect(signOut).toBeDisabled();
-    await group.locator('summary').press('Escape');
-    await expect(group).not.toHaveAttribute('open', '');
-    await expect(group.locator('summary')).toBeFocused();
+    await profile.focus();
+    await page.keyboard.press('Escape');
+    await expect(more).toBeFocused();
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
     await expect(name(page)).toHaveValue('Taller del Norte');
 });

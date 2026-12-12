@@ -19,7 +19,8 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
 test('three typed menus retain hierarchical destinations, current selection, overflow keyboard access and form across six shells', async ({ page }) => {
-    await openShowcase(page, '/?debug=true'); await openFixture(page);
+    await openShowcase(page, '/?debug=true&accountPlacement=overflow'); await openFixture(page);
+    await expect(picker(page).locator('option[value="vintage"]')).toHaveText('HAL NR/1');
     await name(page).fill('Documento conservado');
     const original = await snapshot(page); const node = await name(page).elementHandle();
     const fieldNode = await nameField(page).elementHandle();
@@ -116,4 +117,32 @@ test('startup contexts validate optional preference and never persist it', async
     }
     await openShowcase(page, '/'); await openFixture(page); await expect(picker(page)).toHaveValue('default');
     expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local:0, session:0 });
+});
+
+test('common semantic menu placements keep account and debug actions reachable across six themes', async ({ page }) => {
+    test.setTimeout(60000);
+    for (const id of themes) {
+        await openShowcase(page, '/?theme=' + id);
+        const account = menu(page, 'account');
+        const group = menuGroup(account, 'account-options');
+        await expect(menus(page)).toHaveCount(2);
+        await expect(account).toHaveAccessibleName('Cuenta');
+        await expect(account).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Más menús', exact: true })).toHaveCount(0);
+        await group.locator('summary').press('Enter');
+        await expect(group).toHaveAttribute('open', '');
+        await expect(account.getByRole('button', { name: 'Perfil (simulación)', exact: true })).toBeVisible();
+        await expect(account.getByRole('button', { name: 'Salir (simulación no disponible)', exact: true })).toBeDisabled();
+        await group.locator('summary').press('Enter');
+        await expect(group).not.toHaveAttribute('open', '');
+        await page.getByRole('checkbox', { name: 'Modo de depuración', exact: true }).check();
+        await openDefaultNavigation(page);
+        await expect(menus(page)).toHaveCount(3);
+        await expect(page.getByRole('button', { name: 'Más menús', exact: true })).toHaveCount(0);
+        await expect(secondary(page)).toBeVisible();
+        await secondary(page).getByRole('button', { name: 'Diagnóstico de revisión', exact: true }).click();
+        await expect(page.getByTestId('active-theme')).toHaveText(id);
+        await expect(account).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
 });

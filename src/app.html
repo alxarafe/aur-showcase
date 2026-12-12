@@ -1,14 +1,12 @@
 <aur-theme-shell [heading]="heading" [content]="content" [footer]="footer"
     [menus]="menus()" [menuPlacements]="menuPlacements()" (menuSelected)="selectMenu($event)" />
 <ng-template #heading>
-    <div class="app-heading" [class.default-review]="theme.current().id === 'default'">
+    <div class="app-heading">
         <div><p class="eyebrow">{{ t('brand') }}</p><h1 class="showcase-owned-heading">{{ screenTitle() }}</h1><p class="subtitle">{{ t('subtitle') }}</p></div>
-        @if (theme.current().id === 'default') {
-            <button type="button" class="settings-toggle" [attr.aria-expanded]="settingsOpen()"
-                aria-controls="showcase-settings" (click)="settingsOpen.set(!settingsOpen())">
-                <span aria-hidden="true">⚙</span> <span class="settings-label">{{ t('settings') }}</span>
-            </button>
-        }
+        <button type="button" class="settings-toggle" [attr.aria-expanded]="settingsOpen()"
+            aria-controls="showcase-settings" (click)="settingsOpen.set(!settingsOpen())">
+            <span aria-hidden="true">⚙</span> <span class="settings-label">{{ t('settings') }}</span>
+        </button>
         <div id="showcase-settings" class="settings-controls" [class.settings-open]="settingsOpen()">
             <label class="theme-picker">{{ t('language') }}
                 <select [attr.aria-label]="t('language')" [value]="i18n.language()" (change)="changeLanguage($any($event.target).value)">
@@ -39,7 +37,7 @@
     </div>
 </ng-template>
 <ng-template #content>
-    <div class="page-content" [class.default-review]="theme.current().id === 'default'">
+    <div class="page-content">
         <showcase-orders [hidden]="screen() !== 'orders'" [listRequest]="ordersRequest()" [debug]="debug()" />
         <section [hidden]="screen() !== 'inicio'" [attr.aria-label]="t('home')" data-testid="home">
             <h2 class="showcase-owned-heading">{{ t('home') }}</h2><p [hidden]="!debug()">{{ t('businessSimulation') }}</p>
@@ -102,4 +100,4 @@
         </aside>
     </div>
 </ng-template>
-<ng-template #footer><p class="app-footer" [class.default-review]="theme.current().id === 'default'">{{ t(debug() ? 'footer' : 'demoFooter') }}</p></ng-template>
+<ng-template #footer><p class="app-footer">{{ t(debug() ? 'footer' : 'demoFooter') }}</p></ng-template>

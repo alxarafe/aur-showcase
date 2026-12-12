@@ -2,48 +2,37 @@
 
 [Español](README_es.md)
 
-A simulated business application for exploring [Angular UI Runtime (AUR)](https://github.com/alxarafe/angular-ui-runtime). Try forms, master-data lists, sales orders, related documents, themes and regional formatting through AUR's public APIs. All data is fictional; there is no backend or production ERP.
+Explore [Angular UI Runtime (AUR)](https://github.com/alxarafe/angular-ui-runtime) through a sample business application. Browse customers and products, edit orders and related records, and change the theme, language and regional formats while the application is running.
 
-## Requirements
+The application uses fictional data and requires no database or backend. It demonstrates how the same business interface can use different themes without rewriting its business logic.
 
-Linux/WSL2, Git, Bash, GNU core utilities, Docker Engine and internet access on the first run. No host Node.js, npm or Angular CLI is needed.
+## Try it with Docker
 
-## Installation
+Requirements: Linux or WSL2, Git, Bash, GNU utilities, Docker Engine and internet access on the first run. No host Node.js, npm or Angular CLI is required.
 
-```bash
-git clone https://github.com/alxarafe/aur-showcase.git
-cd aur-showcase
-```
+**Current prerelease:** the AUR packages are not published yet. A fresh clone requires building the pinned AUR revision once. Standalone startup is a goal for the 0.9 release, not a current capability.
 
-A clean clone does not include the seven private AUR archives. Follow the [installation guide](docs/getting-started.md#apf-installation-and-provenance) to build the exact pinned AUR revision in a sibling checkout, then run:
+Run the following from a directory where neither repository exists:
 
 ```bash
-./bin/fetch-packages
+git clone https://github.com/alxarafe/aur-showcase.git &&
+git clone https://github.com/alxarafe/angular-ui-runtime.git &&
+AUR_COMMIT=$(sed -n 's/^ *"commit": "\([0-9a-f]\{40\}\)",$/\1/p' aur-showcase/package-inventory.json) &&
+git -C angular-ui-runtime checkout --detach "$AUR_COMMIT" &&
+(cd angular-ui-runtime && ./bin/pack) &&
+cd aur-showcase &&
+AUR_ARTIFACTS_DIR="$(realpath ../angular-ui-runtime/artifacts/exports/current)" ./bin/dev
 ```
 
-## Run with Docker
+Open <http://localhost:4200>. Stop with Ctrl+C. On later runs, use `./bin/dev` from the Showcase directory.
 
-```bash
-./bin/dev
-```
+Start with **Edit CLI-001** on the home screen and try changing the theme while editing a customer.
 
-Open <http://localhost:4200>. Stop with Ctrl+C.
+## Learn more
 
-## Tests
-
-```bash
-./bin/check
-./bin/audit
-```
-
-The first command verifies installation, build and browser behavior; the second checks publication hygiene.
-
-## Documentation
-
-- [Documentation index](docs/README.md)
-- [Installation and package provenance](docs/getting-started.md)
-- [Screenshots and themes](docs/screenshots/README.md)
-- [Consumer guide](docs/consumer-guide.md)
+- [Consumer guide](docs/consumer-guide.md) · [Screenshots and themes](docs/screenshots/README.md)
+- [Installation and development](docs/getting-started.md) · [Documentation](docs/README.md)
+- `./bin/check`: application and browser tests. `./bin/audit`: publication hygiene checks.
 
 ## License
 

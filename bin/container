@@ -3,10 +3,23 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 mode="${1:?mode required}"
 archives="${AUR_ARTIFACTS_DIR:-$(dirname "$root")/angular-ui-runtime/artifacts/exports/current}"
+if [[ "$mode" == import ]]; then
+  if [[ -z "${AUR_ARTIFACTS_DIR:-}" || ! -d "$AUR_ARTIFACTS_DIR" ]]; then
+    echo "Import requires an explicit existing AUR_ARTIFACTS_DIR." >&2
+    exit 1
+  fi
+  if [[ ! "${AUR_EXPECTED_COMMIT:-}" =~ ^[a-f0-9]{40}$ ]]; then
+    echo "Import requires AUR_EXPECTED_COMMIT (full Git commit SHA)." >&2
+    exit 1
+  fi
+  archives="$(cd "$AUR_ARTIFACTS_DIR" && pwd -P)"
+  echo "AUR import source: $archives"
+fi
 mounts=()
 if [[ -d "$archives" ]]; then mounts+=(--mount "type=bind,src=$archives,dst=/archives,readonly"); fi
 if [[ "$mode" == import || "$mode" == fetch ]]; then
   exec docker run --rm --init --user "$(id -u):$(id -g)" --env HOME=/tmp \
+    --env "AUR_EXPECTED_COMMIT=${AUR_EXPECTED_COMMIT:-}" \
     --env "AUR_FACADE_VERSION=${AUR_FACADE_VERSION:-0.1.0-alpha.1}" \
     --env "AUR_RUNTIME_VERSION=${AUR_RUNTIME_VERSION:-0.3.0-alpha.3}" \
     --env "AUR_THEME_VERSION=${AUR_THEME_VERSION:-0.1.0-alpha.3}" \

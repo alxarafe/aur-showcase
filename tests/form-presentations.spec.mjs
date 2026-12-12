@@ -69,7 +69,8 @@ test('the consumer tab presentation preserves keyboard selection, panel referenc
     await expect(panel).toHaveAttribute('aria-labelledby', await contact.getAttribute('id'));
     await activate(page, 'cyberpunk');
     await expect(form(page)).toHaveClass('theme-cyberpunk');
-    await expect(form(page).locator('showcase-form-tabs .showcase-form-tablist')).toBeVisible();
+    await expect(form(page).locator('showcase-form-tabs')).toHaveCount(0);
+    await expect(form(page).locator('aur-form-tabs-presentation').getByRole('tablist')).toBeVisible();
     await expect(contact).toBeFocused();
     await expect(contact).toHaveAttribute('aria-controls', panelId);
     await contact.press('End');

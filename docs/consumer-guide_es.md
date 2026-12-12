@@ -82,10 +82,10 @@ republica AUR. La definición efectiva de `src/themes/presentations.ts` combina
   editor no sustituye todos los artefactos de campo.
 - Los otros 12 artefactos y los iconos oficiales recurren a Default cuando se
   solicitan. Default permanece registrado como respaldo técnico, incluso en
-  marca blanca. La composición local Cyberpunk aporta barra de comandos,
-  pestañas, menús e interruptor; Custom, navegación contextual y Activo
-  segmentado. Ambos shells locales admiten los menús tipados de esta aplicación,
-  no el árbol de navegación tradicional general.
+  marca blanca. Cyberpunk utiliza su shell y menú tipado oficiales, con respaldo
+  de Default para los puertos no registrados. Su interruptor opcional Activo
+  se conserva hasta migrar el BOOLEAN documental. Custom aporta navegación
+  contextual, pestañas y menús propios y Activo segmentado.
 - `src/main.ts` registra las seis definiciones con `provideThemeRuntime`.
   `activateAllowedTheme` aplica la política del consumidor antes de llamar a
   `ThemeService.activate`; la disponibilidad no es una frontera de seguridad.
@@ -162,7 +162,7 @@ solo un commit local; ningún script crea remotos, hace push ni publica.
 ## Diversidad real de presentación
 
 Revisa Default, Cyberpunk y Showcase Custom: muestran navegación lateral de
-referencia, una barra horizontal y un menú contextual desplegable, respectivamente.
+referencia, un menú horizontal de neón y un menú contextual desplegable, respectivamente.
 En Activo aparecen checkbox, interruptor y selector segmentado Sí/No. Los tres
 cambian el booleano real de la **misma sesión de edición**, no una copia visual.
 Se conservan los seis temas, las rutas de valores, el layout, las reglas de
@@ -191,7 +191,7 @@ La distribución instalada procede del commit limpio de AUR
 los archivos, la procedencia, las huellas SHA-256 del inventario y las integridades
 SHA-512 del lockfile. Genera los APF con el `bin/pack` oficial y Docker en una
 copia limpia independiente. Para una actualización intencionada usa
-`AUR_ARTIFACTS_DIR=/ruta/build-limpio/artifacts ./bin/import-packages`; para restaurar
+`AUR_ARTIFACTS_DIR=/ruta/build-limpio/artifacts AUR_EXPECTED_COMMIT=<sha-completo> ./bin/import-packages`; para restaurar
 exactamente lo fijado usa `fetch-packages`. Un nombre y una versión iguales no
 permiten reutilizar archivos con huellas diferentes.
 
@@ -277,7 +277,7 @@ Este apartado sustituye las descripciones anteriores de navegación legacy y sus
 
 Los resúmenes nativos permiten desplegar los futuros destinos. Se identifican expresamente como simulaciones y no implementan operaciones empresariales, inicio de sesión ni gestión de cuentas. La selección usa identidades de menú y elemento, independientes del texto traducido. El consumidor rechaza elementos y antecesores deshabilitados, además de las comprobaciones de los controles AUR.
 
-Los shells derivados de Default muestran el menú principal junto al contenido. El shell local Cyberpunk proyecta la región en su barra horizontal; Showcase Custom la proyecta dentro de su región contextual plegable. Ambos conservan las herramientas en la cabecera. `ThemeShellOutlet` mantiene el contenido: cambiar de tema o destino no recrea `DocumentSession` ni el formulario Clientes. Se conservan el destino seleccionado y los despliegues jerárquicos. Cuenta permanece accesible mediante «Más menús» de AUR; Escape cierra el overflow y devuelve el foco al botón de apertura.
+Los shells derivados de Default muestran el menú principal junto al contenido. El shell oficial Cyberpunk proyecta el menú principal en su barra de neón; Showcase Custom lo proyecta dentro de su región contextual plegable. Las herramientas de revisión siguen las regiones de cada shell. `ThemeShellOutlet` mantiene el contenido: cambiar de tema o destino no recrea `DocumentSession` ni el formulario Clientes. Se conservan el destino seleccionado y los despliegues jerárquicos. Cuenta permanece accesible mediante «Más menús» de AUR; Escape cierra el overflow y devuelve el foco al botón de apertura.
 
 Limitaciones reales de esta revisión: los menús tipados usan `MenuView`, propiedad del host, y no los overrides legacy `ThemeArtifact.Navigation`. El shell todavía debe declarar los bindings públicos de presentación legacy (AUR suministra un árbol vacío en modo tipado), sin renderizar navegación legacy. El shell decide las regiones de proyección; ese puerto legacy no permite elegir otro renderizador tipado. La jerarquía utiliza listas y details/summary nativos, no una barra ARIA de aplicación con navegación mediante flechas. Las ubicaciones inexistentes o no disponibles van al overflow obligatorio del host. Ese overflow está fuera del shell reemplazable y no es un popup distinto para cada tema. Las capturas versionadas muestran la navegación anterior y no constituyen aprobación visual de este cambio.
 

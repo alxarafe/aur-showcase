@@ -1,32 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0. Local composition of public AUR ports. */
-showcase-cyber-shell, showcase-context-shell { display:block; min-width:0; }
-.showcase-cyber-shell {
-    --theme-text:#eef3ff; --theme-muted:#b4c0db; --theme-border:#354568; --theme-focus:#70fff0;
-    background:#101728; color:#eef3ff; color-scheme:dark; min-height:100vh; font-family:system-ui,sans-serif;
-}
-.showcase-cyber-shell > header { padding:1.5rem clamp(1rem,5vw,4rem); border-bottom:1px solid #354568; background:#151f36; }
-.showcase-cyber-shell > main { padding:1rem clamp(.25rem,3vw,2rem); min-width:0; }
-.showcase-cyber-shell .command-bar { padding:.5rem clamp(1rem,5vw,4rem); background:#071e2b; border-bottom:2px solid #70fff0; }
-.showcase-cyber-nav { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; }
-.showcase-cyber-nav .nav-caption { color:#70fff0; font-size:.875rem; letter-spacing:.12em; }
-/* The shell owns the region wrapper; all menu controls and their lists belong
-   to the local public menu presentation, not to the runtime's retained outlet. */
-.showcase-cyber-nav .showcase-nav-content { flex:1; min-width:0; max-width:100%; }
-.theme-cyberpunk showcase-menu, .theme-cyberpunk showcase-menu-overflow {
-    --showcase-menu-ink:#d5fff9; --showcase-menu-border:#446e7b;
-    --showcase-menu-surface:#153140; --showcase-menu-current:#087d75; --showcase-menu-current-ink:white;
-    --aur-focus-color:#70fff0; --aur-focus-width:3px; --aur-focus-offset:3px;
-}
-.theme-cyberpunk .showcase-menu .showcase-menu-root { display:flex; flex-wrap:wrap; align-items:flex-start; gap:.4rem; }
-.theme-cyberpunk .showcase-menu[data-showcase-menu='account'] .showcase-menu-root { display:grid; }
-.showcase-cyber-shell .eyebrow { color:#70fff0; }
-.showcase-cyber-shell .state-pill { border-radius:.3rem; color:#70fff0; }
-.showcase-cyber-shell .page-content { max-width:1240px; }
-.showcase-cyber-shell aur-form { --aur-selected-surface:#087d75; --aur-selected-text:white; }
-/* Consumer-owned tab markup, shared with Showcase Custom. */
-.theme-cyberpunk .showcase-form-tablist { border-bottom:2px solid #446e7b; }
-.theme-cyberpunk .showcase-form-tab { color:var(--aur-control-text,#eef3ff); background:#151f36; border:1px solid #446e7b; border-radius:.3rem; }
-.theme-cyberpunk .showcase-form-tab[aria-selected='true'] { color:var(--aur-selected-text,white); background:var(--aur-selected-surface,#087d75); font-weight:700; border-bottom:2px solid #70fff0; }
+showcase-context-shell { display:block; min-width:0; }
 .showcase-context-shell {
     --theme-text:#23332b; --theme-muted:#566158; --theme-border:#c9bda7; --theme-focus:#a44a1f;
     min-height:100vh; background:#f6f0e4; color:#23332b; color-scheme:light;
@@ -51,9 +24,8 @@ showcase-cyber-shell, showcase-context-shell { display:block; min-width:0; }
 }
 .showcase-context-nav .showcase-menu { padding:.25rem; }
 .showcase-context-shell .page-content { padding-top:0; }
-.showcase-context-shell footer, .showcase-cyber-shell footer { padding:1rem; }
+.showcase-context-shell footer { padding:1rem; }
 @media (max-width:600px) {
-    .showcase-cyber-nav { gap:.4rem; }.showcase-cyber-nav .nav-caption { width:100%; }
     .showcase-context-nav { width:100%; }.showcase-context-shell .context-caption { line-height:1.5; }
 }
 

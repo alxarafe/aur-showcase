@@ -12,6 +12,9 @@ export async function openDefaultNavigation(page) {
     await page.locator('.app-heading').waitFor({ state: 'visible' });
     const toggle = page.locator('aur-default-shell .aur-default-navigation-toggle');
     if (await toggle.isVisible() && !(await toggle.locator('..').evaluate(panel => panel.open))) await toggle.click();
+    // The official Cyberpunk primary menu owns its mobile disclosure.
+    const cyberToggle = page.locator('aur-cyberpunk-menu .aur-cyberpunk-primary-toggle');
+    if (await cyberToggle.isVisible() && !(await cyberToggle.locator('..').evaluate(panel => panel.open))) await cyberToggle.click();
 }
 export async function openShowcase(page, url = '/') {
     await page.goto(url);

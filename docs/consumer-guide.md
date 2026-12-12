@@ -52,10 +52,10 @@ combines `SHOWCASE_CUSTOM_THEME` with a contextual shell and the Activo control.
   the public outlet; a registered editor does not replace every field artifact.
 - The remaining 12 artifacts and official icons resolve through Default when
   requested. Default stays registered as the technical fallback, including in
-  white-label mode. The local Cyberpunk composition supplies a command-bar
-  shell, tabs, menus and switch; Custom supplies contextual navigation and a
-  segmented Activo control. Both local shells support this application's typed
-  menus, not the general legacy navigation tree.
+  white-label mode. Cyberpunk uses its official shell and typed menu, with
+  Default fallback for unregistered ports. Its local optional Activo switch
+  is retained until the official document BOOLEAN migration. Custom supplies
+  contextual navigation, consumer tabs, menus and a segmented Activo control.
 - `src/main.ts` registers the six definitions with `provideThemeRuntime`.
   `activateAllowedTheme` enforces consumer selection policy before calling
   `ThemeService.activate`; availability is not a security boundary.
@@ -176,7 +176,7 @@ publication. No script creates a remote, pushes, publishes packages or deploys.
 ## Presentation diversity
 
 Default, Cyberpunk and Showcase Custom demonstrate a reference sidebar, horizontal
-command bar and contextual navigation respectively. Activo is a checkbox, switch
+neon rail and contextual navigation respectively. Activo is a checkbox, switch
 or segmented native radio group; all edit the **same real boolean document slot**.
 The same field catalogue, paths, layout, validation and DocumentSession apply to
 all six themes. The i18n task was an earlier APF delivery; the current pin is in
@@ -197,7 +197,7 @@ The installed distribution now comes from clean AUR commit
 `package-inventory.json` records the new source fingerprint and six SHA-256 values,
 and `package-lock.json` records the new SHA-512 npm integrities. Always build in a
 separate clean clone or detached worktree. The official `bin/pack` runs in Docker.
-Use `AUR_ARTIFACTS_DIR=/path/to/clean-build/artifacts ./bin/import-packages` for an
+Use `AUR_ARTIFACTS_DIR=/path/to/clean-build/artifacts AUR_EXPECTED_COMMIT=<full-commit-sha> ./bin/import-packages` for an
 intentional distribution update; use `fetch-packages` for exact restoration.
 Equal archive names/versions never authorize reuse of different bytes.
 
@@ -288,7 +288,7 @@ This section supersedes earlier legacy-navigation descriptions and gallery layou
 
 Use the native hierarchy summaries to expand future destinations. These destinations explicitly identify themselves as simulations; they implement no business actions, login or account management. Menu identity and item identity determine action resolution, independently of translated labels. Disabled ancestors and items are rejected by the consumer resolver as well as by AUR's controls.
 
-Default-derived shells place the main menu beside the content. The local Cyberpunk shell projects that region into its horizontal command bar; Showcase Custom projects it inside its collapsible contextual region. Both keep review tools in the header. Main content is retained by `ThemeShellOutlet`; switching themes or destinations does not recreate `DocumentSession` or the Clientes form. Hierarchy expansion and selected destination survive hot switching. Account stays reachable through AUR's translated “More menus” control; Escape closes overflow and returns focus to its toggle.
+Default-derived shells place the main menu beside the content. The official Cyberpunk shell projects the primary menu into its neon navigation rail; Showcase Custom projects it inside its collapsible contextual region. Review tools follow the respective shell regions. Main content is retained by `ThemeShellOutlet`; switching themes or destinations does not recreate `DocumentSession` or the Clientes form. Hierarchy expansion and selected destination survive hot switching. Account stays reachable through AUR's translated “More menus” control; Escape closes overflow and returns focus to its toggle.
 
 Real limits of this AUR revision: typed menus use the host-owned `MenuView`, not the legacy `ThemeArtifact.Navigation` overrides. Shells must still declare the public legacy presentation input/output bindings (AUR supplies an empty tree in typed mode); they render no legacy navigation. Shells control projection regions; they cannot select a different typed-menu renderer through that legacy port. Hierarchy uses native details/summary and lists, not an ARIA application menubar with arrow-key traversal. Missing/unavailable placements go to the mandatory host overflow rather than disappearing. That overflow is outside the replaceable shell and is not a per-theme popup. Existing curated screenshots illustrate the earlier navigation and are not visual approval of this change.
 
@@ -413,8 +413,12 @@ selection identities, exact order totals, simulated order-adapter selection,
 order JSON and repeated simulation notes are hidden. The standalone review screens and Review tools are available only in debug mode.
 Normal mode retains useful selection counts and page totals, but hides internal
 range anchors and offsets through the list grid's `technicalDetails` input.
-Default places the account menu in the top bar in both modes. The overflow
-exercise remains covered independently in other theme fixtures. The normal footer still identifies the sample data. The toggle does not replace sessions,
+In both modes, Showcase requests the same public menu regions for every theme:
+primary navigation before the navigation content, review tools after it (debug
+only), and account in top-bar actions. AUR resolves any unavailable region.
+Use `?accountPlacement=overflow` to deliberately leave account unassigned and
+exercise AUR overflow independently of theme selection. The normal footer still
+identifies the sample data. The toggle does not replace sessions,
 change validation or alter document values. Invalid input recovery and ordinary
 validation feedback remain available in either mode. This is a presentation
 choice for fictional fixtures, not a security or authorization mechanism. AUR
