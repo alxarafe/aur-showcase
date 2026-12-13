@@ -167,5 +167,17 @@
   "orderSort_number": "Numéro croissant",
   "orderSort_number-desc": "Numéro décroissant",
   "orderSort_date": "Date croissante",
-  "relatedReadOnly": "Document initial indépendant en consultation. Aucune génération ni réconciliation."
+  "relatedReadOnly": "Document initial indépendant en consultation. Aucune génération ni réconciliation.",
+  "orderCreditAction": "Consulter le crédit client (simulation)",
+  "orderPriceAction": "Actualiser le prix catalogue (simulation)",
+  "orderAction_pending": "Consultation…",
+  "orderAction_blocked": "Action bloquée : vérifiez les paramètres.",
+  "orderAction_stale": "Réponse ignorée : le brouillon ou la vue a changé.",
+  "orderAction_failed": "Échec de l’opération simulée.",
+  "orderAction_price": "Prix catalogue appliqué au brouillon.",
+  "orderAction_credit": "Crédit client disponible :",
+  "orderClearSelection": "Effacer la sélection de commandes",
+  "orderSelectedTotal": "Calculer le total des commandes sélectionnées",
+  "orderSelectedTotalResult": "Total enregistré des commandes sélectionnées",
+  "orderOpenRelated": "Ouvrir le document associé"
 }

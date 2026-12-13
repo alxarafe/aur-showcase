@@ -38,7 +38,7 @@
 </ng-template>
 <ng-template #content>
     <div class="page-content">
-        <showcase-orders [hidden]="screen() !== 'orders'" [listRequest]="ordersRequest()" [debug]="debug()" />
+        <showcase-orders [hidden]="screen() !== 'orders'" [active]="screen() === 'orders'" [listRequest]="ordersRequest()" [debug]="debug()" />
         <section [hidden]="screen() !== 'inicio'" [attr.aria-label]="t('home')" data-testid="home">
             <h2 class="showcase-owned-heading">{{ t('home') }}</h2><p [hidden]="!debug()">{{ t('businessSimulation') }}</p>
             <dl class="metrics">@for (item of indicators(); track item.id) {

@@ -1,8 +1,9 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { DocumentSession, createDocumentState, FormComposition, FormSlot, FeedbackSummary, ListGrid, AurFormattedValue, AurFormatter,
     bindDocumentEditor, applyDocumentFieldIntent, applyDocumentCollectionIntent, updateFormInteraction,
+    resolveDocumentAction, resolveDetailGridAction, type DocumentActionResult, type DetailGridActionSelection,
     type FormViewState, type FormFieldEdit, type DetailGridEdit, type DetailGridChange, type DetailGridContext,
-    type ListGridContext, type ListQuery, type ListQueryChange, type ListPageChange, type ListSelectionChange,
+    type ListGridActionSelection, type ListGridContext, type ListQuery, type ListQueryChange, type ListPageChange, type ListSelectionChange,
     type ListSelectionRangeChange, type ValuePath, type EditorFeedback, type DocumentSaveOutcome } from '@alxarafe/aur';
 import { BusinessStore } from '../business/store';
 import { consultation, relation } from '../business/consultation';
@@ -12,6 +13,8 @@ import { focusSubmissionErrors } from '../save-feedback';
 import { ORDER_DEFINITION, HEADER_FIELDS, LINE_FIELDS, orderLayout, orderPlan } from './definition';
 import { ORDER_MONEY } from './decimal';
 import { ORDER_SEEDS, path, newLine, orderDocument, lines, amount, orderTotal } from './model';
+import { creditAction, priceAction, simulateOrderAction, executeOrderAction, type OrderActionFeedback } from './business-actions';
+import { resolveOrderListAction, withRelatedActions, relatedActionKey, type OrderListResult } from './list-actions';
 type Route = { kind: 'list' | 'order' | 'delivery' | 'invoice'; id: string };
 @Component({
     selector: 'showcase-orders',
@@ -33,17 +36,48 @@ export class OrderWorkspace {
     readonly mode=signal('accept');
     readonly message=signal('initial');
     readonly confirming=signal(false);
+    readonly active=input(true);
+    readonly actionPending=signal(false);
+    readonly actionFeedback=signal<OrderActionFeedback>({kind:'idle'});
+    readonly credit=computed(()=>{const feedback=this.actionFeedback();return feedback.kind==='credit'?feedback:undefined;});
+    private readonly actionEnabled=computed(()=>this.active()&&!this.locked()&&!this.confirming()&&!this.actionPending());
     readonly money={kind:'currency',...ORDER_MONEY} as const;
     readonly total=computed(()=>orderTotal(this.state().current));
     readonly definition=computed(()=>({...ORDER_DEFINITION,label:this.t('orderEditor'),actions:[
         {id:'back',icon:'back' as const,label:this.t('backToOrders'),enabled:true},
         {id:'save',icon:'save' as const,label:this.t('saveOrder'),enabled:!this.locked()&&!this.confirming()},
         {id:'discard',icon:'undo' as const,label:this.t('discardOrder'),enabled:!this.locked()&&!this.confirming()&&this.state().dirty},
+        creditAction(this.t('orderCreditAction'),this.actionEnabled()),
     ]}));
     editorAction(id:string):void {
         if(id==='back')this.route.set({kind:'list',id:''});
         else if(id==='save')void this.save();
         else if(id==='discard'&&this.state().dirty)void this.discard();
+        else if(id==='query-customer-credit')void this.businessAction(()=>resolveDocumentAction({
+            definition:this.definition(),actionId:id,state:this.session.state,plan:this.plan(),
+        }));
+    }
+    collectionAction(selection:DetailGridActionSelection):void {
+        if(selection.collectionId!=='lines'||selection.actionId!=='refresh-line-price'||selection.rowKey===undefined)return;
+        void this.businessAction(()=>resolveDetailGridAction({
+            definition:this.definition(),context:this.collections().lines,selection,state:this.session.state,plan:this.plan(),
+        }));
+    }
+    private async businessAction(resolve:()=>DocumentActionResult):Promise<void> {
+        const route=this.route();
+        if(!this.actionEnabled()||route.kind!=='order'||route.id!=='PED-001')return;
+        const result=resolve(),catalogs=this.store.data();
+        this.actionPending.set(true);
+        this.actionFeedback.set({kind:'pending'});
+        try {
+            const feedback=await executeOrderAction(this.session,result,async intent=>{
+                await new Promise(resolve=>setTimeout(resolve,500));
+                return simulateOrderAction(intent,catalogs);
+            },()=>!this.owner.destroyed&&this.active()&&this.route()===route&&!this.confirming());
+            if(!this.owner.destroyed)this.actionFeedback.set(feedback);
+        } finally {
+            if(!this.owner.destroyed)this.actionPending.set(false);
+        }
     }
     readonly layout=computed(()=>orderLayout(this.t));
     readonly plan=computed(()=>orderPlan(this.store.data()));
@@ -67,6 +101,7 @@ export class OrderWorkspace {
             ...(id==='customer_id'?{selector:{options:data.customers.map(row=>choice(row.id,`${row.id} · ${row.description}`)),previous:false,next:false}}:{}),
             ...(id==='status'?{selector:{options:['draft','confirmed','cancelled'].map(value=>choice(value,this.t('orderStatus_'+value))),previous:false,next:false}}:{}),
         }])),collections:{lines:{label:this.t('orderLines'),rowLabel:row=>row.key,columns:LINE_FIELDS.map(id=>({id,field:id,label:this.t('order_'+id),artifact:id==='article_id'?'field.ENUM':'field.DECIMAL'})),
+            rowActions:()=>[priceAction(this.t('orderPriceAction'),this.actionEnabled())],
             fields:{article_id:{selector:{options:data.articles.map(row=>choice(row.id,`${row.id} · ${row.description}`)),previous:false,next:false}},discount:{numericUnit:'percent'}}}}});
     });
     readonly feedback=computed<readonly EditorFeedback[]>(()=>{
@@ -158,10 +193,38 @@ export class OrderWorkspace {
         if(offset!==undefined)this.queryState.update(q=>({...q,offset}));
     }
     selection(intent:ListSelectionChange):void {
+        this.listActionResult.set(undefined);
         this.selected.update(keys=>selectListKey(keys,this.page().rows,intent));
     }
     range(intent:ListSelectionRangeChange):void {
+        this.listActionResult.set(undefined);
         this.selected.update(keys=>selectListRange(keys,this.page().rows,intent));
+    }
+    readonly listActionResult=signal<Extract<OrderListResult,{kind:'total'|'rejected'}>|undefined>(undefined);
+    readonly listWithActions=computed<ListGridContext>(()=>({
+        ...this.list(),
+        actions:[{id:'clear-order-selection',label:this.t('orderClearSelection'),enabled:this.active()&&this.route().kind==='list'&&this.selected().length>0}],
+        selectionActions:[{id:'total-selected-orders',label:this.t('orderSelectedTotal'),enabled:this.active()&&this.route().kind==='list'&&this.selected().length>0}],
+    }));
+    listAction(selection:ListGridActionSelection):void {
+        if(!this.active()||this.route().kind!=='list')return;
+        const result=resolveOrderListAction(selection,this.store.orders(),this.selected());
+        if(result.kind==='clear'){
+            this.selected.set([]);
+            this.listActionResult.set(undefined);
+        }else if(result.kind!=='ignored')this.listActionResult.set(result);
+    }
+    private relatedGridActive(tab:'deliveries'|'invoices'):boolean {
+        const route=this.route(),view=this.view();
+        return this.active()&&route.kind==='order'&&route.id==='PED-001'&&view.selectedTab===tab&&
+            !view.sections?.find(section=>section.tabId===tab&&section.sectionId===tab+'-section')?.collapsed;
+    }
+    readonly deliveryActions=computed(()=>withRelatedActions(this.deliveries(),this.t('orderOpenRelated'),this.relatedGridActive('deliveries')));
+    readonly invoiceActions=computed(()=>withRelatedActions(this.invoices(),this.t('orderOpenRelated'),this.relatedGridActive('invoices')));
+    editorRelatedAction(kind:'delivery'|'invoice',selection:ListGridActionSelection):void {
+        if(!this.relatedGridActive(kind==='delivery'?'deliveries':'invoices'))return;
+        const key=relatedActionKey(selection,kind==='delivery'?this.deliveryActions():this.invoiceActions());
+        if(key!==undefined)this.consult(kind,key);
     }
     readonly list=computed<ListGridContext>(()=>({id:'orders',label:this.t('orders'),selectable:true,columns:[{id:'number',field:'number',label:this.t('order_number')},{id:'customer',field:'customer',label:this.t('order_customer_id')},{id:'date',field:'date',label:this.t('order_date'),valueFormat:{kind:'date'}},{id:'status',field:'status',label:this.t('order_status')},{id:'total',field:'total',label:this.t('orderTotal'),money:ORDER_MONEY}],rows:this.page().rows.map(order=>({key:order.id,label:order.id,values:{number:order.number,customer:this.customer(order.customer_id),date:order.date,status:this.t('orderStatus_'+order.status),total:orderTotal(orderDocument(order))}}))}));
     open(id:string):void {if(this.store.orders().some(order=>order.id===id))this.route.set({kind:'order',id});}
@@ -179,13 +242,20 @@ export class OrderWorkspace {
         if(order)fields.unshift({id:'number',label:t('order_number'),value:order.number},{id:'customer',label:t('order_customer_id'),value:`${order.customer_id} · ${this.customer(order.customer_id)}`});
         if(invoice)fields.push({id:'total',label:t('orderTotal'),value:this.formatter.format(invoice.total,this.money)});
         const grids:{kind:'order'|'delivery'|'invoice';context:ListGridContext}[]=[];
-        const add=(kind:'order'|'delivery'|'invoice',ids:readonly string[])=>grids.push({kind,context:relation('consult-'+kind,t(kind==='order'?'orders':kind==='delivery'?'deliveries':'invoices'),t('recordId'),ids)});
+        const add=(kind:'order'|'delivery'|'invoice',ids:readonly string[])=>grids.push({kind,context:withRelatedActions(relation('consult-'+kind,t(kind==='order'?'orders':kind==='delivery'?'deliveries':'invoices'),t('recordId'),ids),t('orderOpenRelated'),this.active())});
         if(order){add('delivery',this.store.deliveries.filter(row=>row.order_ids.includes(order.id)).map(row=>row.id));add('invoice',this.store.invoices.filter(row=>row.order_ids.includes(order.id)).map(row=>row.id));}
         if(delivery){add('order',delivery.order_ids);add('invoice',delivery.invoice_ids);}
         if(invoice){add('order',invoice.order_ids);add('delivery',invoice.delivery_ids);}
         return {id:record.id,label,grids,...consultation('sales-consult-form',label,fields,[{id:'back',icon:'back' as const,label:t('backToOrders'),enabled:true}],grids.map(grid=>({id:grid.kind,label:grid.context.label})))};
     });
     consultationAction(id:string):void {if(id==='back')this.route.set({kind:'list',id:''});}
+    consultationRelatedAction(kind:'order'|'delivery'|'invoice',selection:ListGridActionSelection):void {
+        if(!this.active())return;
+        const grid=this.consultationRecord()?.grids.find(item=>item.kind===kind);
+        if(!grid)return;
+        const key=relatedActionKey(selection,grid.context);
+        if(key!==undefined)this.relatedOpen(kind,key);
+    }
     relatedOpen(kind:'order'|'delivery'|'invoice',id:string):void {
         if(!this.consultationRecord()?.grids.some(grid=>grid.kind===kind&&grid.context.rows.some(row=>row.key===id)))return;
         if(kind==='order')this.open(id);else this.consult(kind,id);

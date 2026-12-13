@@ -167,5 +167,17 @@
   "orderSort_number": "Number ascending",
   "orderSort_number-desc": "Number descending",
   "orderSort_date": "Date ascending",
-  "relatedReadOnly": "Independent read-only seed document. No generation or reconciliation is implemented."
+  "relatedReadOnly": "Independent read-only seed document. No generation or reconciliation is implemented.",
+  "orderCreditAction": "Check customer credit (simulated)",
+  "orderPriceAction": "Refresh catalogue price (simulated)",
+  "orderAction_pending": "Checking…",
+  "orderAction_blocked": "Action blocked: review the input values.",
+  "orderAction_stale": "Response ignored: the draft or view changed.",
+  "orderAction_failed": "The simulated operation failed.",
+  "orderAction_price": "Catalogue price applied to the draft.",
+  "orderAction_credit": "Available customer credit:",
+  "orderClearSelection": "Clear order selection",
+  "orderSelectedTotal": "Calculate selected orders total",
+  "orderSelectedTotalResult": "Committed total for selected orders",
+  "orderOpenRelated": "Open related record"
 }
