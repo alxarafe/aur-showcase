@@ -1,13 +1,13 @@
 {
   "aurSource": {
     "repository": "https://github.com/alxarafe/angular-ui-runtime.git",
-    "commit": "baff5e90599951458183ce9a396f09519c41d6c0",
-    "sourceTreeSha256": "49757bed023e96909cad38e683282678bd8af49e39376f87a6b69fd1de87360c"
+    "commit": "9e234972d2531429c2d76ba9f43a5145405d14b6",
+    "sourceTreeSha256": "2c76e376abde395675293013283de0956de27c5261cfce9ac06b7857d1180ef9"
   },
   "distribution": {
-    "sourceCommit": "baff5e90599951458183ce9a396f09519c41d6c0",
+    "sourceCommit": "9e234972d2531429c2d76ba9f43a5145405d14b6",
     "sourceStatus": "",
-    "sourceTreeSha256": "49757bed023e96909cad38e683282678bd8af49e39376f87a6b69fd1de87360c",
+    "sourceTreeSha256": "2c76e376abde395675293013283de0956de27c5261cfce9ac06b7857d1180ef9",
     "facadeSourceSha256": "6766025815204ee6085044ff77650ddb3efdf0426b0d0c7ddff6ece6ef39d681",
     "toolchainLockSha256": "d5a01a5315497eebb706e6f46407055171bc84f1c2138299d4402eea5e4874e8",
     "buildInputs": [
@@ -15,15 +15,15 @@
         "name": "@alxarafe/ui-runtime",
         "version": "0.3.0-alpha.3",
         "archive": "alxarafe-ui-runtime-0.3.0-alpha.3.tgz",
-        "sha256": "437693c902f515d860cd6d144f9edff91b494964344c3ff80c2e2302aac65912",
-        "integrity": "sha512-DiOZ90+IPh6EfbrfsIDk7goFKWQ2KX5QrDvtZsWsEdPiBXKwWu1aJnPUVpDJUUs9fRDeUuFpHGW2iiR+K2QNiQ=="
+        "sha256": "371ba542af6af3a2bd69ccc74f69b07f5eef9c8468f40832d183aee1955c3ddf",
+        "integrity": "sha512-cIAKmPYejwMzBrtk+zeUnXBKGF9zd7r9yoPQj9CZ73CU0QMlM6oaz6pBZcmbB4JcdhYsyDLWt/MZg5MWNK4sdg=="
       },
       {
         "name": "@alxarafe/ui-theme-default",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-default-0.1.0-alpha.3.tgz",
-        "sha256": "7199ce47ea04c0939c243be58759366726dba5e0c28df8cc55963224b4ff70d0",
-        "integrity": "sha512-sh9pUv+fQBLJdtgc01zGuIrVFxlDDz56GDL0GizSsbrpPUg8Iu47YOIexlWSc8ob0X8V/dWvQSc7kHs9hvI/PQ=="
+        "sha256": "aa571c115101b7daccf8860684080ebd94a0f7392458bcedbe86ad56dc8e1164",
+        "integrity": "sha512-u+OtmD1XtaC8nhX4AXlJ2r8O/Z7NkZCBuuNwKhTvIC8I4HARARXY1P6izYljbouNo1VAv7TJE0KmsiG3pjYAeg=="
       }
     ],
     "packages": [
@@ -31,8 +31,8 @@
         "name": "@alxarafe/ui-runtime",
         "version": "0.3.0-alpha.3",
         "archive": "alxarafe-ui-runtime-0.3.0-alpha.3.tgz",
-        "sha256": "437693c902f515d860cd6d144f9edff91b494964344c3ff80c2e2302aac65912",
-        "integrity": "sha512-DiOZ90+IPh6EfbrfsIDk7goFKWQ2KX5QrDvtZsWsEdPiBXKwWu1aJnPUVpDJUUs9fRDeUuFpHGW2iiR+K2QNiQ==",
+        "sha256": "371ba542af6af3a2bd69ccc74f69b07f5eef9c8468f40832d183aee1955c3ddf",
+        "integrity": "sha512-cIAKmPYejwMzBrtk+zeUnXBKGF9zd7r9yoPQj9CZ73CU0QMlM6oaz6pBZcmbB4JcdhYsyDLWt/MZg5MWNK4sdg==",
         "private": true,
         "dependencies": {
           "tslib": "^2.8.1"
@@ -45,8 +45,8 @@
         "name": "@alxarafe/ui-theme-default",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-default-0.1.0-alpha.3.tgz",
-        "sha256": "7199ce47ea04c0939c243be58759366726dba5e0c28df8cc55963224b4ff70d0",
-        "integrity": "sha512-sh9pUv+fQBLJdtgc01zGuIrVFxlDDz56GDL0GizSsbrpPUg8Iu47YOIexlWSc8ob0X8V/dWvQSc7kHs9hvI/PQ==",
+        "sha256": "aa571c115101b7daccf8860684080ebd94a0f7392458bcedbe86ad56dc8e1164",
+        "integrity": "sha512-u+OtmD1XtaC8nhX4AXlJ2r8O/Z7NkZCBuuNwKhTvIC8I4HARARXY1P6izYljbouNo1VAv7TJE0KmsiG3pjYAeg==",
         "private": true,
         "dependencies": {
           "tslib": "^2.8.1"
@@ -60,8 +60,8 @@
         "name": "@alxarafe/ui-theme-alternative",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-alternative-0.1.0-alpha.3.tgz",
-        "sha256": "6dcf510249817de31b66e348ef3a808a0ecb1c07ed5766e5a93bf35d996b7e68",
-        "integrity": "sha512-jWD164mpG6Rdh2RtS/T0Im63JfSiUsLLwQOUtMD7wXnee0g5/hY2N9YZtmt3WUJ17IccWqy9cgzca0OhI8UxdQ==",
+        "sha256": "39f35c5dc857e495bf216db4da19b720b0188236f8bee6cdf9252a3b5a5d40e7",
+        "integrity": "sha512-K/uZb8VisObgYT3AKwhIMGxW43rnDod4aFFESAN614Yfr3k+e75jgCrFbjyvcrKo1qn5rrucNKVgAk/Lg6Y1+g==",
         "private": true,
         "dependencies": {
           "tslib": "^2.8.1"
@@ -76,8 +76,8 @@
         "name": "@alxarafe/ui-theme-cyberpunk",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-cyberpunk-0.1.0-alpha.3.tgz",
-        "sha256": "3fa98b01ff0cc5d57a0ccb44cfd1e2d45fbe7d4e451a0498e17c5972cc1414a1",
-        "integrity": "sha512-6NeTntTW6YNGM07b8XivzMBNBYG3YXOIyVdE8uvFl8Mau3zGETKDBBW5x5aACk/GBNRBo9nTsiI6U96CzDFByA==",
+        "sha256": "535659002b30705257861c0a097963131c3b8e68979704f97cb26f869ebca142",
+        "integrity": "sha512-aGd6d3xjFT03IeGAb3TYFZ/oGSGHhU0KGxRrnQ1B5uwrdkfE1bmwv93Gq5BxJDnJEwgT1kwAn1Vsvx6/tHQk4Q==",
         "private": true,
         "dependencies": {
           "tslib": "^2.8.1"
@@ -92,8 +92,8 @@
         "name": "@alxarafe/ui-theme-vintage",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-vintage-0.1.0-alpha.3.tgz",
-        "sha256": "92437711b632979998e1be21290f076dc89e898a1bf30c7dcadf78ed5ad9d9b2",
-        "integrity": "sha512-ROhniI31tyL+FO3THClkSGoDuw9Ik+JlIOpXJjWPlw65nQ6YD/yGn8pxzHmJoDswQf/c4jeXPCJlVv/yLggLyQ==",
+        "sha256": "f5a15115ce03c2b0a8baefea23bfdb286bb726aaf6641223f46cc812b424948f",
+        "integrity": "sha512-ZHxsgges08R5HFw9KkamL8r1SEXLcVn8ha2XQIXUnuHHbqjfbv6alMABRHhDxszf3eqIAaMzsrDKxz0quusKXA==",
         "private": true,
         "dependencies": {
           "tslib": "^2.8.1"
@@ -108,8 +108,8 @@
         "name": "@alxarafe/ui-theme-high-contrast",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-high-contrast-0.1.0-alpha.3.tgz",
-        "sha256": "53f74e84fcfb28d1b1425d37e507541570309a324ec9302d49d106e2f82fa274",
-        "integrity": "sha512-q/oeSA95GYDowBwnXZ/o4AMb7ea7+A3l8wg+TLwsqP8Uai/wGTujmtWoxo1f9tSWE8f5KwRdeidx7dvunfigxA==",
+        "sha256": "9fb99a64a1da35822ba524c6196378c640d5cfbbbb728b232c18bf99ff06a566",
+        "integrity": "sha512-mZ/JcOHC3JRBQYO7S8DxsygpnyvU2rA+FD0qRP+PcNFPErtorztcNsPU8PEKiTixBLah/wicraxx4EcajkGLxg==",
         "private": true,
         "dependencies": {
           "tslib": "^2.8.1"
@@ -151,7 +151,7 @@
       "name": "@alxarafe/ui-runtime",
       "version": "0.3.0-alpha.3",
       "archive": "alxarafe-ui-runtime-0.3.0-alpha.3.tgz",
-      "sha256": "437693c902f515d860cd6d144f9edff91b494964344c3ff80c2e2302aac65912",
+      "sha256": "371ba542af6af3a2bd69ccc74f69b07f5eef9c8468f40832d183aee1955c3ddf",
       "angularPeer": "^22.0.0",
       "runtimePeer": null
     },
@@ -159,7 +159,7 @@
       "name": "@alxarafe/ui-theme-default",
       "version": "0.1.0-alpha.3",
       "archive": "alxarafe-ui-theme-default-0.1.0-alpha.3.tgz",
-      "sha256": "7199ce47ea04c0939c243be58759366726dba5e0c28df8cc55963224b4ff70d0",
+      "sha256": "aa571c115101b7daccf8860684080ebd94a0f7392458bcedbe86ad56dc8e1164",
       "angularPeer": "^22.0.0",
       "runtimePeer": "0.3.0-alpha.3"
     },
@@ -167,7 +167,7 @@
       "name": "@alxarafe/ui-theme-alternative",
       "version": "0.1.0-alpha.3",
       "archive": "alxarafe-ui-theme-alternative-0.1.0-alpha.3.tgz",
-      "sha256": "6dcf510249817de31b66e348ef3a808a0ecb1c07ed5766e5a93bf35d996b7e68",
+      "sha256": "39f35c5dc857e495bf216db4da19b720b0188236f8bee6cdf9252a3b5a5d40e7",
       "angularPeer": "^22.0.0",
       "runtimePeer": "0.3.0-alpha.3"
     },
@@ -175,7 +175,7 @@
       "name": "@alxarafe/ui-theme-cyberpunk",
       "version": "0.1.0-alpha.3",
       "archive": "alxarafe-ui-theme-cyberpunk-0.1.0-alpha.3.tgz",
-      "sha256": "3fa98b01ff0cc5d57a0ccb44cfd1e2d45fbe7d4e451a0498e17c5972cc1414a1",
+      "sha256": "535659002b30705257861c0a097963131c3b8e68979704f97cb26f869ebca142",
       "angularPeer": "^22.0.0",
       "runtimePeer": "0.3.0-alpha.3"
     },
@@ -183,7 +183,7 @@
       "name": "@alxarafe/ui-theme-vintage",
       "version": "0.1.0-alpha.3",
       "archive": "alxarafe-ui-theme-vintage-0.1.0-alpha.3.tgz",
-      "sha256": "92437711b632979998e1be21290f076dc89e898a1bf30c7dcadf78ed5ad9d9b2",
+      "sha256": "f5a15115ce03c2b0a8baefea23bfdb286bb726aaf6641223f46cc812b424948f",
       "angularPeer": "^22.0.0",
       "runtimePeer": "0.3.0-alpha.3"
     },
@@ -191,7 +191,7 @@
       "name": "@alxarafe/ui-theme-high-contrast",
       "version": "0.1.0-alpha.3",
       "archive": "alxarafe-ui-theme-high-contrast-0.1.0-alpha.3.tgz",
-      "sha256": "53f74e84fcfb28d1b1425d37e507541570309a324ec9302d49d106e2f82fa274",
+      "sha256": "9fb99a64a1da35822ba524c6196378c640d5cfbbbb728b232c18bf99ff06a566",
       "angularPeer": "^22.0.0",
       "runtimePeer": "0.3.0-alpha.3"
     }

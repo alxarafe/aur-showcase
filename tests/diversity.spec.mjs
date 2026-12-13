@@ -77,7 +77,7 @@ test('sidebar, official neon rail and contextual navigation keep both actions an
         expect(await nameField.evaluate((el, old) => el === old, fieldNode)).toBe(true);
     }
 });
-test('checkbox, switch and segmented radios edit the real document, preserve focus and never emit on theme rendering', async ({ page }) => {
+test('standard BOOLEAN edits the real document in six themes, preserves focus and never emits on theme rendering', async ({ page }) => {
     await field(page).getByRole('checkbox', { name: 'Activo', exact: true }).focus();
     await page.keyboard.press('Space');
     await expect.poll(() => active(page)).toEqual({ kind: 'value', value: false });
@@ -88,25 +88,26 @@ test('checkbox, switch and segmented radios edit the real document, preserve foc
         await theme(page).evaluate((select, value) => {
             select.value = value; select.dispatchEvent(new Event('change', { bubbles: true }));
         }, id);
-        const control = id === 'cyberpunk' ? field(page).getByRole('switch', { name: 'Activo', exact: true })
-            : id === 'showcase-custom' ? field(page).getByRole('radio', { name: 'No', exact: true })
-            : field(page).getByRole('checkbox', { name: 'Activo', exact: true });
+        const control = field(page).getByRole('checkbox', { name: 'Activo', exact: true });
+        await expect(control).not.toBeChecked();
+        await expect(field(page).locator('aur-document-control')).toHaveCount(0);
+        if (id === 'cyberpunk') {
+            await expect(control).toHaveCSS('color', 'rgb(255, 56, 94)');
+            await expect(control).toHaveCSS('border-top-color', 'rgb(255, 56, 94)');
+        }
         await expect(control).toBeFocused();
         await expect.poll(() => active(page)).toEqual({ kind: 'value', value: false });
         // Only a theme event is appended, never a field-edit event during rendering.
         expect((await events(page)).match(/field-edit/g)?.length).toBe(before.match(/field-edit/g)?.length);
-        if (id === 'showcase-custom') {
-            await expect(field(page).getByRole('radiogroup', { name: 'Activo', exact: true })).toBeVisible();
-            await page.keyboard.press('ArrowLeft');
-            await expect.poll(() => active(page)).toEqual({ kind: 'value', value: true });
-            await expect(page.getByTestId('dirty')).toHaveText('Sin cambios pendientes');
-            await page.keyboard.press('ArrowRight');
-        } else {
-            await page.keyboard.press('Space');
-            await expect.poll(() => active(page)).toEqual({ kind: 'value', value: true });
-            await expect(page.getByTestId('dirty')).toHaveText('Sin cambios pendientes');
-            await page.keyboard.press('Space');
+        await page.keyboard.press('Space');
+        await expect.poll(() => active(page)).toEqual({ kind: 'value', value: true });
+        await expect(control).toBeChecked();
+        await expect(page.getByTestId('dirty')).toHaveText('Sin cambios pendientes');
+        if (id === 'cyberpunk') {
+            await expect(control).toHaveCSS('color', 'rgb(73, 255, 128)');
+            await expect(control).toHaveCSS('border-top-color', 'rgb(73, 255, 128)');
         }
+        await page.keyboard.press('Space');
         await expect.poll(() => active(page)).toEqual({ kind: 'value', value: false });
     }
 });
@@ -119,19 +120,31 @@ test('lossless null, absent and raw states survive six themes and recover throug
         for (const id of themes) {
             await theme(page).selectOption(id);
             await expect.poll(() => active(page)).toEqual(expected);
-            await expect(field(page).getByLabel('Valor exacto de Activo', { exact: true })).toBeVisible();
-            await expect(field(page).locator('showcase-active-checkbox,showcase-active-switch,showcase-active-segmented')).toHaveCount(0);
+            if (expected.kind === 'value' && expected.value === '') {
+                await expect(field(page).getByRole('textbox', { name: 'Activo', exact: true })).toHaveValue('');
+                await expect(field(page).getByRole('checkbox')).toHaveCount(0);
+            } else {
+                await expect(field(page).getByRole('checkbox', { name: 'Activo', exact: true })).not.toBeChecked();
+            }
         }
-        await field(page).getByLabel('Valor exacto de Activo', { exact: true }).selectOption('1');
+        // Invalid text needs an explicit presence action to re-enter the boolean surface.
+        if (expected.kind === 'value' && expected.value === '')
+            await (await presenceAction(field(page), 'Omitir Activo')).click();
+        await field(page).getByRole('checkbox', { name: 'Activo', exact: true }).check();
         await expect.poll(() => active(page)).toEqual({ kind: 'value', value: true });
     }
-    await field(page).getByRole('textbox', { name: 'Borrador de Activo', exact: true }).fill('not-a-boolean');
+    await (await presenceAction(field(page), 'Establecer texto vacío en Activo')).click();
+    await field(page).getByRole('textbox', { name: 'Activo', exact: true }).fill('not-a-boolean');
     for (const id of themes) {
         await theme(page).selectOption(id);
         await expect.poll(() => active(page)).toEqual({ kind: 'raw', text: 'not-a-boolean' });
         await expect(field(page)).toContainText('BOOLEAN requiere una entrada de valor booleano.');
+        await expect(field(page).getByRole('textbox', { name: 'Activo', exact: true })).toHaveValue('not-a-boolean');
     }
-    await field(page).getByLabel('Valor exacto de Activo', { exact: true }).selectOption('0');
+    await (await presenceAction(field(page), 'Omitir Activo')).click();
+    const recovered = field(page).getByRole('checkbox', { name: 'Activo', exact: true });
+    await recovered.check();
+    await recovered.uncheck();
     await expect.poll(() => active(page)).toEqual({ kind: 'value', value: false });
 });
 test('drafts, validation, tabs and disabled synthetic events survive presentation changes and save', async ({ page }) => {

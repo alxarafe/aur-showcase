@@ -47,11 +47,15 @@ test('external presence preserves distinct lossless states and logical action fo
         await action(page, label).click();
         await expect.poll(() => input(page)).toEqual(expected);
         await expect(presence(page).locator('.state')).toHaveAttribute('data-state', state);
-        await expect(field(page).getByLabel('Valor exacto de Activo', { exact: true })).toBeVisible();
-        await field(page).getByLabel('Valor exacto de Activo', { exact: true }).selectOption('1');
+        if (expected.kind === 'value' && expected.value === '') {
+            await expect(field(page).getByRole('textbox', { name: 'Activo', exact: true })).toHaveValue('');
+            await action(page, 'Omitir Activo').click();
+        }
+        await field(page).getByRole('checkbox', { name: 'Activo', exact: true }).check();
         await expect.poll(() => input(page)).toEqual({ kind: 'value', value: true });
     }
-    await field(page).getByRole('textbox', { name: 'Borrador de Activo', exact: true }).fill('not-a-boolean');
+    await action(page, 'Establecer texto vacío en Activo').click();
+    await field(page).getByRole('textbox', { name: 'Activo', exact: true }).fill('not-a-boolean');
     await expect.poll(() => input(page)).toEqual({ kind: 'raw', text: 'not-a-boolean' });
     await expect(presence(page).locator('.state')).toHaveAttribute('data-state', 'draft');
     expect(await name(page).evaluate((node, old) => node === old, customEditor)).toBe(true);

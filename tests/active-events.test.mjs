@@ -1,21 +1,24 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { activeBlocked, activeIntention } from '../src/themes/active-events.ts';
-const base = { id: 'opaque/?active', label: 'Activo', value: true };
-test('all boolean presentations emit exact booleans and no intention for an unchecked radio', () => {
-    assert.equal(activeIntention(base, false), false);
-    assert.equal(activeIntention({ ...base, value: false }, true), true);
-    assert.equal(activeIntention(base, true, false), false);
-    assert.equal(activeIntention(base, false, false), undefined);
-    assert.deepEqual(base, { id: 'opaque/?active', label: 'Activo', value: true });
+import { definition, fieldPresentation, path } from '../src/clientes/fields.ts';
+import { validationPlan } from '../src/clientes/validation.ts';
+import { initialDocument } from '../src/clientes/values.ts';
+
+// The native document BOOLEAN contract replaces the former local optional renderer.
+// Event admission, state preservation and recovery are exercised in diversity.spec.mjs.
+test('customer active is a standard BOOLEAN with a stable property path', () => {
+    assert.deepEqual(definition.fields.find(field => field.id === 'active'), {
+        id: 'active', artifact: 'field.BOOLEAN', path: path('active'),
+    });
+    assert.equal(fieldPresentation.active.id, 'cliente-active');
 });
-test('disabled, readOnly and busy suppress even synthetic scalar intentions for every presentation', () => {
-    for (const context of [{ ...base, disabled: true }, { ...base, readOnly: true },
-        { ...base, selector: { busy: true, options: [], previous: false, next: false } }]) {
-        assert.equal(activeBlocked(context), true);
-        for (const proposed of [undefined, true, false]) assert.equal(activeIntention(context, true, proposed), undefined);
-    }
+test('customer BOOLEAN validation remains required and non-nullable', () => {
+    assert.deepEqual(validationPlan.properties.active, {
+        kind: 'field', definition: { type: 'BOOLEAN', required: true, nullable: false },
+    });
 });
-test('nonboolean states never coerce into false; AUR owns lossless fallback for them', () => {
-    for (const value of [null, '', 'false', 'true', 'invalid']) assert.equal(activeIntention({ ...base, value }, true), undefined);
+test('customer active starts with an exact boolean, not a string or an optional-control index', () => {
+    assert.deepEqual(initialDocument.properties.active, {
+        kind: 'field', equality: { type: 'exact' }, input: { kind: 'value', value: true },
+    });
 });

@@ -1,5 +1,4 @@
 import type { DocumentBindingOptions, FormDefinition, ValuePath } from '@alxarafe/aur';
-import { ACTIVE_CONTROL } from '../themes/active-domain';
 export const path = (name: string): ValuePath => [{ kind: 'property', name }];
 // Field catalogue and presentation only. Values, layout and validation are separate.
 export const fields = [
@@ -14,9 +13,7 @@ export const fields = [
 ] as const;
 export const definition: FormDefinition = {
     id: 'clientes', label: 'Ficha de cliente',
-    fields: fields.map(({ id, artifact }) => id === 'active'
-        ? { id, kind: 'control' as const, controlId: ACTIVE_CONTROL.id, path: path(id) }
-        : { id, artifact, path: path(id) }),
+    fields: fields.map(({ id, artifact }) => ({ id, artifact, path: path(id) })),
     collections: [{ id: 'addresses', path: path('addresses') }],
 };
 export const fieldPresentation: DocumentBindingOptions['fields'] = Object.fromEntries(

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { openFixture, openShowcase } from './navigation.mjs';
+import { presenceAction } from './presence-helpers.mjs';
 
 const form = page => page.locator('section.workspace aur-form');
 const field = (page, id) => form(page).locator(`aur-form-field[data-aur-field="${id}"]`);
@@ -72,20 +73,21 @@ test('external editor preserves exact text, invalid styling, logical focus and t
     expect(await snapshot(page)).toBe(beforeLanguage);
 });
 
-test('external editor delegates the selected optional renderer and preserves exact fallback, draft and native date assistance', async ({ page }) => {
+test('external editor presents standard BOOLEAN and preserves exact presence, draft and native date assistance', async ({ page }) => {
     await picker(page).selectOption('showcase-custom');
     const active = field(page, 'active');
-    const editor = active.locator('showcase-editor [data-editor-key="optional-control"]');
+    const editor = active.locator('showcase-editor [data-editor-key="field.BOOLEAN"]');
+    const checkbox = editor.getByRole('checkbox', { name: 'Activo', exact: true });
     await expect(editor).toBeVisible();
-    await expect(editor.locator('showcase-active-segmented')).toBeVisible();
-    await active.getByRole('button', { name: 'Omitir Activo', exact: true }).click();
-    const exact = active.getByLabel('Valor exacto de Activo', { exact: true });
-    await expect(exact).toBeVisible();
-    await expect(editor.locator('showcase-active-segmented')).toHaveCount(0);
+    await expect(checkbox).toBeChecked();
+    await (await presenceAction(active, 'Omitir Activo')).click();
+    await expect(checkbox).not.toBeChecked();
     expect(JSON.parse(await snapshot(page)).properties.active.input).toEqual({ kind: 'absent' });
-    await exact.selectOption('0');
-    await expect(editor.getByRole('radio', { name: 'No', exact: true })).toBeChecked();
-    const draft = active.getByRole('textbox', { name: 'Borrador de Activo', exact: true });
+    await checkbox.check();
+    await checkbox.uncheck();
+    expect(JSON.parse(await snapshot(page)).properties.active.input).toEqual({ kind: 'value', value: false });
+    await (await presenceAction(active, 'Establecer texto vacío en Activo')).click();
+    const draft = active.getByRole('textbox', { name: 'Activo', exact: true });
     await draft.fill('not-a-boolean');
     await expect.poll(async () => JSON.parse(await snapshot(page)).properties.active.input).toEqual({ kind: 'raw', text: 'not-a-boolean' });
     const before = await snapshot(page);
@@ -97,8 +99,10 @@ test('external editor delegates the selected optional renderer and preserves exa
     await expect(draft).toBeFocused();
     await expect(draft).toHaveValue('not-a-boolean');
     expect(await snapshot(page)).toBe(before);
-    await exact.selectOption('1');
-    await expect(editor.getByRole('radio', { name: 'Sí', exact: true })).toBeChecked();
+    await (await presenceAction(active, 'Omitir Activo')).click();
+    await checkbox.check();
+    await expect(checkbox).toBeChecked();
+    expect(JSON.parse(await snapshot(page)).properties.active.input).toEqual({ kind: 'value', value: true });
     const date = field(page, 'joined').locator('input[type="date"]');
     await expect(date).toBeVisible();
     await date.fill('2026-03-19');
