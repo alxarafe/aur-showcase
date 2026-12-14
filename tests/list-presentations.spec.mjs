@@ -98,8 +98,10 @@ test('external list query and pagination retain controlled search, page and focu
     await expect(next).toBeFocused();
     await activate(page, 'showcase-custom');
     await expect(next).toBeFocused();
+    await expect(next).toBeEnabled();
     await next.press('Enter');
-    expect(await recordKeys(grid)).toEqual(['PED-006']);
+    // Wait for the controlled query/page update, not merely the key event.
+    await expect.poll(() => recordKeys(grid)).toEqual(['PED-006']);
     await expect(next).toBeDisabled();
     await expect(previous).toBeEnabled();
     await previous.focus();

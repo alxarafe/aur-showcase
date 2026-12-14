@@ -89,3 +89,27 @@ The boundary test now also guards application menu composition. Browser tests
 exercise both the common placement and the explicit overflow policy. The
 optional-control registrations in Default and Cyberpunk remain migration debt.
 No APF pins, visual references or upstream source changes in this increment.
+
+
+## Increment FINAL-001A — standard document BOOLEAN and official registrations
+
+After importing the clean AUR `fb52210` distribution, register all five official
+objects by reference and use the standard `field.BOOLEAN` for customer Active.
+The old optional domain and its three renderer implementations are removed;
+Custom retains its other external presentation ports for a separate review.
+Cyberpunk's red/green native checkbox appearance is provided by its installed
+package, not by Showcase. The business value and validation plan are unchanged.
+
+The standard document editor displays absent/null as an unchecked checkbox
+while the technical presence state remains distinct; invalid text uses the
+lossless text surface. Recovery from invalid text uses an explicit unset action
+before selecting a boolean. Adapt the former optional-renderer tests to these
+public surfaces, retaining six-theme state, keyboard, blocked edits, focus,
+validation, i18n and exact recovery coverage. Dedicated Cyberpunk assertions
+verify the red and green state colours. Retire the unit tests of the deleted
+renderer intentions in favor of assertions on the standard field, validation
+and exact initial document; the real event behavior is exercised in browser
+regressions. Keep the existing Custom editor/presence tests for this increment.
+
+No dependency versions, package pins or gallery images change in this patch.
+Compilation and targeted browser acceptance remain pending.

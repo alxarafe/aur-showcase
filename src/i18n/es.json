@@ -167,5 +167,17 @@
   "orderSort_number": "Número ascendente",
   "orderSort_number-desc": "Número descendente",
   "orderSort_date": "Fecha ascendente",
-  "relatedReadOnly": "Documento semilla independiente de consulta. No implementa generación ni reconciliación."
+  "relatedReadOnly": "Documento semilla independiente de consulta. No implementa generación ni reconciliación.",
+  "orderCreditAction": "Consultar crédito del cliente (simulado)",
+  "orderPriceAction": "Actualizar precio de catálogo (simulado)",
+  "orderAction_pending": "Consultando…",
+  "orderAction_blocked": "Acción bloqueada: revise los parámetros.",
+  "orderAction_stale": "Respuesta descartada: el borrador o la vista ha cambiado.",
+  "orderAction_failed": "La operación simulada ha fallado.",
+  "orderAction_price": "Precio de catálogo aplicado al borrador.",
+  "orderAction_credit": "Crédito disponible del cliente:",
+  "orderClearSelection": "Limpiar selección de pedidos",
+  "orderSelectedTotal": "Calcular total de pedidos seleccionados",
+  "orderSelectedTotalResult": "Total comprometido de pedidos seleccionados",
+  "orderOpenRelated": "Abrir documento relacionado"
 }

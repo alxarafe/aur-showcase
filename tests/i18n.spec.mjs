@@ -91,9 +91,13 @@ test('previous AUR/contact errors, aggregate navigation, generated rows and cust
     expect(await page.getByRole('table', { name: 'Customer addresses', exact: true }).locator('tbody tr').last().evaluate((element, old) => element === old, rowNode)).toBe(true);
     await select(page, 'Visual theme').selectOption('showcase-custom');
     await page.getByRole('tab', { name: 'General details', exact: true }).click();
-    await expect(page.getByRole('radiogroup', { name: 'Active', exact: true })).toBeVisible();
+    const active = page.getByRole('checkbox', { name: 'Active', exact: true });
+    await expect(active).toBeChecked();
+    const activeNode = await active.elementHandle();
     await present(page, 'Language', 'fr');
-    await expect(page.getByRole('radio', { name: 'Oui', exact: true })).toBeChecked();
+    const translatedActive = page.getByRole('checkbox', { name: 'Actif', exact: true });
+    await expect(translatedActive).toBeChecked();
+    expect(await translatedActive.evaluate((element, old) => element === old, activeNode)).toBe(true);
     const menu = page.locator('details.showcase-context-nav');
     const node = await menu.elementHandle();
     await expect(menu).toHaveAttribute('open', '');
