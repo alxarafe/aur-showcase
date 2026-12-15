@@ -8,31 +8,14 @@
             <span aria-hidden="true">⚙</span> <span class="settings-label">{{ t('settings') }}</span>
         </button>
         <div id="showcase-settings" class="settings-controls" [class.settings-open]="settingsOpen()">
-            <label class="theme-picker">{{ t('language') }}
-                <select [attr.aria-label]="t('language')" [value]="i18n.language()" (change)="changeLanguage($any($event.target).value)">
-                    @for (item of languages; track item.id) { <option [value]="item.id" [selected]="i18n.language() === item.id">{{ item.label }}</option> }
-                </select>
-            </label>
-            <label class="theme-picker">{{ t('locale') }}
-                <select [attr.aria-label]="t('locale')" [value]="i18n.locale()" (change)="i18n.setLocale($any($event.target).value)">
-                    @for (item of locales; track item) { <option [value]="item">{{ item }}</option> }
-                </select>
-            </label>
-            <label class="theme-picker">{{ t('themeContext') }}
-                <select [attr.aria-label]="t('themeContext')" [value]="context()" (change)="changeContext($any($event.target).value)">
-                    <option value="development">{{ t('development') }}</option><option value="white-label">{{ t('whiteLabel') }}</option><option value="restricted">{{ t('restricted') }}</option>
-                </select>
-            </label>
-            <label class="debug-picker">
-                <input type="checkbox" [checked]="debug()" (change)="setDebug($any($event.target).checked)" />
-                {{ t('debugMode') }}
-            </label>
-            @if (policy().selector) {
-            <label class="theme-picker">{{ t('theme') }}<select [attr.aria-label]="t('theme')" [value]="theme.current().id" (change)="changeTheme($any($event.target).value); $any($event.target).value = theme.current().id">
-                    @for (item of themes(); track item.id) { <option [value]="item.id" [selected]="theme.current().id === item.id">{{ item.label }}</option> }
-                </select>
-            </label>
-            }
+            <aur-theme-panel presentationId="showcase-settings">
+                <div class="settings-fields">
+                    @for (item of settingsFields(); track item.field.id) {
+                        <aur-field [field]="item.field" [context]="item.context"
+                            (fieldChange)="changeSetting($event)" />
+                    }
+                </div>
+            </aur-theme-panel>
         </div>
     </div>
 </ng-template>

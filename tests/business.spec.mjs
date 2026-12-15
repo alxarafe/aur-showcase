@@ -155,7 +155,10 @@ test('catalog queries and exact regional values survive ES/EN/FR and theme avail
     await expect(page.getByRole('combobox',{name:'Tema visual',exact:true})).toHaveCount(0);
     await expect(row(page,'ART-001').getByRole('checkbox')).toBeChecked();await expect(detail).toContainText('ART-001');
     await page.getByRole('combobox',{name:'Configuración de temas',exact:true}).selectOption('restricted');
-    await expect(page.getByRole('combobox',{name:'Tema visual',exact:true}).locator('option')).toHaveCount(3);
+    // AUR may render a disabled presence placeholder; count real choices.
+    const availableThemes = page.getByRole('combobox',{name:'Tema visual',exact:true}).locator('option:not(:disabled)');
+    await expect(availableThemes).toHaveCount(3);
+    expect(await availableThemes.evaluateAll(options => options.map(option => option.value))).toEqual(['alternative','cyberpunk','showcase-custom']);
     await expect(row(page,'ART-001').getByRole('checkbox')).toBeChecked();
 });
 
