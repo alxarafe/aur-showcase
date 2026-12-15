@@ -1,10 +1,11 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
 import {
-    ThemeShellOutlet, ThemePanelOutlet, ThemeService, FormComposition, FeedbackSummary, AurI18n, AurFormatter, AurFormattedValue,
+    ThemeShellOutlet, ThemePanelOutlet, ThemeService, FormComposition, SemanticField, FeedbackSummary, AurI18n, AurFormatter, AurFormattedValue,
     DocumentSession, createDocumentState, bindDocumentEditor, applyDocumentFieldIntent,
     applyDocumentCollectionIntent, updateFormInteraction, formPathKey,
     type FormFieldContexts, type FormViewState, type FormFieldEdit, type DetailGridEdit,
     type DetailGridChange, type ValuePath, type MenuSelection,
+    type ChoiceOption, type FieldRendererContext, type FormFieldDefinition, type FormFieldChange,
 } from '@alxarafe/aur';
 import { SHOWCASE_THEMES } from './themes/presentations';
 import { THEME_CHOICES, THEME_POLICIES, themeContext, effectiveThemePolicy, activateAllowedTheme } from './themes/selection-policy';
@@ -23,8 +24,23 @@ import { validationPlan } from './clientes/validation';
 import { contactFeedback } from './clientes/contact-validation';
 import { focusSubmissionErrors } from './save-feedback';
 import { simulatedSave, type AdapterMode } from './clientes/adapter';
+interface SettingField {
+    readonly field: FormFieldDefinition;
+    readonly context: FieldRendererContext;
+}
+
+function setting(id: string, label: string, value: string | boolean, options?: readonly ChoiceOption[]): SettingField {
+    return {
+        field: { id, path: [{ kind: 'property', name: id }], artifact: typeof value === 'boolean' ? 'field.BOOLEAN' : 'field.ENUM' },
+        context: {
+            id: 'showcase-setting-' + id, label, value,
+            ...(options ? { selector: { options, previous: false, next: false }, clearAction: 'none' as const } : {}),
+        },
+    };
+}
+
 @Component({
-    selector: 'aur-showcase', imports: [OrderWorkspace, CatalogWorkspace, ThemeShellOutlet, ThemePanelOutlet, FormComposition, FeedbackSummary, AurFormattedValue],
+    selector: 'aur-showcase', imports: [OrderWorkspace, CatalogWorkspace, ThemeShellOutlet, ThemePanelOutlet, FormComposition, SemanticField, FeedbackSummary, AurFormattedValue],
     templateUrl: './app.html',
 })
 export class App {
@@ -69,6 +85,32 @@ export class App {
     readonly policy = computed(() => effectiveThemePolicy(THEME_POLICIES[this.context()], this.registeredThemes, this.preference()));
     readonly themes = computed(() => THEME_CHOICES.filter(theme => this.policy().available.includes(theme.id)));
     readonly settingsOpen = signal(false);
+    readonly settingsFields = computed(() => [
+        setting('language', this.t('language'), this.i18n.language(),
+            this.languages.map(item => ({ value: item.id, label: item.label }))),
+        setting('locale', this.t('locale'), this.i18n.locale(),
+            this.locales.map(value => ({ value, label: value }))),
+        setting('context', this.t('themeContext'), this.context(), [
+            { value: 'development', label: this.t('development') },
+            { value: 'white-label', label: this.t('whiteLabel') },
+            { value: 'restricted', label: this.t('restricted') },
+        ]),
+        ...(this.policy().selector ? [
+            setting('theme', this.t('theme'), this.theme.current().id,
+                this.themes().map(item => ({ value: item.id, label: item.label }))),
+        ] : []),
+        setting('debug', this.t('debugMode'), this.debug()),
+    ]);
+    changeSetting({ id, value }: FormFieldChange): void {
+        if (id === 'debug' && typeof value === 'boolean') {
+            this.setDebug(value);
+        } else if (typeof value === 'string') {
+            if (id === 'language' && this.languages.some(item => item.id === value)) this.changeLanguage(value);
+            else if (id === 'locale' && this.locales.includes(value)) this.i18n.setLocale(value);
+            else if (id === 'context' && ['development', 'white-label', 'restricted'].includes(value)) this.changeContext(value);
+            else if (id === 'theme' && this.policy().selector) this.changeTheme(value);
+        }
+    }
     // Explicit consumer demo policy; independent of the selected theme.
     readonly menuPlacements = computed(() => showcaseMenuPlacements(this.debug(), this.initialOptions.get('accountPlacement') === 'overflow'));
     readonly menus = computed(() => showcaseMenus(this.t, this.screen() === 'catalog' ? this.catalog() : this.screen(), this.debug()));

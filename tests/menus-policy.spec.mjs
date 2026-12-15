@@ -74,20 +74,37 @@ test('context policies retain document, navigation and draft; forbidden and unkn
     await expect(page.getByTestId('state')).toHaveText('dirty');
     expect(await snapshot(page)).toBe(original);
     await context(page).selectOption('restricted');
-    await expect(picker(page).locator('option')).toHaveCount(3);
+    // A disabled presence placeholder is not an available theme.
+    const availableThemes = picker(page).locator('option:not(:disabled)');
+    await expect(availableThemes).toHaveCount(3);
+    expect(await availableThemes.evaluateAll(options => options.map(option => option.value))).toEqual(['alternative','cyberpunk','showcase-custom']);
     await expect(picker(page)).toHaveValue('cyberpunk');
     await expect(nameField(page).locator('showcase-editor')).toHaveCount(0);
     const restrictedEditor = await nativeName(page).elementHandle();
+    // AUR discards an option outside the supplied page before emitting a field
+    // change. The independent consumer guard is covered by theme-policy.test.mjs.
+    // Injected DOM is not application state; undo that artificial mutation in
+    // finally, rather than expecting a consumer rejection event for it.
     for (const id of ['default','vintage','unknown']) {
-        await picker(page).evaluate((select, id) => {
-            select.add(new Option('Injected test request', id)); select.value = id;
-            select.dispatchEvent(new Event('change', { bubbles:true }));
-        }, id);
-        await expect(page.getByTestId('active-theme')).toHaveText('cyberpunk');
+        const eventsBefore = await page.getByTestId('events').textContent();
+        try {
+            await picker(page).evaluate((select, id) => {
+                select.add(new Option('Injected test request', id)); select.value = id;
+                select.dispatchEvent(new Event('change', { bubbles:true }));
+            }, id);
+            await expect(page.getByTestId('active-theme')).toHaveText('cyberpunk');
+            expect(await nativeName(page).evaluate((element, old) => element === old, restrictedEditor)).toBe(true);
+            expect(await snapshot(page)).toBe(original);
+            await expect(page.getByTestId('state')).toHaveText('dirty');
+            expect(await page.getByTestId('events').textContent()).toBe(eventsBefore);
+        } finally {
+            await picker(page).evaluate(select => {
+                [...select.options].filter(o => o.textContent === 'Injected test request').forEach(o => o.remove());
+                select.value = 'cyberpunk';
+            });
+        }
         await expect(picker(page)).toHaveValue('cyberpunk');
-        await expect(page.getByTestId('events')).toContainText('theme-rejected');
-        expect(await nativeName(page).evaluate((element, old) => element === old, restrictedEditor)).toBe(true);
-        expect(await snapshot(page)).toBe(original);
+        await expect(availableThemes).toHaveCount(3);
     }
     await picker(page).selectOption('alternative');
     await context(page).selectOption('white-label');
@@ -95,9 +112,8 @@ test('context policies retain document, navigation and draft; forbidden and unkn
     await expect(picker(page)).toHaveValue('alternative');
     await context(page).selectOption('development');
     await openDefaultNavigation(page);
-    // Remove test-injected options before checking the real rendered inventory.
-    await picker(page).evaluate(select => [...select.options].filter(o => o.textContent === 'Injected test request').forEach(o => o.remove()));
-    await expect(picker(page).locator('option')).toHaveCount(6);
+    await expect(availableThemes).toHaveCount(6);
+    expect(await availableThemes.evaluateAll(options => options.map(option => option.value))).toEqual(themes);
     const currentEditor = await nativeName(page).elementHandle();
     await primary(page).getByRole('button', { name: 'Clientes', exact: true }).click(); await openCustomerRow(page);
     await expect(name(page)).toHaveValue('Política sin reinicio');
