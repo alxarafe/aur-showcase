@@ -155,10 +155,23 @@ export class OrderWorkspace {
         })};
         return {lines:projected};
     });
-    edit(intent:FormFieldEdit):void {if(this.canEdit()&&!this.session.locked && (this.administrator() || (intent.id!=='status' && intent.path[0]?.kind==='property' && intent.path[0].name!=='status')))applyDocumentFieldIntent(this.session,intent);}
-    cell(intent:DetailGridEdit):void {if(this.canEdit()&&!this.session.locked && LINE_FIELDS.includes(intent.field as typeof LINE_FIELDS[number]))applyDocumentCollectionIntent(this.session,intent);}
+    edit(intent:FormFieldEdit):void {
+        if(!this.canEdit()||this.session.locked||!HEADER_FIELDS.includes(intent.id as typeof HEADER_FIELDS[number])||
+            intent.path.length!==1||intent.path[0]?.kind!=='property'||intent.path[0].name!==intent.id||
+            (intent.id==='status'&&!this.administrator()))return;
+        applyDocumentFieldIntent(this.session,intent);
+    }
+    cell(intent:DetailGridEdit):void {
+        const [collection,row,field]=intent.path;
+        if(!this.canEdit()||this.session.locked||!LINE_FIELDS.includes(intent.field as typeof LINE_FIELDS[number])||
+            intent.collectionId!=='lines'||intent.collectionPath.length!==1||intent.collectionPath[0]?.kind!=='property'||intent.collectionPath[0].name!=='lines'||
+            intent.path.length!==3||collection?.kind!=='property'||collection.name!=='lines'||row?.kind!=='row'||row.key!==intent.key||
+            field?.kind!=='property'||field.name!==intent.field)return;
+        applyDocumentCollectionIntent(this.session,intent);
+    }
     structural(intent:DetailGridChange):void {
-        if(!this.canEdit()||this.session.locked || intent.kind==='cell'||(intent.kind==='remove-row'&&!this.administrator()))return;
+        if(!this.canEdit()||this.session.locked||intent.kind==='cell'||(intent.kind==='remove-row'&&!this.administrator())||
+            intent.collectionId!=='lines'||intent.collectionPath.length!==1||intent.collectionPath[0]?.kind!=='property'||intent.collectionPath[0].name!=='lines')return;
         if(intent.kind==='remove-row')this.view.update(state=>updateFormInteraction(state,{kind:'forget',path:[...intent.collectionPath,{kind:'row',key:intent.key}]}));
         applyDocumentCollectionIntent(this.session,intent,intent.kind==='add-row'?newLine('added-'+this.record().nextLine++):undefined);
     }
