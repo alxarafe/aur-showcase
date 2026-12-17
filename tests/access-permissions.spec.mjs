@@ -40,3 +40,14 @@ test('logout retires order drafts and pending actions before another user enters
     await expect(page.getByTestId('order-action-result')).toBeEmpty();
     await expect(page.getByTestId('order-dirty')).not.toContainText('PREVIOUS-USER-DRAFT');
 });
+
+test('order status is editable only by the administrator',async({page})=>{
+    await page.goto('/?debug=true');await signIn(page,'user');await openOrder(page);
+    const status=()=>form(page).getByRole('combobox',{name:'Estado del pedido',exact:true});
+    await expect(status()).toBeDisabled();
+    await expect(form(page).getByRole('textbox',{name:'Número de pedido',exact:true})).toBeEditable();
+    await logout(page);await signIn(page);await openOrder(page);
+    await expect(status()).toBeEnabled();
+    await status().selectOption('confirmed');
+    await expect(status()).toHaveValue('confirmed');
+});

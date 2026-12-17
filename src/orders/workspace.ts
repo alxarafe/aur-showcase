@@ -105,7 +105,7 @@ export class OrderWorkspace {
         const data=this.store.data();
         return bindDocumentEditor(this.session,{definition:ORDER_DEFINITION,plan:this.plan(),compactPresence:!this.debug(),fields:Object.fromEntries(HEADER_FIELDS.map(id=>[id,{id:'order-'+id,label:this.t('order_'+id),
             ...(id==='customer_id'?{selector:{options:data.customers.map(row=>choice(row.id,`${row.id} · ${row.description}`)),previous:false,next:false}}:{}),
-            ...(id==='status'?{selector:{options:['draft','confirmed','cancelled'].map(value=>choice(value,this.t('orderStatus_'+value))),previous:false,next:false}}:{}),
+            ...(id==='status'?{readOnly:!this.administrator(),selector:{options:['draft','confirmed','cancelled'].map(value=>choice(value,this.t('orderStatus_'+value))),previous:false,next:false}}:{}),
         }])),collections:{lines:{label:this.t('orderLines'),rowLabel:row=>row.key,columns:LINE_FIELDS.map(id=>({id,field:id,label:this.t('order_'+id),artifact:id==='article_id'?'field.ENUM':'field.DECIMAL'})),
             rowActions:()=>[priceAction(this.t('orderPriceAction'),this.actionEnabled())],
             fields:{article_id:{selector:{options:data.articles.map(row=>choice(row.id,`${row.id} · ${row.description}`)),previous:false,next:false}},discount:{numericUnit:'percent'}}}}});
@@ -134,7 +134,7 @@ export class OrderWorkspace {
         })};
         return {lines:projected};
     });
-    edit(intent:FormFieldEdit):void {if(this.currentUser()&&!this.session.locked)applyDocumentFieldIntent(this.session,intent);}
+    edit(intent:FormFieldEdit):void {if(this.currentUser()&&!this.session.locked && (this.administrator() || (intent.id!=='status' && intent.path[0]?.kind==='property' && intent.path[0].name!=='status')))applyDocumentFieldIntent(this.session,intent);}
     cell(intent:DetailGridEdit):void {if(this.currentUser()&&!this.session.locked && LINE_FIELDS.includes(intent.field as typeof LINE_FIELDS[number]))applyDocumentCollectionIntent(this.session,intent);}
     structural(intent:DetailGridChange):void {
         if(!this.currentUser()||this.session.locked || intent.kind==='cell'||(intent.kind==='remove-row'&&!this.administrator()))return;
