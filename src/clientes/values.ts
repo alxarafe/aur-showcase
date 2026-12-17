@@ -16,3 +16,13 @@ export const initialDocument: DocumentObject = {
             rows: [address('principal', 'Calle del Olmo, 12', 'Madrid', '28001')] },
     },
 };
+
+/** A new draft is independent of the committed example and starts with required contact fields empty. */
+export function newCustomerDocument(id: string): DocumentObject {
+    return { kind: 'object', properties: {
+        code: field(id), name: field(''), active: field(true),
+        joined: field('2026-12-17'), credit: field('0.00', { type: 'DECIMAL', allowExponent: false }),
+        email: field(''), phone: field(''), notes: field(''),
+        addresses: { kind: 'collection', ordered: true, allowAdd: true, allowRemove: true, allowReorder: false, rows: [] },
+    } };
+}

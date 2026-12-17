@@ -48,3 +48,18 @@ test('accepted CLI-001 projection updates committed fields by stable identity an
     assert.equal(next.customers[1],SEEDS.customers[1]);assert.equal(next.articles,SEEDS.articles);assert.equal(SEEDS.customers[0].description,'Taller del Norte');
     document.properties.credit.input={kind:'raw',text:'bad'};assert.equal(acceptedCustomer(SEEDS,document),SEEDS);
 });
+
+test('new customer projection appends exactly once and never uses an editable code as identity', () => {
+    const document=structuredClone(initialDocument);
+    document.properties.code.input.value='CLI-001';
+    document.properties.name.input.value='Cliente nuevo';
+    const created=acceptedCustomer(SEEDS,document,'CLI-007',true);
+    assert.equal(created.customers.length,7);
+    assert.equal(created.customers.at(-1).id,'CLI-007');
+    assert.equal(created.customers.at(-1).code,'CLI-001');
+    assert.equal(created.customers[0],SEEDS.customers[0]);
+    assert.equal(acceptedCustomer(created,document,'CLI-007',true),created);
+    assert.equal(acceptedCustomer(SEEDS,document,'CLI-007'),SEEDS);
+    document.properties.name.input.value='Cliente actualizado';
+    assert.equal(acceptedCustomer(created,document,'CLI-007').customers.at(-1).description,'Cliente actualizado');
+});

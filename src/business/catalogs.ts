@@ -50,10 +50,14 @@ export function catalogPage(catalogs: Catalogs, id: CatalogId, query: CatalogQue
     const offset = Math.min(Math.max(0, Math.floor(query.offset/PAGE_SIZE)*PAGE_SIZE), Math.max(0,Math.floor((rows.length-1)/PAGE_SIZE)*PAGE_SIZE));
     return { rows:rows.slice(offset,offset+PAGE_SIZE), total:rows.length, offset, pageSize:PAGE_SIZE, previous:offset>0, next:offset+PAGE_SIZE<rows.length };
 }
-/** Only an applied accepted document updates the stable CLI-001 catalog identity. */
-export function acceptedCustomer(catalogs: Catalogs, document: DocumentObject): Catalogs {
+/** Project only an applied, accepted document, by its application identity (never by editable code). */
+export function acceptedCustomer(catalogs: Catalogs, document: DocumentObject, id = 'CLI-001', create = false): Catalogs {
     const value = (name: string) => { const node = document.properties[name]; return node?.kind === 'field' && node.input.kind === 'value' ? node.input.value : undefined; };
     const code = value('code'), description = value('name'), active = value('active'), credit = value('credit');
     if (typeof code !== 'string' || typeof description !== 'string' || typeof active !== 'boolean' || typeof credit !== 'string') return catalogs;
-    return { ...catalogs, customers:catalogs.customers.map(row => row.id === 'CLI-001' ? { ...row, code, description, active, credit } : row) };
+    const exists = catalogs.customers.some(row => row.id === id);
+    if (exists === create) return catalogs;
+    const record = { id, code, description, active, credit };
+    return { ...catalogs, customers: create ? [...catalogs.customers, record] :
+        catalogs.customers.map(row => row.id === id ? record : row) };
 }

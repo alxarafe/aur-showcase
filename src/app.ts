@@ -1,9 +1,9 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
 import {
     ThemeShellOutlet, ThemePanelOutlet, ThemeService, FormComposition, SemanticField, FeedbackSummary, AurI18n, AurFormatter, AurFormattedValue,
-    DocumentSession, createDocumentState, bindDocumentEditor, applyDocumentFieldIntent,
+    bindDocumentEditor, applyDocumentFieldIntent,
     applyDocumentCollectionIntent, updateFormInteraction, formPathKey,
-    type FormFieldContexts, type FormViewState, type FormFieldEdit, type DetailGridEdit,
+    type FormFieldContexts, type FormFieldEdit, type DetailGridEdit,
     type DetailGridChange, type ValuePath, type MenuSelection,
     type ChoiceOption, type FieldRendererContext, type FormFieldDefinition, type FormFieldChange,
 } from '@alxarafe/aur';
@@ -13,6 +13,7 @@ import { THEME_CHOICES, THEME_POLICIES, themeContext, effectiveThemePolicy, acti
 import { showcaseMenus, showcaseMenuPlacements, menuDestination } from './navigation/menus';
 import { OrderWorkspace } from './orders/workspace';
 import { BusinessStore } from './business/store';
+import { RecordEditor } from './business/record-editor';
 import { CatalogWorkspace } from './business/catalog-workspace';
 import { CATALOG_IDS, type CatalogId } from './business/catalogs';
 import { ShowcaseText } from './i18n/catalogs';
@@ -20,7 +21,7 @@ import { regionalSamples } from './i18n/regional';
 import inventory from '../package-inventory.json';
 import { definition, fields, fieldPresentation, collectionPresentation } from './clientes/fields';
 import { layout } from './clientes/layout';
-import { initialDocument, address } from './clientes/values';
+import { initialDocument, address, newCustomerDocument } from './clientes/values';
 import { validationPlan } from './clientes/validation';
 import { contactFeedback } from './clientes/contact-validation';
 import { focusSubmissionErrors } from './save-feedback';
@@ -66,12 +67,13 @@ export class App {
     }
     readonly translatedDefinition = computed(() => ({ ...definition, label: this.t('form'), actions:[
         {id:'save',icon:'save' as const,label:this.t(this.saving()?'saving':'save'),enabled:this.administrator()&&!this.saving()&&!this.confirming()},
-        {id:'discard',icon:'undo' as const,label:this.t('discard'),enabled:this.administrator()&&!this.saving()&&!this.confirming()&&this.state().dirty},
+        {id:'discard',icon:'undo' as const,label:this.t('discard'),enabled:this.administrator()&&!this.saving()&&!this.confirming()&&(this.state().dirty||this.record().isNew())},
         {id:'back',icon:'back' as const,label:this.t('backToCustomers'),enabled:true},
     ] }));
     editorAction(id:string):void {
+        if(this.owner.destroyed || this.screen() !== 'clientes') return;
         if(id==='save')void this.save();
-        else if(id==='discard'&&this.state().dirty)void this.discard();
+        else if(id==='discard'&&(this.state().dirty||this.record().isNew()))void this.discard();
         else if(id==='back')this.navigate('customers');
     }
     readonly translatedLayout = computed(() => ({ ...layout, tabs: layout.tabs.map(tab => ({ ...tab,
@@ -136,16 +138,39 @@ export class App {
         if (destination === 'sign-out-demo') { this.access.role.set(undefined); return; }
         if (destination === 'orders') { this.ordersRequest.update(n=>n+1); this.screen.set('orders'); }
         else if (CATALOG_IDS.includes(destination as CatalogId)) { this.catalog.set(destination as CatalogId); this.screen.set('catalog'); }
-        else if (['inicio','clientes','diagnostico','regional','profile-demo'].includes(destination)) this.screen.set(destination);
+        else if (destination === 'clientes') this.openCustomer('CLI-001');
+        else if (['inicio','diagnostico','regional','profile-demo'].includes(destination)) this.screen.set(destination);
         else return;
         this.log('navigation', destination);
     }
     private activateTheme(id: string): boolean {
         return activateAllowedTheme(this.policy(), this.registeredThemes, id, value => this.theme.activate(value));
     }
-    readonly session = new DocumentSession(createDocumentState(initialDocument));
-    private readonly tick = signal(0);
-    readonly view = signal<FormViewState>({});
+    private readonly fixture = new RecordEditor('CLI-001', initialDocument);
+    private readonly editors = new Map<string, RecordEditor>([[this.fixture.id, this.fixture]]);
+    private readonly newDraft = signal<RecordEditor | undefined>(undefined);
+    readonly record = signal(this.fixture);
+    get session() { return this.record().session; }
+    get view() { return this.record().view; }
+    get message() { return this.record().message; }
+    get confirming() { return this.record().confirming; }
+    openCustomer(id: string): void {
+        const record = this.editors.get(id);
+        if (!record || (record.isNew() && !this.administrator())) return;
+        this.record.set(record);
+        this.screen.set('clientes');
+    }
+    createCustomer(): void {
+        if (!this.administrator() || this.owner.destroyed || this.screen() !== 'catalog' || this.catalog() !== 'customers') return;
+        let draft = this.newDraft();
+        if (!draft) {
+            const id = this.business.allocateCustomerId();
+            draft = new RecordEditor(id, newCustomerDocument(id), true);
+            this.editors.set(id, draft);
+            this.newDraft.set(draft);
+        }
+        this.openCustomer(draft.id);
+    }
     readonly screen = signal('inicio');
     readonly ordersRequest=signal(0);
     readonly business = inject(BusinessStore);
@@ -154,7 +179,7 @@ export class App {
     readonly screenTitle = computed(() => {
         switch (this.screen()) {
             case 'catalog': return this.t(this.catalog());
-            case 'clientes': return this.t('editing');
+            case 'clientes': return this.t(this.record().isNew() ? 'newCustomer' : 'editing');
             case 'orders': return this.t('orders');
             case 'diagnostico': return this.t('diagnostics');
             case 'regional': return this.t('regional');
@@ -165,8 +190,6 @@ export class App {
     readonly indicators = computed(() => CATALOG_IDS.map(id => ({ id, total:String(this.business.data()[id].length), active:String(this.business.data()[id].filter(row=>row.active).length) })));
     readonly integerFormat = { kind:'integer' } as const;
     readonly adapterMode = signal<AdapterMode>('accept');
-    readonly message = signal('initial');
-    readonly confirming = signal(false);
     readonly events = signal<readonly { time: string; kind: string; detail: string }[]>([]);
     readonly inventory = inventory.packages;
     readonly definition = definition;
@@ -185,15 +208,14 @@ export class App {
             document.documentElement.lang = this.i18n.language();
             document.title = `AUR · ${this.screenTitle()}`;
         });
-        const unsubscribe = this.session.subscribe(() => this.tick.update((value) => value + 1));
-        inject(DestroyRef).onDestroy(unsubscribe);
+        this.owner.onDestroy(() => { for (const editor of this.editors.values()) editor.dispose(); });
     }
-    readonly state = computed(() => { this.tick(); return this.session.state; });
-    readonly saving = computed(() => { this.tick(); return this.session.locked; });
+    readonly state = computed(() => { this.record().tick(); return this.session.state; });
+    readonly saving = computed(() => { this.record().tick(); return this.session.locked; });
     bindingReads = 0;
     readonly binding = computed(() => {
         this.bindingReads++;
-        this.tick();
+        this.record().tick();
         const snapshot = bindDocumentEditor(this.session, { definition, plan: validationPlan, compactPresence: !this.debug(),
             fields: fieldPresentation, collections: collectionPresentation });
         const extra = this.contactFeedback();
@@ -229,16 +251,16 @@ export class App {
         } else this.log('theme-rejected', id);
     }
     edit(intent: FormFieldEdit): void {
-        if (!this.administrator() || this.owner.destroyed || this.session.locked) return;
+        if (this.screen() !== 'clientes' || !this.administrator() || this.owner.destroyed || this.session.locked) return;
         applyDocumentFieldIntent(this.session, intent); this.log('field-edit', intent.id);
     }
     cell(intent: DetailGridEdit): void {
-        if (!this.administrator() || this.owner.destroyed || this.session.locked) return;
+        if (this.screen() !== 'clientes' || !this.administrator() || this.owner.destroyed || this.session.locked) return;
         applyDocumentCollectionIntent(this.session, intent); this.log('collection-edit', intent.field);
     }
     structural(intent: DetailGridChange): void {
         // The lossless collectionEdit channel owns cell edits, never process them twice.
-        if (!this.administrator() || this.owner.destroyed || this.session.locked || intent.kind === 'cell') return;
+        if (this.screen() !== 'clientes' || !this.administrator() || this.owner.destroyed || this.session.locked || intent.kind === 'cell') return;
         if (intent.kind === 'remove-row') this.view.update((state) => updateFormInteraction(state,
             { kind: 'forget', path: [...intent.collectionPath, { kind: 'row', key: intent.key }] }));
         applyDocumentCollectionIntent(this.session, intent,
@@ -264,8 +286,9 @@ export class App {
         });
     };
     async save(): Promise<void> {
-        if (!this.administrator() || this.owner.destroyed || this.session.locked || this.confirming()) return;
+        if (this.screen() !== 'clientes' || !this.administrator() || this.owner.destroyed || this.session.locked || this.confirming()) return;
         this.view.update((state) => updateFormInteraction(state, { kind: 'submit' }));
+        const record = this.record();
         const attempt = ++this.focusAttempt;
         this.log('submit-attempt', String(this.state().revision));
         // bindDocumentEditor runs AUR validation; contact syntax is a consumer preflight.
@@ -277,7 +300,7 @@ export class App {
             const revision = this.state().revision;
             const document = this.root.nativeElement.ownerDocument;
             const origin = document.activeElement;
-            const stillCurrent = () => !this.owner.destroyed && attempt === this.focusAttempt &&
+            const stillCurrent = () => !this.owner.destroyed && this.record() === record && this.screen() === 'clientes' && attempt === this.focusAttempt &&
                 this.state().revision === revision && !this.session.locked &&
                 (document.activeElement === origin || document.activeElement === document.body);
             afterNextRender(() => {
@@ -289,22 +312,34 @@ export class App {
         this.message.set('pending');
         const outcome = await simulatedSave(result.submission, this.adapterMode());
         if (this.owner.destroyed || !this.administrator()) return;
-        const applied = this.session.resolve(result.submission, outcome);
-        if (applied && outcome.kind === 'accepted') this.business.acceptCustomer(outcome.document);
-        this.log('save-result', applied ? outcome.kind : 'stale');
-        this.message.set(outcome.kind === 'accepted'
-            ? 'accepted'
-            : 'rejected');
+        const applied = record.session.resolve(result.submission, outcome);
+        if (!applied) return;
+        if (outcome.kind === 'accepted') {
+            if (!this.business.acceptCustomer(outcome.document, record.id, record.isNew())) return;
+            if (record.isNew()) { record.isNew.set(false); this.newDraft.set(undefined); }
+        }
+        this.log('save-result', outcome.kind);
+        record.message.set(outcome.kind === 'accepted' ? 'accepted' : 'rejected');
     }
     async discard(): Promise<void> {
-        if (!this.administrator() || this.owner.destroyed || this.confirming() || this.session.locked) return;
-        this.confirming.set(true);
+        if (this.screen() !== 'clientes' || !this.administrator() || this.owner.destroyed || this.confirming() || this.session.locked) return;
+        const record = this.record();
+        record.confirming.set(true);
         try {
-            const result = await this.session.requestDiscard(this.t('example'), async () =>
+            if (record.isNew()) {
+                if (!window.confirm(this.t('confirmNewRecord'))) { record.message.set('cancelled'); return; }
+                record.dispose();
+                this.editors.delete(record.id);
+                this.newDraft.set(undefined);
+                this.record.set(this.fixture);
+                this.navigate('customers');
+                return;
+            }
+            const result = await record.session.requestDiscard(this.t('example'), async () =>
                 window.confirm(this.t('confirm')));
-            if (result === 'allowed') this.view.set(updateFormInteraction(this.view(), { kind: 'reset' }));
-            this.message.set(result === 'allowed' ? 'discarded' : 'cancelled');
+            if (result === 'allowed') record.view.set(updateFormInteraction(record.view(), { kind: 'reset' }));
+            record.message.set(result === 'allowed' ? 'discarded' : 'cancelled');
             this.log('discard', result);
-        } finally { this.confirming.set(false); }
+        } finally { record.confirming.set(false); }
     }
 }
