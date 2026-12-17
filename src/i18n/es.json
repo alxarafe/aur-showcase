@@ -187,5 +187,8 @@
   "orderClearSelection": "Limpiar selección de pedidos",
   "orderSelectedTotal": "Calcular total de pedidos seleccionados",
   "orderSelectedTotalResult": "Total comprometido de pedidos seleccionados",
-  "orderOpenRelated": "Abrir documento relacionado"
+  "orderOpenRelated": "Abrir documento relacionado",
+  "newCustomer": "Nuevo cliente",
+  "newOrder": "Nuevo pedido",
+  "confirmNewRecord": "¿Descartar este registro nuevo sin guardar?"
 }

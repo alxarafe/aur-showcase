@@ -31,12 +31,12 @@
             @for (id of catalogIds; track id) { <button type="button" (click)="navigate(id)">{{ t('openCatalog') }} {{ t(id) }}</button> }
             <button type="button" (click)="navigate('clientes')">{{ t('editFixture') }}</button>
         </section>
-        <showcase-catalog [hidden]="screen() !== 'catalog'" [catalog]="catalog()" [debug]="debug()" (catalogChange)="navigate($event)" (editCustomer)="navigate('clientes')" />
+        <showcase-catalog [hidden]="screen() !== 'catalog'" [catalog]="catalog()" [active]="screen() === 'catalog'" [debug]="debug()" (catalogChange)="navigate($event)" (editCustomer)="openCustomer($event)" (createCustomer)="createCustomer()" />
         @if (simulated(); as title) {
             <section data-testid="simulated-screen" [attr.aria-label]="t(title)"><h2 class="showcase-owned-heading">{{ t(title) }}</h2><p>{{ t('futureScreen') }}</p></section>
         }
         <section class="workspace" [hidden]="screen() !== 'clientes'" [attr.aria-label]="t('editing')">
-            <header class="workspace-title"><div><p class="eyebrow" [hidden]="!debug()">{{ t('fixture') }}</p><h2 class="showcase-owned-heading">{{ t(debug() ? 'explore' : 'editing') }}</h2></div>
+            <header class="workspace-title"><div><p class="eyebrow" [hidden]="!debug()">{{ t('fixture') }}</p><h2 class="showcase-owned-heading">{{ t(record().isNew() ? 'newCustomer' : debug() ? 'explore' : 'editing') }} @if (record().id !== 'CLI-001') { · {{ record().id }} }</h2></div>
                 <span class="state-pill" data-testid="dirty">{{ state().dirty ? t('dirty') : t('clean') }}</span>
             </header>
             <p class="simulation-note" [hidden]="!debug()">{{ t('simulation') }}</p>

@@ -187,5 +187,8 @@
   "orderClearSelection": "Effacer la sélection de commandes",
   "orderSelectedTotal": "Calculer le total des commandes sélectionnées",
   "orderSelectedTotalResult": "Total enregistré des commandes sélectionnées",
-  "orderOpenRelated": "Ouvrir le document associé"
+  "orderOpenRelated": "Ouvrir le document associé",
+  "newCustomer": "Nouveau client",
+  "newOrder": "Nouvelle commande",
+  "confirmNewRecord": "Abandonner ce nouvel enregistrement sans l’enregistrer ?"
 }

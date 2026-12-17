@@ -98,3 +98,17 @@ test('invalid header/line identities and limits block submission; stale resoluti
     assert.equal(await session.requestDiscard('test',async()=>false),'cancelled');assert.equal(session.state.current,before);
     assert.equal(await session.requestDiscard('test',async()=>true),'allowed');assert.equal(session.state.dirty,false);
 });
+
+test('new order begins without fixture relations or rows and submits its own canonical document', async()=>{
+    const { newOrderDocument }=await import('../src/orders/model.ts');
+    const draft=new DocumentSession(createDocumentState(newOrderDocument('PED-007')));
+    const original=new DocumentSession(createDocumentState(orderDocument(ORDER_SEEDS[0])));
+    assert.deepEqual(lines(draft.state.current).map(row=>row.key),['initial-line']);
+    assert.equal(orderTotal(draft.state.current),'2.50');
+    const result=draft.submit(orderPlan(SEEDS));
+    assert.equal(result.kind,'ready');
+    assert(draft.resolve(result.submission,{kind:'accepted',document:result.submission.document,checksConfirmed:true}));
+    assert.equal(committedOrder('PED-007',draft.state.current).id,'PED-007');
+    assert.equal(committedOrder('PED-007',draft.state.current).number,'PED-2026-007');
+    assert.equal(orderTotal(original.state.current),'38.23');
+});

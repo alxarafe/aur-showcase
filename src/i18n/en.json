@@ -187,5 +187,8 @@
   "orderClearSelection": "Clear order selection",
   "orderSelectedTotal": "Calculate selected orders total",
   "orderSelectedTotalResult": "Committed total for selected orders",
-  "orderOpenRelated": "Open related record"
+  "orderOpenRelated": "Open related record",
+  "newCustomer": "New customer",
+  "newOrder": "New order",
+  "confirmNewRecord": "Discard this new record without saving?"
 }

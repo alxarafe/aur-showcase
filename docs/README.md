@@ -12,6 +12,7 @@
 - [Official theme / consumer boundary review](theme-boundary-review.md)
 - [Architectural audit and historical evidence](theme-conformance-architectural-audit.md)
 - [List query policy](list-query-policy.md) · [Browser test boundaries](browser-test-boundaries.md)
+- [Fictional record creation](record-creation.md)
 - [Presentation diversity](presentation-diversity.md) · [Internationalization delivery](i18n-delivery.md) · [Internationalization acceptance](i18n-acceptance.md)
 - [Known API issues](issues/)
 

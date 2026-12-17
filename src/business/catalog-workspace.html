@@ -15,6 +15,7 @@
         (selectionChange)="select($event)"
         (selectionRangeChange)="range($event)"
         (rowSelected)="open($event)"
+        (actionSelected)="listAction($event)"
     />
     @if (detail(); as row) {
         <section data-testid="catalog-detail" [attr.aria-label]="t('recordDetail')">

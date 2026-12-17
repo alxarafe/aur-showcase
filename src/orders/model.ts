@@ -38,3 +38,11 @@ export const orderTotal=(document:DocumentObject)=>sumAmounts(lines(document).ma
 export function committedOrder(id:string,document:DocumentObject):Order {
     return {id,number:text(document,'number')!,customer_id:text(document,'customer_id')!,date:text(document,'date')!,status:text(document,'status')!,notes:text(document,'notes')??'',lines:lines(document).map(row=>({key:row.key,article_id:text(row.value,'article_id')!,quantity:text(row.value,'quantity')!,price:text(row.value,'price')!,discount:text(row.value,'discount')!}))};
 }
+
+/** New orders have their own identity, no inherited relations, and one editable starter line. */
+export function newOrderDocument(id: string): DocumentObject {
+    return orderDocument({ id, number: 'PED-2026-' + id.slice(4), customer_id: 'CLI-001',
+        date: '2026-12-17', status: 'draft', notes: '', lines: [
+            { key: 'initial-line', article_id: 'ART-002', quantity: '1.0000', price: '2.5000', discount: '0.0000' },
+        ] });
+}

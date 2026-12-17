@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { ListGrid, FormComposition, FormSlot, AurFormatter, type ListGridContext, type ListQuery, type ListQueryChange, type ListPageChange, type ListSelectionChange, type ListSelectionRangeChange, type GridColumn } from '@alxarafe/aur';
+import { ListGrid, FormComposition, FormSlot, AurFormatter, type ListGridContext, type ListGridActionSelection, type ListQuery, type ListQueryChange, type ListPageChange, type ListSelectionChange, type ListSelectionRangeChange, type GridColumn } from '@alxarafe/aur';
+import { DemoAccess } from '../access';
 import { ShowcaseText } from '../i18n/catalogs';
 import { BusinessStore } from './store';
 import { consultation } from './consultation';
@@ -16,7 +17,10 @@ export class CatalogWorkspace {
     readonly catalog = input.required<CatalogId>();
     readonly debug = input(false);
     readonly catalogChange = output<CatalogId>();
-    readonly editCustomer = output<void>();
+    readonly editCustomer = output<string>();
+    readonly createCustomer = output<void>();
+    readonly active = input(true);
+    private readonly access = inject(DemoAccess);
     readonly store = inject(BusinessStore);
     readonly t = inject(ShowcaseText).t;
     readonly money = { kind:'currency', currency:'EUR', currencyDisplay:'symbol', currencyPosition:'after' } as const;
@@ -72,6 +76,7 @@ export class CatalogWorkspace {
             { id:'price',field:'price',label:this.t('price'),valueFormat:this.unitPrice }, { id:'stock',field:'stock',label:this.t('stock'),valueFormat:this.integer },
         ]);
         return { id:this.catalog(), label:this.t(this.catalog()), selectable:true, emptyLabel:this.t('noRecords'), columns,
+            actions:this.catalog()==='customers' && this.access.role()==='admin' ? [{id:'new-customer',label:this.t('newCustomer'),enabled:this.active()}] : [],
             rows:this.page().rows.map(row=>({ key:row.id,label:row.id,values:{ ...row,...related(this.store.data(),row), status:row.active?this.t('enabled'):this.t('inactive') } })) };
     });
     update(patch: Partial<View>, id=this.catalog()): void { this.views.update(views=>({...views,[id]:{...views[id],...patch}})); }
@@ -95,9 +100,12 @@ export class CatalogWorkspace {
         const selected=selectListRange(current,this.page().rows,change);
         if(selected!==current)this.update({selected});
     }
+    listAction(selection:ListGridActionSelection): void {
+        if(this.active() && this.catalog()==='customers' && this.access.role()==='admin' && selection.kind==='list' && selection.listId==='customers' && selection.actionId==='new-customer') this.createCustomer.emit();
+    }
     open(id:string): void {
         if(!this.store.data()[this.catalog()].some(row=>row.id===id)) return;
-        if(this.catalog()==='customers' && id==='CLI-001') this.editCustomer.emit();
+        if(this.catalog()==='customers' && (id==='CLI-001' || this.store.customerDocuments().has(id))) this.editCustomer.emit(id);
         else this.update({detail:id});
     }
     master(catalog:CatalogId,id:string): void {

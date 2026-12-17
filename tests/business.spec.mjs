@@ -1,5 +1,5 @@
 import { expectActionHint } from './action-hints.mjs';
-import { openShowcase, openDefaultNavigation, enableReviewNavigation } from './navigation.mjs';
+import { openShowcase, openDefaultNavigation, enableReviewNavigation, signIn } from './navigation.mjs';
 import { menu } from './menu-locators.mjs';
 import { test, expect } from '@playwright/test';
 import { recordRows, recordRow, recordKeys } from './grid-locators.mjs';
@@ -134,7 +134,7 @@ test('CLI-001 draft is retained while only applied accepted saves update the lis
     await select(page,'Estado').selectOption({label:'Inactivo'});await expect(recordRows(grid(page))).toHaveCount(2);
     await menu(page, 'primary').getByRole('button',{name:'Inicio',exact:true}).click();
     await expect(page.getByTestId('indicator-customers')).toContainText('Activo: 4');
-    await page.reload();await catalog(page,'Clientes');await expect(row(page,'CLI-001')).toContainText('Taller del Norte');
+    await page.reload();await expect(page.getByRole('heading',{name:'Iniciar sesión',exact:true})).toBeVisible();await signIn(page);await catalog(page,'Clientes');await expect(row(page,'CLI-001')).toContainText('Taller del Norte');
 });
 test('catalog queries and exact regional values survive ES/EN/FR and theme availability contexts',async({page})=>{
     await page.getByRole('checkbox',{name:'Modo de depuración',exact:true}).check();
