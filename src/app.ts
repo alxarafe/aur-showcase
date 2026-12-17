@@ -7,6 +7,7 @@ import {
     type DetailGridChange, type ValuePath, type MenuSelection,
     type ChoiceOption, type FieldRendererContext, type FormFieldDefinition, type FormFieldChange,
 } from '@alxarafe/aur';
+import { DemoAccess } from './access';
 import { SHOWCASE_THEMES } from './themes/presentations';
 import { THEME_CHOICES, THEME_POLICIES, themeContext, effectiveThemePolicy, activateAllowedTheme } from './themes/selection-policy';
 import { showcaseMenus, showcaseMenuPlacements, menuDestination } from './navigation/menus';
@@ -40,10 +41,12 @@ function setting(id: string, label: string, value: string | boolean, options?: r
 }
 
 @Component({
-    selector: 'aur-showcase', imports: [OrderWorkspace, CatalogWorkspace, ThemeShellOutlet, ThemePanelOutlet, FormComposition, SemanticField, FeedbackSummary, AurFormattedValue],
+    selector: 'showcase-business', providers: [BusinessStore], imports: [OrderWorkspace, CatalogWorkspace, ThemeShellOutlet, ThemePanelOutlet, FormComposition, SemanticField, FeedbackSummary, AurFormattedValue],
     templateUrl: './app.html',
 })
 export class App {
+    readonly access = inject(DemoAccess);
+    readonly administrator = computed(() => this.access.role() === 'admin');
     readonly i18n = inject(AurI18n);
     private readonly initialOptions = new URLSearchParams(location.search);
     readonly debug = signal(this.initialOptions.get('debug') === 'true' || this.initialOptions.get('presence') === 'technical');
@@ -62,8 +65,8 @@ export class App {
         this.i18n.setLanguage(language);
     }
     readonly translatedDefinition = computed(() => ({ ...definition, label: this.t('form'), actions:[
-        {id:'save',icon:'save' as const,label:this.t(this.saving()?'saving':'save'),enabled:!this.saving()&&!this.confirming()},
-        {id:'discard',icon:'undo' as const,label:this.t('discard'),enabled:!this.saving()&&!this.confirming()&&this.state().dirty},
+        {id:'save',icon:'save' as const,label:this.t(this.saving()?'saving':'save'),enabled:this.administrator()&&!this.saving()&&!this.confirming()},
+        {id:'discard',icon:'undo' as const,label:this.t('discard'),enabled:this.administrator()&&!this.saving()&&!this.confirming()&&this.state().dirty},
         {id:'back',icon:'back' as const,label:this.t('backToCustomers'),enabled:true},
     ] }));
     editorAction(id:string):void {
@@ -80,8 +83,8 @@ export class App {
     }])));
     readonly theme = inject(ThemeService);
     readonly registeredThemes = SHOWCASE_THEMES.map(theme => theme.id);
-    readonly context = signal(themeContext(new URLSearchParams(location.search).get('themeContext')));
-    readonly preference = signal<string | undefined>(new URLSearchParams(location.search).get('theme') ?? undefined);
+    readonly context = this.access.context;
+    readonly preference = this.access.preference;
     readonly policy = computed(() => effectiveThemePolicy(THEME_POLICIES[this.context()], this.registeredThemes, this.preference()));
     readonly themes = computed(() => THEME_CHOICES.filter(theme => this.policy().available.includes(theme.id)));
     readonly settingsOpen = signal(false);
@@ -130,6 +133,7 @@ export class App {
         if (destination) this.navigate(destination);
     }
     navigate(destination: string): void {
+        if (destination === 'sign-out-demo') { this.access.role.set(undefined); return; }
         if (destination === 'orders') { this.ordersRequest.update(n=>n+1); this.screen.set('orders'); }
         else if (CATALOG_IDS.includes(destination as CatalogId)) { this.catalog.set(destination as CatalogId); this.screen.set('catalog'); }
         else if (['inicio','clientes','diagnostico','regional','profile-demo'].includes(destination)) this.screen.set(destination);
@@ -225,16 +229,16 @@ export class App {
         } else this.log('theme-rejected', id);
     }
     edit(intent: FormFieldEdit): void {
-        if (this.session.locked) return;
+        if (!this.administrator() || this.owner.destroyed || this.session.locked) return;
         applyDocumentFieldIntent(this.session, intent); this.log('field-edit', intent.id);
     }
     cell(intent: DetailGridEdit): void {
-        if (this.session.locked) return;
+        if (!this.administrator() || this.owner.destroyed || this.session.locked) return;
         applyDocumentCollectionIntent(this.session, intent); this.log('collection-edit', intent.field);
     }
     structural(intent: DetailGridChange): void {
         // The lossless collectionEdit channel owns cell edits, never process them twice.
-        if (this.session.locked || intent.kind === 'cell') return;
+        if (!this.administrator() || this.owner.destroyed || this.session.locked || intent.kind === 'cell') return;
         if (intent.kind === 'remove-row') this.view.update((state) => updateFormInteraction(state,
             { kind: 'forget', path: [...intent.collectionPath, { kind: 'row', key: intent.key }] }));
         applyDocumentCollectionIntent(this.session, intent,
@@ -260,7 +264,7 @@ export class App {
         });
     };
     async save(): Promise<void> {
-        if (this.session.locked || this.confirming()) return;
+        if (!this.administrator() || this.owner.destroyed || this.session.locked || this.confirming()) return;
         this.view.update((state) => updateFormInteraction(state, { kind: 'submit' }));
         const attempt = ++this.focusAttempt;
         this.log('submit-attempt', String(this.state().revision));
@@ -284,6 +288,7 @@ export class App {
         }
         this.message.set('pending');
         const outcome = await simulatedSave(result.submission, this.adapterMode());
+        if (this.owner.destroyed || !this.administrator()) return;
         const applied = this.session.resolve(result.submission, outcome);
         if (applied && outcome.kind === 'accepted') this.business.acceptCustomer(outcome.document);
         this.log('save-result', applied ? outcome.kind : 'stale');
@@ -292,7 +297,7 @@ export class App {
             : 'rejected');
     }
     async discard(): Promise<void> {
-        if (this.confirming() || this.session.locked) return;
+        if (!this.administrator() || this.owner.destroyed || this.confirming() || this.session.locked) return;
         this.confirming.set(true);
         try {
             const result = await this.session.requestDiscard(this.t('example'), async () =>

@@ -1,3 +1,4 @@
+import { signIn } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom'];
@@ -7,6 +8,7 @@ test('settings use installed public fields and retain application policy across 
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/');
+    await signIn(page);
     const toggle = page.getByRole('button', { name: 'Configuración', exact: true });
     const panel = page.locator('#showcase-settings');
     const theme = panel.getByRole('combobox', { name: 'Tema visual', exact: true });

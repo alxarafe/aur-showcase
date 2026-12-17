@@ -16,8 +16,14 @@ export async function openDefaultNavigation(page) {
     const cyberToggle = page.locator('aur-cyberpunk-menu .aur-cyberpunk-primary-toggle');
     if (await cyberToggle.isVisible() && !(await cyberToggle.locator('..').evaluate(panel => panel.open))) await cyberToggle.click();
 }
+export async function signIn(page, user = 'admin', password = user) {
+    await page.getByRole('textbox', { name: 'Usuario', exact: true }).fill(user);
+    await page.getByLabel('Contraseña', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
+}
 export async function openShowcase(page, url = '/') {
     await page.goto(url);
+    await signIn(page);
     await page.locator('.app-heading').waitFor({ state: 'visible' });
     const settings = page.locator('.settings-toggle');
     if (await settings.isVisible() && await settings.getAttribute('aria-expanded') === 'false') await settings.click();

@@ -158,6 +158,7 @@ export class OrderWorkspace {
         this.message.set('pending');const mode=this.mode();
         await new Promise(resolve=>setTimeout(resolve,500));
         const outcome:DocumentSaveOutcome=mode==='accept'?{kind:'accepted',document:structuredClone(result.submission.document),checksConfirmed:true}:{kind:'rejected',reason:'validation',issues:[{path:path('number'),code:'simulated-order-rejection',message:'Simulated order rejection.',messageDescriptor:{id:'showcase.orderRejected'}}]};
+        if(this.owner.destroyed)return;
         const applied=this.session.resolve(result.submission,outcome);
         if(applied&&outcome.kind==='accepted')this.store.acceptOrder(outcome.document);
         this.message.set(outcome.kind==='accepted'?'accepted':'rejected');
