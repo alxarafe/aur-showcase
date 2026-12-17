@@ -12,7 +12,7 @@
 <section [hidden]="route().kind !== 'order' || route().id !== 'PED-001'" class="order-editor" data-testid="order-editor">
     <h2 class="showcase-owned-heading">{{ t('orderEditor') }} · PED-001</h2><p [hidden]="!debug()">{{ t('businessSimulation') }}</p>
     <p data-testid="order-dirty">{{ state().dirty ? t('dirty') : t('clean') }}</p>
-    <aur-form #orderForm [definition]="definition()" (actionSelected)="editorAction($event)" [layout]="layout()" [contexts]="binding().contexts" [collectionContexts]="collections()" [viewState]="view()"
+    <aur-form #orderForm [definition]="definition()" (actionSelected)="editorAction($event)" [layout]="layout()" [contexts]="binding().contexts" [collectionContexts]="collections()" [viewState]="view()" [editingIdentity]="binding().editingIdentity"
         (viewStateChange)="view.set($event)" (fieldEdit)="edit($event)" (collectionEdit)="cell($event)" (collectionChange)="structural($event)" (collectionActionSelected)="collectionAction($event)"
         (fieldTouched)="touch($event.path)" (collectionTouched)="touch($event.path)">
         <ng-template aurFormSlot="deliveries"><div class="sales-lists"><aur-list-grid [context]="deliveryActions()" (rowSelected)="consult('delivery',$event)" (actionSelected)="editorRelatedAction('delivery',$event)" /></div></ng-template>
