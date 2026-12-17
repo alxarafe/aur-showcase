@@ -22,7 +22,7 @@ export function showcaseMenus(t: (key: string) => string, screen: string, debug 
         ] }] : []),
         { id: 'account', kind: 'account', label: t('accountShort'), items: [
             { id: 'account-options', label: t('accountShort'), children: [destination('profile-demo', 'profileDemo'),
-                { id: 'sign-out-demo', label: t('signOutDemo'), action: 'sign-out-demo', disabled: true }] },
+                { id: 'sign-out-demo', label: t('signOutDemo'), action: 'sign-out-demo' }] },
         ] },
     ];
 }

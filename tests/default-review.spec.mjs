@@ -1,3 +1,4 @@
+import { signIn } from './navigation.mjs';
 import { expectActionHint } from './action-hints.mjs';
 import { test, expect } from '@playwright/test';
 import { menu } from './menu-locators.mjs';
@@ -5,6 +6,7 @@ import { openFixture, openShowcase } from './navigation.mjs';
 
 test('Default chrome exposes content before configuration and compact navigation', async ({ page }, info) => {
     await page.goto('/');
+    await signIn(page);
     const settings = page.getByRole('button', { name: 'Configuración', exact: true });
     const language = page.getByRole('combobox', { name: 'Idioma', exact: true });
     const toggle = page.locator('aur-default-shell .aur-default-navigation-toggle');
@@ -70,6 +72,7 @@ test('compact customer fields and semantic action hints follow the active langua
 test('application settings are compact and usable independently of the active theme', async ({ page }) => {
     for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast', 'showcase-custom']) {
         await page.goto('/?theme=' + id);
+        await signIn(page);
         const settings = page.getByRole('button', { name: 'Configuración', exact: true });
         const controls = page.locator('#showcase-settings');
         const language = page.getByRole('combobox', { name: 'Idioma', exact: true });

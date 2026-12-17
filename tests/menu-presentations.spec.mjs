@@ -73,7 +73,7 @@ test('external menus keep logical focus, hierarchy and the actual customer draft
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('external overflow retains open content and focus, admits keyboard close and blocks disabled account actions', async ({ page }) => {
+test('external overflow retains open content and focus, admits keyboard close and retains enabled account actions', async ({ page }) => {
     await openShowcase(page, '/?debug=true&accountPlacement=overflow');
     await openFixture(page);
     await activate(page, 'alternative');
@@ -82,12 +82,12 @@ test('external overflow retains open content and focus, admits keyboard close an
     const account = menu(page, 'account');
     const group = menuGroup(account, 'account-options');
     const profile = account.getByRole('button', { name: 'Perfil (simulación)', exact: true });
-    const signOut = account.getByRole('button', { name: 'Salir (simulación no disponible)', exact: true });
+    const signOut = account.getByRole('button', { name: 'Salir (simulación)', exact: true });
     await more.click();
     await expect(more).toHaveAttribute('aria-expanded', 'true');
     await group.locator('summary').click();
     await expect(profile).toBeVisible();
-    await expect(signOut).toBeDisabled();
+    await expect(signOut).toBeEnabled();
     await close.focus();
     await activate(page, 'cyberpunk');
     await expect(page.locator('showcase-menu-overflow')).toHaveCount(0);
@@ -95,7 +95,7 @@ test('external overflow retains open content and focus, admits keyboard close an
     await expect(more).toHaveAttribute('aria-expanded', 'true');
     await expect(close).toBeFocused();
     await expect(group).toHaveAttribute('open', '');
-    await expect(signOut).toBeDisabled();
+    await expect(signOut).toBeEnabled();
     await profile.focus();
     const localProfile = await profile.elementHandle();
     await activate(page, 'showcase-custom');
@@ -112,7 +112,7 @@ test('external overflow retains open content and focus, admits keyboard close an
     await expect(more).toHaveAttribute('aria-expanded', 'false');
     await more.click();
     await expect(group).toHaveAttribute('open', '');
-    await expect(signOut).toBeDisabled();
+    await expect(signOut).toBeEnabled();
     await profile.focus();
     await page.keyboard.press('Escape');
     await expect(more).toBeFocused();
