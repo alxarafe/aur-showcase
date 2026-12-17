@@ -1,4 +1,4 @@
-import { openFixture, openCustomerRow, openShowcase, enableReviewNavigation } from './navigation.mjs';
+import { openFixture, openCustomerRow, openShowcase, enableReviewNavigation, signIn } from './navigation.mjs';
 import { test, expect } from '@playwright/test';
 const form = (page) => page.locator('section.workspace aur-form');
 const field = (page, name) => form(page).getByRole('textbox', { name, exact: true });
@@ -49,7 +49,7 @@ test('installed APF form supports edits, tabs, stable address rows and simulated
     await expect(form(page).getByLabel('Fecha de alta', { exact: true })).toHaveValue('2026-04-20');
     await expect(field(page, 'Límite de crédito (EUR)')).toHaveValue('900719925,10');
     // Accepted state is only an in-memory baseline, never persistent storage.
-    await page.reload(); await openFixture(page);
+    await page.reload(); await expect(page.getByRole('heading', { name: 'Iniciar sesión', exact: true })).toBeVisible(); await signIn(page); await openFixture(page);
     await expect(field(page, 'Nombre')).toHaveValue('Taller del Norte');
 });
 test('visible validation and public error navigation survive all six themes with draft and focus', async ({ page }, info) => {
