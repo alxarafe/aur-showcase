@@ -46,7 +46,7 @@ test('three typed menus retain hierarchical destinations, current selection, ove
     await more.click();
     const account = menu(page, 'account');
     await account.locator('summary').click();
-    await expect(account.getByRole('button', { name: 'Salir (simulación no disponible)', exact: true })).toBeDisabled();
+    await expect(account.getByRole('button', { name: 'Salir (simulación)', exact: true })).toBeEnabled();
     await account.getByRole('button', { name: 'Perfil (simulación)', exact: true }).click();
     await expect(page.getByTestId('simulated-screen')).toContainText('Perfil (simulación)');
     await expect(page).toHaveTitle('AUR · Perfil (simulación)');
@@ -148,7 +148,7 @@ test('common semantic menu placements keep account and debug actions reachable a
         await group.locator('summary').press('Enter');
         await expect(group).toHaveAttribute('open', '');
         await expect(account.getByRole('button', { name: 'Perfil (simulación)', exact: true })).toBeVisible();
-        await expect(account.getByRole('button', { name: 'Salir (simulación no disponible)', exact: true })).toBeDisabled();
+        await expect(account.getByRole('button', { name: 'Salir (simulación)', exact: true })).toBeEnabled();
         await group.locator('summary').press('Enter');
         await expect(group).not.toHaveAttribute('open', '');
         await page.getByRole('checkbox', { name: 'Modo de depuración', exact: true }).check();

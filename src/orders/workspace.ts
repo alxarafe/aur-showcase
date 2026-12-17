@@ -5,6 +5,7 @@ import { DocumentSession, createDocumentState, FormComposition, FormSlot, Feedba
     type FormViewState, type FormFieldEdit, type DetailGridEdit, type DetailGridChange, type DetailGridContext,
     type ListGridActionSelection, type ListGridContext, type ListQuery, type ListQueryChange, type ListPageChange, type ListSelectionChange,
     type ListSelectionRangeChange, type ValuePath, type EditorFeedback, type DocumentSaveOutcome } from '@alxarafe/aur';
+import { DemoAccess } from '../access';
 import { BusinessStore } from '../business/store';
 import { consultation, relation } from '../business/consultation';
 import { applyListQuery, requestedPageOffset, selectListKey, selectListRange } from '../business/list-state';
@@ -26,6 +27,10 @@ export class OrderWorkspace {
     readonly listRequest=input(0);
     readonly debug=input(false);
     readonly store=inject(BusinessStore);
+    private readonly access=inject(DemoAccess);
+    private readonly role=this.access.role();
+    private currentUser():boolean { return !this.owner.destroyed && this.role!==undefined && this.access.role()===this.role; }
+    readonly administrator=computed(()=>this.access.role()==='admin' && this.role==='admin');
     readonly t=inject(ShowcaseText).t;
     readonly route=signal<Route>({kind:'list',id:''});
     readonly session=new DocumentSession(createDocumentState(orderDocument(ORDER_SEEDS[0])));
@@ -40,7 +45,7 @@ export class OrderWorkspace {
     readonly actionPending=signal(false);
     readonly actionFeedback=signal<OrderActionFeedback>({kind:'idle'});
     readonly credit=computed(()=>{const feedback=this.actionFeedback();return feedback.kind==='credit'?feedback:undefined;});
-    private readonly actionEnabled=computed(()=>this.active()&&!this.locked()&&!this.confirming()&&!this.actionPending());
+    private readonly actionEnabled=computed(()=>this.administrator()&&this.currentUser()&&this.active()&&!this.locked()&&!this.confirming()&&!this.actionPending());
     readonly money={kind:'currency',...ORDER_MONEY} as const;
     readonly total=computed(()=>orderTotal(this.state().current));
     readonly definition=computed(()=>({...ORDER_DEFINITION,label:this.t('orderEditor'),actions:[
@@ -50,6 +55,7 @@ export class OrderWorkspace {
         creditAction(this.t('orderCreditAction'),this.actionEnabled()),
     ]}));
     editorAction(id:string):void {
+        if(!this.currentUser())return;
         if(id==='back')this.route.set({kind:'list',id:''});
         else if(id==='save')void this.save();
         else if(id==='discard'&&this.state().dirty)void this.discard();
@@ -73,7 +79,7 @@ export class OrderWorkspace {
             const feedback=await executeOrderAction(this.session,result,async intent=>{
                 await new Promise(resolve=>setTimeout(resolve,500));
                 return simulateOrderAction(intent,catalogs);
-            },()=>!this.owner.destroyed&&this.active()&&this.route()===route&&!this.confirming());
+            },()=>this.currentUser()&&this.administrator()&&this.active()&&this.route()===route&&!this.confirming());
             if(!this.owner.destroyed)this.actionFeedback.set(feedback);
         } finally {
             if(!this.owner.destroyed)this.actionPending.set(false);
@@ -121,17 +127,17 @@ export class OrderWorkspace {
     readonly collections=computed(()=>{
         const base=this.binding().collectionContexts['lines'];
         const rows=lines(this.state().current);
-        const projected:DetailGridContext={...base,columns:[...base.columns,{id:'amount',field:'amount',label:this.t('order_amount'),artifact:'field.DECIMAL',money:ORDER_MONEY,displayOnly:true}],rows:base.rows.map(row=>{
+        const projected:DetailGridContext={...base,allowRemove:base.allowRemove&&this.administrator(),columns:[...base.columns,{id:'amount',field:'amount',label:this.t('order_amount'),artifact:'field.DECIMAL',money:ORDER_MONEY,displayOnly:true}],rows:base.rows.map(row=>{
             const value=amount(rows.find(item=>item.key===row.key)!);
             const contexts=Object.fromEntries(Object.entries(row.contexts??{}).map(([field,context])=>[field,{...context,compactLabel:!this.debug()}]));
             return {...row,values:{...row.values,amount:value},contexts:{...contexts,amount:{readOnly:true,disabled:this.locked()}}};
         })};
         return {lines:projected};
     });
-    edit(intent:FormFieldEdit):void {if(!this.session.locked)applyDocumentFieldIntent(this.session,intent);}
-    cell(intent:DetailGridEdit):void {if(!this.session.locked && LINE_FIELDS.includes(intent.field as typeof LINE_FIELDS[number]))applyDocumentCollectionIntent(this.session,intent);}
+    edit(intent:FormFieldEdit):void {if(this.currentUser()&&!this.session.locked)applyDocumentFieldIntent(this.session,intent);}
+    cell(intent:DetailGridEdit):void {if(this.currentUser()&&!this.session.locked && LINE_FIELDS.includes(intent.field as typeof LINE_FIELDS[number]))applyDocumentCollectionIntent(this.session,intent);}
     structural(intent:DetailGridChange):void {
-        if(this.session.locked || intent.kind==='cell')return;
+        if(!this.currentUser()||this.session.locked || intent.kind==='cell'||(intent.kind==='remove-row'&&!this.administrator()))return;
         if(intent.kind==='remove-row')this.view.update(state=>updateFormInteraction(state,{kind:'forget',path:[...intent.collectionPath,{kind:'row',key:intent.key}]}));
         applyDocumentCollectionIntent(this.session,intent,intent.kind==='add-row'?newLine('added-'+this.nextLine++):undefined);
     }
@@ -146,7 +152,7 @@ export class OrderWorkspace {
         return new Promise(resolve=>{const form=this.form();if(form)form.revealPath(value,resolve);else resolve(false);});
     };
     async save():Promise<void>{
-        if(this.session.locked||this.confirming())return;
+        if(!this.currentUser()||this.session.locked||this.confirming())return;
         this.view.update(view=>updateFormInteraction(view,{kind:'submit'}));
         const attempt=++this.attempt,revision=this.state().revision,document=this.root.nativeElement.ownerDocument,origin=document.activeElement;
         const result=!lines(this.state().current).length?{kind:'blocked' as const}:this.session.submit(this.plan());
@@ -158,13 +164,13 @@ export class OrderWorkspace {
         this.message.set('pending');const mode=this.mode();
         await new Promise(resolve=>setTimeout(resolve,500));
         const outcome:DocumentSaveOutcome=mode==='accept'?{kind:'accepted',document:structuredClone(result.submission.document),checksConfirmed:true}:{kind:'rejected',reason:'validation',issues:[{path:path('number'),code:'simulated-order-rejection',message:'Simulated order rejection.',messageDescriptor:{id:'showcase.orderRejected'}}]};
-        if(this.owner.destroyed)return;
+        if(!this.currentUser())return;
         const applied=this.session.resolve(result.submission,outcome);
         if(applied&&outcome.kind==='accepted')this.store.acceptOrder(outcome.document);
         this.message.set(outcome.kind==='accepted'?'accepted':'rejected');
     }
     async discard():Promise<void>{
-        if(this.session.locked||this.confirming())return;
+        if(!this.currentUser()||this.session.locked||this.confirming())return;
         this.confirming.set(true);
         try{const result=await this.session.requestDiscard(this.t('orderEditor'),async()=>window.confirm(this.t('confirm')));
             if(result==='allowed')this.view.set(updateFormInteraction(this.view(),{kind:'reset'}));
@@ -249,7 +255,8 @@ export class OrderWorkspace {
         if(invoice){add('order',invoice.order_ids);add('delivery',invoice.delivery_ids);}
         return {id:record.id,label,grids,...consultation('sales-consult-form',label,fields,[{id:'back',icon:'back' as const,label:t('backToOrders'),enabled:true}],grids.map(grid=>({id:grid.kind,label:grid.context.label})))};
     });
-    consultationAction(id:string):void {if(id==='back')this.route.set({kind:'list',id:''});}
+    consultationAction(id:string):void {if(!this.currentUser())return;
+        if(id==='back')this.route.set({kind:'list',id:''});}
     consultationRelatedAction(kind:'order'|'delivery'|'invoice',selection:ListGridActionSelection):void {
         if(!this.active())return;
         const grid=this.consultationRecord()?.grids.find(item=>item.kind===kind);
