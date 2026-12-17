@@ -42,7 +42,7 @@
             <p class="simulation-note" [hidden]="!debug()">{{ t('simulation') }}</p>
             <aur-theme-panel>
                 <aur-form (actionSelected)="editorAction($event)" [definition]="translatedDefinition()" [layout]="translatedLayout()" [contexts]="contexts()"
-                    [collectionContexts]="collectionContexts()" [viewState]="view()"
+                    [collectionContexts]="collectionContexts()" [viewState]="view()" [editingIdentity]="binding().editingIdentity"
                     (viewStateChange)="view.set($event)" (fieldEdit)="edit($event)"
                     (collectionEdit)="cell($event)" (collectionChange)="structural($event)"
                     (fieldTouched)="touch($event.path)" (collectionTouched)="touch($event.path)" />
